@@ -52,7 +52,7 @@ Open [http://localhost:8081/](http://localhost:8081/). On a fresh database, foll
 | `tools` | Bootstrap, seed, and verification tools |
 | `database` | SQL schema and reference material |
 
-The top-level `pages`, `shared`, and `assets` directories preserve the earlier browser-only reference. The current application lives in `src/Bridgeway.Web`.
+The browser-only prototype is available in the repository history. The current application lives in `src/Bridgeway.Web`.
 
 ## AI features
 

@@ -1,6 +1,6 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../shared/js/local-workspace.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/local-workspace.js'),'utf8');
 function storage(initial={}){const map=new Map(Object.entries(initial));return {get length(){return map.size;},key:i=>[...map.keys()][i],getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k)};}
 function fixture(local=storage(),session=storage()){
  const handlers={};const window={addEventListener:(name,fn)=>handlers[name]=fn};const context=vm.createContext({window,localStorage:local,sessionStorage:session,document:{addEventListener(){}},setTimeout:()=>1,clearTimeout(){}});vm.runInContext(source,context);return {api:window.BridgewayLocal,local,session,window,handlers};

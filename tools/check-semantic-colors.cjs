@@ -1,10 +1,11 @@
 'use strict';
+const {resolve}=require('node:path');
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const context=vm.createContext({window:{addEventListener(){}},document:{addEventListener(){}},location:{hash:'',pathname:'/pages/supervisor-dashboard/supervisor-dashboard.html'}});
-vm.runInContext(fs.readFileSync('shared/js/portal-ux.js','utf8'),context);
+vm.runInContext(fs.readFileSync(resolve(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/portal-ux.js'),'utf8'),context);
 const {actionTone,statusTone,actionPolicy}=context.window.BridgewayUX;
 
 test('report access action and confirmation have the same positive intent',()=>{
@@ -31,7 +32,7 @@ test('statuses preserve verified, pending, rejected and neutral distinctions',()
 test('solid semantic actions and themed status text meet AA contrast',()=>{
   const luminance=hex=>hex.match(/\w\w/g).map(n=>parseInt(n,16)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((s,n,i)=>s+n*[.2126,.7152,.0722][i],0);
   const contrast=(a,b)=>{const x=luminance(a),y=luminance(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05);};
-  const css=fs.readFileSync('shared/css/portal-ux.css','utf8');
+  const css=fs.readFileSync(resolve(__dirname,'../src/Bridgeway.Web/wwwroot/shared/css/portal-ux.css'),'utf8');
   const declarations=[...css.matchAll(/--ui-(success|warning|danger)-(action|ink|bg):#([\da-f]{6})/gi)];
   const tokens=new Map();
   for(const [,tone,kind,value] of declarations){const key=tone+'-'+kind;tokens.set(key,[...(tokens.get(key)||[]),value]);}

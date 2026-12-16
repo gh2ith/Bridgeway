@@ -6,8 +6,8 @@ function fixture(){
   const state={histories:[{id:'p1',student:'one',company:'company-1',status:'Active',start:'2026-09-01',role:'Developer'}],plans:{one:Array.from({length:8},()=>({status:'verified',hours:15,actualHours:15,tasks:[]}))},evaluations:{one:{company:'company-1',date:'2026-10-30',scores:[4,4,4,4,4,4,4,4]}}};
   const C={state,identity:()=>viewer,student:id=>students.find(s=>s.id===id),hours:id=>state.plans[id].filter(w=>w.status==='verified').reduce((n,w)=>n+w.actualHours,0),org:id=>id,commit:()=>!fail};
   const context=vm.createContext({window:{BridgewayCycle:C,BridgewayPartners:{students},BridgewayWeeklyTasks:{taskStatus:t=>t.status}},document:{addEventListener(){},getElementById(){return null;}},crypto:{randomUUID},structuredClone,Date,Intl,Map,URL});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../shared/js/training-hours.js'),'utf8'),context);context.window.BridgewayTrainingHours.configure(state,{students});
-  vm.runInContext(fs.readFileSync(path.join(__dirname,'../shared/js/internship-journey.js'),'utf8'),context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/training-hours.js'),'utf8'),context);context.window.BridgewayTrainingHours.configure(state,{students});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/internship-journey.js'),'utf8'),context);
   return {C,state,students,api:context.window.BridgewayJourney,as:v=>viewer=v,fail:()=>fail=true};
 }
 const criteria=()=>['Learning','Engagement','Readiness'].map(name=>({name,result:'Meets requirements'}));

@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const context=vm.createContext({window:{},structuredClone,Date});
-vm.runInContext(fs.readFileSync(path.join(__dirname,'../shared/js/training-hours.js'),'utf8'),context);
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/training-hours.js'),'utf8'),context);
 const H=context.window.BridgewayTrainingHours;
 const week=()=>({hours:15,actualHours:0,status:'draft',notes:'',objectives:[],tasks:[]});
 test('weeks unlock on submission without waiting for supervisor verification',()=>{

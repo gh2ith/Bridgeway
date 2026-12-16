@@ -1,11 +1,12 @@
 'use strict';
+const {resolve}=require('node:path');
 const {test}=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 function fixture({reduced=false,supported=true,graphics=false}={}){
  let observer,listener;const effects=[],media={matches:reduced,addEventListener(type,fn){listener=fn;},removeEventListener(){listener=null;}};
  class Observer{constructor(callback,options){this.callback=callback;this.options=options;this.observed=new Set();observer=this;}observe(node){this.observed.add(node);}unobserve(node){this.observed.delete(node);}disconnect(){this.observed.clear();}enter(target,ratio=.5){this.callback([{target,isIntersecting:ratio>0,intersectionRatio:ratio}]);}}
  const cards=Array.from({length:3},()=>{const fill={style:{},animate(frames,options){const effect={frames,options,canceled:false,finished:new Promise(()=>{}),cancel(){this.canceled=true;}};effects.push(effect);return effect;}};const anchor={};return {dataset:{},fill,anchor,querySelector:()=>graphics?anchor:null,querySelectorAll:selector=>selector==='.insight-horizontal-track > span'?[fill]:[]};});
  const panel={hidden:false,querySelectorAll:()=>cards},window={matchMedia:()=>media,...(supported?{IntersectionObserver:Observer}:{})};
- const context=vm.createContext({window,document:{addEventListener(){}}});vm.runInContext(fs.readFileSync('shared/js/dashboard-insights.js','utf8'),context);
+ const context=vm.createContext({window,document:{addEventListener(){}}});vm.runInContext(fs.readFileSync(resolve(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/dashboard-insights.js'),'utf8'),context);
  const controller=window.BridgewayDashboardInsights.observeCharts(panel);
  return {cards,panel,media,effects,controller,get observer(){return observer;},changeReduced(value){media.matches=value;listener?.();}};
 }

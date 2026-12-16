@@ -72,8 +72,8 @@ Use a Clerk instance with restricted signup, administratively managed email addr
 
 ## Migration verification
 
-`tools/migrate-razor.py` records the initial import process. Do not rerun it over later Razor edits without reviewing the diff. `migration-manifest.json` lists the source-to-Razor mapping and compatibility redirects. The original root `pages`, `shared`, and `assets` folders remain the preserved static reference; edit this project for continued ASP.NET development.
+`migration-manifest.json` records the original screen mapping and supplies the redirects for bookmarked URLs. The original static application and one-time importer are available in the repository history.
 
-Run `tools/check-razor-migration.cjs` from the repository root for route/resource checks. Run the existing model tests with this project's `wwwroot` as the working directory to test the migrated scripts. `tools/razor-browser-qa.cjs` checks all screens, role settings, deep links, storage reloads, student navigation and mobile layouts using an isolated Playwright browser and the app on port 5080.
+Run `tools/check-razor-migration.cjs` from the repository root for route and resource checks. The Node model checks load assets from this project's `wwwroot`. `tools/razor-browser-qa.cjs` checks all screens, role settings, deep links, storage reloads, student navigation and mobile layouts using an isolated Playwright browser and the app on port 5080.
 
 Initial verification on 3 November 2026: solution build and Release publish passed with no warnings or errors; 74 existing model tests passed against the migrated JavaScript; six migration checks passed against development and published output. Browser checks covered all 15 page routes, five settings roles, seven mobile views, legacy query/hash redirects, single active student navigation, and reload persistence. The existing QR attendance, academic meeting lifecycle and combined student meeting hub browser checks also passed against the Razor application, including QR image decoding, correction history, confirmation, rescheduling, cancellation, original application updates and role scoping.

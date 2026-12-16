@@ -8,7 +8,7 @@ const { resolve } = require('node:path');
 const { randomUUID } = require('node:crypto');
 const vm = require('node:vm');
 
-const source = readFileSync(resolve(__dirname, '../shared/js/weekly-tasks.js'), 'utf8');
+const source = readFileSync(resolve(__dirname, '../src/Bridgeway.Web/wwwroot/shared/js/weekly-tasks.js'), 'utf8');
 const plain = value => JSON.parse(JSON.stringify(value));
 const report = week => Object.fromEntries(Object.entries(week).filter(([key]) => key !== 'tasks'));
 
@@ -47,7 +47,7 @@ function fixture(savedState) {
     commit: action => { commits.push(action); persisted = JSON.stringify(state); }
   };
   const context = vm.createContext({ window: { BridgewayCycle: C }, crypto: { randomUUID }, Date, structuredClone, URL });
-  vm.runInContext(readFileSync(resolve(__dirname,'../shared/js/training-hours.js'),'utf8'),context);
+  vm.runInContext(readFileSync(resolve(__dirname,'../src/Bridgeway.Web/wwwroot/shared/js/training-hours.js'),'utf8'),context);
   vm.runInContext(source, context, { filename: 'weekly-tasks.js' });
   return {
     state, students, C, commits, api: context.window.BridgewayWeeklyTasks,

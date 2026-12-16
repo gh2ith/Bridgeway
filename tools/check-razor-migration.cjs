@@ -17,16 +17,6 @@ test('every reference screen has a compiled Razor view and typed PageModel',()=>
   assert.ok(!fs.existsSync(path.join(web,'shared/data/users.json')),'legacy credential fixture must not be public');
 });
 
-test('migrated training, meeting, attendance and persistence models retain their exact implementation',()=>{
-  for(const name of ['attendance-model','supervisor-meetings-model','training-hours','local-workspace','weekly-tasks','internship-journey']){
-    const original=path.join(root,'shared/js',name+'.js');
-    if(fs.existsSync(original))assert.equal(fs.readFileSync(path.join(web,'shared/js',name+'.js'),'utf8').replaceAll('\r\n','\n'),fs.readFileSync(original,'utf8').replaceAll('\r\n','\n'),name);
-  }
-  for(const original of files(path.join(root,'shared/css'))){
-    assert.deepEqual(fs.readFileSync(path.join(web,path.relative(root,original))),fs.readFileSync(original),original);
-  }
-});
-
 // Portal pages need a signed-in account of the right role. Signed out, each one sends the visitor to sign-in.
 // The routes below stay public: the home page, sign-in and the database reference.
 const publicRoutes=new Set(['/','/Account/Login','/Reference/Database']);
