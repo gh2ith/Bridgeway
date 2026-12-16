@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Creates a disposable validation database with one synthetic account per role, for browser and API checks.
+       Run from the repository root, for example:
+       dotnet run (project path tools/SeedValidationData) then the arguments  Bridgeway_Validation_Run1 C:\temp\credentials.json
+       The database name must start with Bridgeway_Validation_. Passwords are generated, written only to the
+       credentials file you name (keep it outside the repository), and never printed. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bridgeway.Web/Bridgeway.Web.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.15" />
+  </ItemGroup>
+
+</Project>

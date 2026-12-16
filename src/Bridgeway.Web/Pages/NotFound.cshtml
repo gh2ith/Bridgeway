@@ -1,0 +1,62 @@
+@page "/not-found"
+@model Bridgeway.Web.Pages.NotFoundModel
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>@Model.Title | Bridgeway</title>
+  <link rel="icon" type="image/svg+xml" href="~/assets/bridgeway-support-cap.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600;700&family=Montserrat:wght@@800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/page-assets/not-found/not-found.css" asp-append-version="true">
+</head>
+<body class="nf-page">
+  <header class="nf-top">
+    <a class="nf-logo" href="/" aria-label="Bridgeway home">
+      <svg viewBox="146 36 108 56" aria-hidden="true"><path d="M172 62 L172 80 Q200 93 228 80 L228 62 Q200 72 172 62 Z" fill="#1D4ED8"/><polygon points="200,38 252,56 200,74 148,56" fill="#2563EB"/><path d="M200 56 L246 57.5 L246 78" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M242.5 76 L249.5 76 L251 89 L241 89 Z" fill="#F59E0B"/></svg>
+      <span>Bridgeway</span>
+    </a>
+  </header>
+
+  <main class="nf-main">
+    <div class="nf-copy">
+      <p class="nf-code">Error @Model.Code</p>
+      <h1>@Model.Heading</h1>
+      <p class="nf-lead">@Model.Message</p>
+      @if (!string.IsNullOrEmpty(Model.RequestedPath))
+      {
+        <p class="nf-path">You asked for <code>@Model.RequestedPath</code></p>
+      }
+      <div class="nf-actions">
+        <a class="nf-btn nf-btn--primary" href="/">Back to the homepage</a>
+        <a class="nf-btn nf-btn--quiet" href="/Account/Login">Sign in</a>
+      </div>
+    </div>
+    <div class="nf-art">
+      <svg class="nf-bridge" viewBox="0 0 1200 300" aria-hidden="true" focusable="false">
+  <g class="nf-water"><line x1="60" y1="262" x2="1140" y2="262"/><line x1="150" y1="276" x2="1050" y2="276"/><line x1="260" y1="289" x2="940" y2="289"/></g>
+  <g class="nf-half nf-half--l">
+    <g><line class="nf-hanger" style="--i:0" x1="64" y1="209.7" x2="64" y2="218.5"/><line class="nf-hanger" style="--i:1" x1="92" y1="204.1" x2="92" y2="218.5"/><line class="nf-hanger" style="--i:2" x1="120" y1="195.2" x2="120" y2="218.5"/><line class="nf-hanger" style="--i:3" x1="148" y1="183.2" x2="148" y2="218.5"/><line class="nf-hanger" style="--i:4" x1="176" y1="168.0" x2="176" y2="218.5"/><line class="nf-hanger" style="--i:5" x1="204" y1="149.5" x2="204" y2="218.5"/><line class="nf-hanger" style="--i:6" x1="232" y1="127.9" x2="232" y2="218.5"/><line class="nf-hanger" style="--i:7" x1="260" y1="103.0" x2="260" y2="218.5"/><line class="nf-hanger" style="--i:8" x1="316" y1="75.3" x2="316" y2="218.5"/><line class="nf-hanger" style="--i:9" x1="344" y1="96.8" x2="344" y2="218.5"/><line class="nf-hanger" style="--i:10" x1="372" y1="116.1" x2="372" y2="218.5"/><line class="nf-hanger" style="--i:11" x1="400" y1="133.1" x2="400" y2="218.5"/><line class="nf-hanger" style="--i:12" x1="428" y1="147.9" x2="428" y2="218.5"/><line class="nf-hanger" style="--i:13" x1="456" y1="160.5" x2="456" y2="218.5"/><line class="nf-hanger" style="--i:14" x1="484" y1="170.9" x2="484" y2="218.5"/></g>
+    <path class="nf-cable" d="M40 212 Q170 206 300 62 Q405.0 151.6 510.0 178.5"/><path class="nf-cable nf-dangle" d="M510.0 178.5 q 6 30 -4 52"/>
+    <g class="nf-tower-g"><path class="nf-tower" d="M291 266 L291 64 L300 44 L309 64 L309 266 Z"/><rect class="nf-bar" x="285" y="88" width="30" height="7" rx="2"/><rect class="nf-bar" x="286" y="260" width="28" height="8" rx="2"/></g>
+    <path class="nf-deck" d="M35 222 L500 222 L506 218 L512 225 L518 221"/>
+  </g>
+  <g class="nf-half nf-half--r">
+    <g><line class="nf-hanger" style="--i:0" x1="708" y1="173.4" x2="708" y2="218.5"/><line class="nf-hanger" style="--i:1" x1="736" y1="163.7" x2="736" y2="218.5"/><line class="nf-hanger" style="--i:2" x1="764" y1="151.7" x2="764" y2="218.5"/><line class="nf-hanger" style="--i:3" x1="792" y1="137.6" x2="792" y2="218.5"/><line class="nf-hanger" style="--i:4" x1="820" y1="121.2" x2="820" y2="218.5"/><line class="nf-hanger" style="--i:5" x1="848" y1="102.5" x2="848" y2="218.5"/><line class="nf-hanger" style="--i:6" x1="876" y1="81.7" x2="876" y2="218.5"/><line class="nf-hanger" style="--i:7" x1="932" y1="95.4" x2="932" y2="218.5"/><line class="nf-hanger" style="--i:8" x1="960" y1="121.1" x2="960" y2="218.5"/><line class="nf-hanger" style="--i:9" x1="988" y1="143.7" x2="988" y2="218.5"/><line class="nf-hanger" style="--i:10" x1="1016" y1="163.0" x2="1016" y2="218.5"/><line class="nf-hanger" style="--i:11" x1="1044" y1="179.2" x2="1044" y2="218.5"/><line class="nf-hanger" style="--i:12" x1="1072" y1="192.1" x2="1072" y2="218.5"/><line class="nf-hanger" style="--i:13" x1="1100" y1="201.9" x2="1100" y2="218.5"/><line class="nf-hanger" style="--i:14" x1="1128" y1="208.4" x2="1128" y2="218.5"/></g>
+    <path class="nf-cable" d="M1160 212 Q1030 206 900 62 Q795.0 151.6 690.0 178.5"/><path class="nf-cable nf-dangle" d="M690.0 178.5 q -6 30 4 52"/>
+    <g class="nf-tower-g"><path class="nf-tower" d="M891 266 L891 64 L900 44 L909 64 L909 266 Z"/><rect class="nf-bar" x="885" y="88" width="30" height="7" rx="2"/><rect class="nf-bar" x="886" y="260" width="28" height="8" rx="2"/></g>
+    <path class="nf-deck" d="M1165 222 L700 222 L694 226 L688 219 L682 223"/>
+  </g>
+  <g class="nf-debris"><rect class="nf-bit" style="--i:0" x="540" y="224" width="14" height="5" rx="1.5"/><rect class="nf-bit" style="--i:1" x="588" y="224" width="10" height="5" rx="1.5"/><rect class="nf-bit" style="--i:2" x="626" y="224" width="16" height="5" rx="1.5"/><rect class="nf-bit" style="--i:3" x="660" y="224" width="9" height="5" rx="1.5"/></g>
+  <g class="nf-cap-pos" transform="translate(484 0)"><g class="nf-cap"><g transform="translate(0 217.5) scale(.62) translate(-200 -88)">
+<path class="nf-cap-base" d="M172 62 L172 80 Q200 93 228 80 L228 62 Q200 72 172 62 Z"/><polygon class="nf-cap-board" points="200,38 252,56 200,74 148,56"/>
+<path class="nf-tassel" d="M200 56 L246 57.5"/><g class="nf-swing"><path class="nf-tassel" d="M246 57.5 L246 78"/><path class="nf-tassel-end" d="M242.5 76 L249.5 76 L251 89 L241 89 Z"/></g><circle class="nf-tassel-end" cx="200" cy="56" r="3.2"/></g></g></g>
+</svg>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+@page "/Platform/Dashboard"
+@model Bridgeway.Web.Pages.Platform.DashboardModel
+@{ Layout = "_Layout"; }
+@section Head {
+<script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
+<script src="/shared/js/portal-theme-init.js"></script>
+  
+  
+  <meta name="description" content="Bridgeway Platform Admin: manage company and college accounts, partnerships, and escalated issues.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="/shared/css/base.css?v=merged-1">
+
+  <link rel="stylesheet" href="/shared/css/navigation.css">
+  <link rel="stylesheet" href="/shared/css/portal-enhancements.css?v=layout-2">
+
+  <link rel="stylesheet" href="/shared/css/interactions.css?v=portal-clean-2">
+  <link rel="stylesheet" href="/page-assets/platform-admin/platform-admin.css?v=partnership-links-1">
+  <link rel="stylesheet" href="/shared/css/portal-motion.css?v=reference-motion-16">
+<link rel="stylesheet" href="/shared/css/portal-ux.css?v=sidebar-tables-66">
+<link rel="stylesheet" href="/shared/css/bridgeway-kinetic.css?v=merged-1"><script src="/shared/js/bridgeway-kinetic.js?v=college-program-2"></script><link rel="stylesheet" href="/shared/css/evaluation-radar.css?v=portal-clean-2">  <link rel="stylesheet" href="/shared/css/typography.css?v=project-type-89">
+<link rel="stylesheet" href="/shared/css/portal-usability.css?v=row-actions-6">
+  <link rel="stylesheet" href="/shared/css/dashboard-overview.css?v=14">
+  <link rel="stylesheet" href="/shared/css/interface-craft.css?v=metric-alignment-2">
+}
+<div class="bw-company-layout"><partial name="Sidebars/_platform_admin" model="Model" /><main class="bw-company-content bw-main-content"><header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Platform Admin</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials">PA</span><span id="portalAccountName">Platform Admin</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="/Account/Settings?role=platform_admin" data-portal-profile>Account profile</a><a href="/Account/Login" class="company-account-logout">Logout</a></nav></div></header>
+<section class="company-page-heading"><div><div class="company-eyebrow">PLATFORM WORKSPACE</div><h1 id="platformPageTitle">Platform overview</h1><p id="platformPageDescription">Manage the colleges and companies that make Bridgeway possible.</p></div><div id="platformOverviewTools"></div></section>
+<section class="bw-tab-panel is-active" id="platform-overview">
+<div class="platform-metrics" data-dashboard-overview>
+<button type="button" data-platform-tab="platform-companies"><span>Company accounts<i class="bi bi-buildings" aria-hidden="true"></i></span><strong id="platformCompanyCount" data-insight-count="companies">—</strong><small>Manage host organizations <i class="bi bi-arrow-up-right" aria-hidden="true"></i></small></button>
+<button type="button" data-platform-tab="platform-colleges"><span>College accounts<i class="bi bi-mortarboard" aria-hidden="true"></i></span><strong id="platformCollegeCount" data-insight-count="colleges">—</strong><small>Manage institutions <i class="bi bi-arrow-up-right" aria-hidden="true"></i></small></button>
+<button type="button" data-platform-tab="platform-partnerships"><span>Active partnerships<i class="bi bi-link-45deg" aria-hidden="true"></i></span><strong id="platformPartnershipCount" data-insight-count="activePartnerships">—</strong><small>College and company connections <i class="bi bi-arrow-up-right" aria-hidden="true"></i></small></button>
+<button type="button" data-platform-tab="platform-issues"><span>Open issues<i class="bi bi-chat-left-text" aria-hidden="true"></i></span><strong id="platformIssueCount" data-insight-count="openTickets">—</strong><small>Needs your attention <i class="bi bi-arrow-up-right" aria-hidden="true"></i></small></button>
+</div>
+<div class="platform-overview-grid"><section class="platform-panel"><div class="company-section-heading"><div><h2>Account management</h2><p>Create an account to bring an organization onto Bridgeway.</p></div></div><div class="platform-account-actions"><div><span class="platform-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span><h3>Companies</h3><p>Company details, administrator contacts, and access.</p><button type="button" class="company-text-button" data-create-org="company">Create company account <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div><div><span class="platform-icon"><i class="bi bi-mortarboard" aria-hidden="true"></i></span><h3>Colleges</h3><p>College information and the administrator responsible for it.</p><button type="button" class="company-text-button" data-create-org="college">Create college account <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div></div></section>
+<section class="platform-panel"><div class="company-section-heading"><div><h2>Platform totals</h2><p>Internship participation across your colleges.</p></div></div><dl class="platform-totals"><div><dt>Students</dt><dd id="platformStudentCount" data-insight-count="students">—</dd></div><div><dt>Published listings</dt><dd id="platformListingCount" data-insight-count="publishedListings">—</dd></div><div><dt>Active placements</dt><dd id="platformPlacementCount" data-insight-count="activePlacements">—</dd></div></dl></section></div>
+</section>
+<section class="bw-tab-panel" id="platform-companies"><div class="platform-panel"><div class="company-section-heading"><div><h2>Companies</h2><p>Accounts created and managed by Platform Admin.</p></div><button type="button" class="company-primary" data-create-org="company">Create company</button></div><div class="platform-toolbar"><label class="company-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-platform-search="platform-companies" placeholder="Search companies" aria-label="Search companies"></label><span class="portal-muted" data-result-count="platform-companies"></span></div><div class="bw-table-container"><table class="bw-table"><thead><tr><th scope="col">Company</th><th scope="col">Account contact</th><th scope="col">Location</th><th scope="col">Access</th><th scope="col">Actions</th></tr></thead><tbody id="platform-companies-rows"></tbody></table></div><p class="platform-empty" data-empty="platform-companies" role="status" hidden>No matching records.</p></div></section><section class="bw-tab-panel" id="platform-colleges"><div class="platform-panel"><div class="company-section-heading"><div><h2>Colleges</h2><p>Institutions and the administrators who manage them.</p></div><button type="button" class="company-primary" data-create-org="college">Create college</button></div><div class="platform-toolbar"><label class="company-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-platform-search="platform-colleges" placeholder="Search colleges" aria-label="Search colleges"></label><span class="portal-muted" data-result-count="platform-colleges"></span></div><div class="bw-table-container"><table class="bw-table"><thead><tr><th scope="col">College</th><th scope="col">College Admin</th><th scope="col">Location</th><th scope="col">Access</th><th scope="col">Actions</th></tr></thead><tbody id="platform-colleges-rows"></tbody></table></div><p class="platform-empty" data-empty="platform-colleges" role="status" hidden>No matching records.</p></div></section><section class="bw-tab-panel" id="platform-partnerships">
+<div class="platform-panel">
+<div class="company-section-heading"><div><h2>Partnerships</h2><p>Students see internships only from companies linked to their college.</p></div><button type="button" class="company-primary" data-link-partnership>Add partnership</button></div>
+<div class="platform-toolbar">
+<label class="company-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" data-platform-search="platform-partnerships" placeholder="Search partnerships" aria-label="Search partnerships"></label>
+<div class="partnership-view-switch" role="group" aria-label="Partnership view"><button type="button" data-partnership-view="list" aria-pressed="true" aria-controls="partnershipList"><i class="bi bi-list-ul" aria-hidden="true"></i> List</button><button type="button" data-partnership-view="map" aria-pressed="false" aria-controls="partnershipMap"><i class="bi bi-diagram-3" aria-hidden="true"></i> Map</button></div>
+<span class="portal-muted" data-result-count="platform-partnerships" aria-live="polite"></span>
+</div>
+<div class="bw-table-container" id="partnershipList"><table class="bw-table"><thead><tr><th scope="col">College</th><th scope="col">Company</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody id="platform-partnerships-rows"></tbody></table></div>
+<div class="partnership-map" id="partnershipMap" hidden>
+<div class="partnership-map-workspace">
+<div class="partnership-map-top"><div><span class="partnership-map-eyebrow">PARTNER NETWORK</span><h3 id="networkMapTitle">See the connections.</h3></div><button type="button" class="bw-tag-btn" id="partnershipMapReset">Show all</button></div>
+<label class="network-college-picker" for="networkCollege">Choose a college<select id="networkCollege"></select></label>
+<div class="partnership-map-columns" aria-hidden="true"><span>Selected college</span><span>Partner companies</span></div>
+<div class="partnership-map-canvas" id="partnershipMapCanvas"><svg id="partnershipMapLines" viewBox="0 0 900 500" preserveAspectRatio="none" aria-hidden="true"></svg><div id="partnershipMapNodes"></div></div>
+<p class="network-map-hint">Select a company to view its partnership details.</p>
+</div>
+<aside class="partnership-map-detail" id="partnershipMapDetail" aria-label="Selected partnership details"></aside>
+</div>
+<p class="platform-empty" data-empty="platform-partnerships" role="status" hidden>No matching records.</p>
+
+</div></section>
+<section class="bw-tab-panel" id="platform-issues"></section></main></div>
+<!-- Company and college accounts use the shared administrator account editor. -->
+
+@section Scripts {
+<script src="/shared/js/portal.js?v=shared-nav-1" asp-append-version="true"></script>
+
+  <script src="/shared/js/navigation.js?v=shared-nav-1"></script><script src="/page-assets/platform-admin/platform-admin.js?v=partnership-links-1" asp-append-version="true"></script>  <script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script><script src="/shared/js/enhancements.js" asp-append-version="true"></script>
+
+  <script src="/shared/js/interactions.js?v=local-1"></script>
+  <script src="/shared/js/portal-motion.js?v=reference-motion-16"></script>
+  <script src="/shared/js/portal-ux.js?v=pf-bar-1"></script>
+<script src="/shared/js/evaluation-radar.js?v=local-1"></script><script src="/shared/js/report-visibility.js?v=local-1"></script><script src="/shared/js/training-hours.js?v=partnership-pause-3"></script><script src="/shared/js/workspace-cycle.js" asp-append-version="true"></script><script src="/shared/js/workbook-download.js?v=local-1"></script><link rel="stylesheet" href="/shared/css/managed-account-editor.css?v=5"><script src="/shared/js/managed-account-editor.js?v=organizations-api-2"></script><script src="/shared/js/sidebar-activity.js?v=offer-choice-2"></script>
+<script src="/shared/js/portal-usability.js" asp-append-version="true"></script>
+<script src="/shared/js/partner-placement-counts.js" asp-append-version="true"></script>
+<script src="/shared/js/dashboard-overview.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/portal-layout.css?v=merged-1">
+<link rel="stylesheet" href="/shared/css/dashboard-insights.css?v=college-program-2">
+<script src="/shared/js/dashboard-insights.js" asp-append-version="true"></script>
+  <link rel="stylesheet" href="/shared/css/internal-platform.css?v=internal-2">
+  <script src="/shared/js/internal-platform.js?v=tickets-all-5"></script>
+  <script src="/page-assets/platform-admin/listing-moderation.js" asp-append-version="true"></script>
+  <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1">
+  <script src="/shared/js/workspace-tools.js" asp-append-version="true"></script>
+  <script src="/shared/js/product-system.js?v=row-actions-4"></script>
+<link rel="stylesheet" href="/shared/css/responsive.css?v=8">
+<link rel="stylesheet" href="/shared/css/workspace-header.css" asp-append-version="true">
+}

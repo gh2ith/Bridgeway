@@ -1,0 +1,38 @@
+# Local editor state, dependencies, and credentials
+.vs/
+**/bin/
+**/obj/
+*.csproj.user
+.vscode/
+node_modules/
+.env
+.env.*
+!.env.example
+
+# Local archives and historical design material (preserved on disk)
+/backups/
+/docs/backups/
+/docs/screenshots/
+/docs/CODE-CLEANUP.md
+/docs/PORTAL-AUDIT-2026-10-13.md
+/docs/design-walkthrough-report.md
+/docs/handover.md
+/docs/legacy-protected-hashes.json
+/docs/portal-design-system.md
+/docs/portal-redesign-progress.md
+/docs/website-walkthrough-report.md
+
+# Generated deployment output and test runs
+/_site/
+/.playwright-cli/
+/output/
+/outputs/
+/HANDOVER.md
+/portal.css
+/exploded-view.html
+/exploded-view/
+/demo-theatre/
+/docs/*audit*.md
+/docs/*walkthrough*.md
+.DS_Store
+Thumbs.db

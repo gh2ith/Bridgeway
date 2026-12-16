@@ -1,0 +1,112 @@
+{
+  "pages": [
+    {
+      "key": "home",
+      "source": "pages/home/index.html",
+      "page": "Index",
+      "route": "/"
+    },
+    {
+      "key": "login",
+      "source": "pages/login/login.html",
+      "page": "Account/Login",
+      "route": "/Account/Login"
+    },
+    {
+      "key": "account-settings",
+      "source": "pages/account-settings/account-settings.html",
+      "page": "Account/Settings",
+      "route": "/Account/Settings"
+    },
+    {
+      "key": "student-dashboard",
+      "source": "pages/student-dashboard/student-dashboard.html",
+      "page": "Student/Dashboard",
+      "route": "/Student/Dashboard"
+    },
+    {
+      "key": "student-profile",
+      "source": "pages/student-profile/student-profile.html",
+      "page": "Student/Profile",
+      "route": "/Student/Profile"
+    },
+    {
+      "key": "company-dashboard",
+      "source": "pages/company-dashboard/company-dashboard.html",
+      "page": "Company/Dashboard",
+      "route": "/Company/Dashboard"
+    },
+    {
+      "key": "company-listings",
+      "source": "pages/company-listings/company-listings.html",
+      "page": "Company/Listings",
+      "route": "/Company/Listings"
+    },
+    {
+      "key": "company-post-role",
+      "source": "pages/company-post-role/company-post-role.html",
+      "page": "Company/PostInternship",
+      "route": "/Company/PostInternship"
+    },
+    {
+      "key": "company-profile",
+      "source": "pages/company-profile/company-profile.html",
+      "page": "Company/Profile",
+      "route": "/Company/Profile"
+    },
+    {
+      "key": "company-candidates",
+      "source": "pages/company-candidates/company-candidates.html",
+      "page": "Company/Applications",
+      "route": "/Company/Applications"
+    },
+    {
+      "key": "admin-dashboard",
+      "source": "pages/admin-dashboard/admin-dashboard.html",
+      "page": "College/Dashboard",
+      "route": "/College/Dashboard"
+    },
+    {
+      "key": "admin-register-student",
+      "source": "pages/admin-register-student/admin-register-student.html",
+      "page": "College/RegisterStudent",
+      "route": "/College/RegisterStudent"
+    },
+    {
+      "key": "supervisor-dashboard",
+      "source": "pages/supervisor-dashboard/supervisor-dashboard.html",
+      "page": "Supervisor/Dashboard",
+      "route": "/Supervisor/Dashboard"
+    },
+    {
+      "key": "platform-admin",
+      "source": "pages/platform-admin/platform-admin.html",
+      "page": "Platform/Dashboard",
+      "route": "/Platform/Dashboard"
+    },
+    {
+      "key": "database-reference",
+      "source": "docs/database/database.html",
+      "page": "Reference/Database",
+      "route": "/Reference/Database"
+    }
+  ],
+  "legacyRoutes": {
+    "/pages/home/index.html": "/",
+    "/pages/login/login.html": "/Account/Login",
+    "/pages/account-settings/account-settings.html": "/Account/Settings",
+    "/pages/student-dashboard/student-dashboard.html": "/Student/Dashboard",
+    "/pages/student-profile/student-profile.html": "/Student/Profile",
+    "/pages/company-dashboard/company-dashboard.html": "/Company/Dashboard",
+    "/pages/company-listings/company-listings.html": "/Company/Listings",
+    "/pages/company-post-role/company-post-role.html": "/Company/PostInternship",
+    "/pages/company-profile/company-profile.html": "/Company/Profile",
+    "/pages/company-candidates/company-candidates.html": "/Company/Applications",
+    "/pages/admin-dashboard/admin-dashboard.html": "/College/Dashboard",
+    "/pages/admin-register-student/admin-register-student.html": "/College/RegisterStudent",
+    "/pages/supervisor-dashboard/supervisor-dashboard.html": "/Supervisor/Dashboard",
+    "/pages/platform-admin/platform-admin.html": "/Platform/Dashboard",
+    "/index.html": "/",
+    "/docs/database/database.html": "/Reference/Database"
+  }
+}

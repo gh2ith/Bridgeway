@@ -1,0 +1,69 @@
+<section class="lb-clerk-content" aria-labelledby="bridgeway-auth-title" id="bridgeway-auth">
+  <svg class="lb-mail" id="bridgeway-auth-mail" viewBox="0 0 240 152" fill="none" aria-hidden="true" hidden>
+    <path d="M40 62H200V136a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10Z" fill="#1b47aa"/>
+    <path class="lb-mail-open" d="M40 62.5 114 12a10 10 0 0 1 12 0L200 62.5Z" fill="#1b47aa"/>
+    <clipPath id="lb-mail-clip"><path d="M0-40H240V145H0Z"/></clipPath>
+    <g clip-path="url(#lb-mail-clip)"><g class="lb-mail-letter">
+      <rect x="56" y="58" width="128" height="94" rx="7" fill="#fff" stroke="#c9d6ee" stroke-width="1.5"/>
+      <g class="lb-mail-dots"><circle cx="75" cy="74" r="5"/><circle cx="93" cy="74" r="5"/><circle cx="111" cy="74" r="5"/><circle cx="129" cy="74" r="5"/><circle cx="147" cy="74" r="5"/><circle cx="165" cy="74" r="5"/></g>
+      <g class="lb-mail-stamp"><circle cx="120" cy="84" r="20" fill="#f59e0b"/><path d="M110.5 84.5l7 7 13-14" pathLength="1" stroke="#14213d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </g></g>
+    <path d="M40 63 113 108a13 13 0 0 0 14 0L200 63V136a10 10 0 0 1-10 10H50a10 10 0 0 1-10-10Z" fill="#2563eb"/>
+    <path d="M43 143 104 102M197 143 136 102" stroke="#1b47aa" stroke-width="1.5" stroke-linecap="round"/>
+    <g class="lb-mail-flap"><path d="M40 62H200L126 112a10 10 0 0 1-12 0Z" fill="#3b76f2"/><circle cx="120" cy="108" r="10" fill="#f59e0b"/></g>
+  </svg>
+  <div class="lb-clerk-heading">
+    <h1 id="bridgeway-auth-title" tabindex="-1">Sign in to Bridgeway</h1>
+    <p id="bridgeway-auth-description">Use the account provided by your administrator.</p>
+  </div>
+  <form id="bridgeway-auth-form" method="post" aria-describedby="bridgeway-auth-description">
+    <div class="lb-clerk-account" id="bridgeway-auth-account" hidden>
+      <span class="lb-clerk-account-initials" id="bridgeway-auth-account-initials" aria-hidden="true"></span>
+      <span class="lb-clerk-account-email" id="bridgeway-auth-account-email"></span>
+      <button type="button" class="lb-clerk-link" data-auth-action="change" hidden disabled>Change</button>
+    </div>
+    <div class="lb-clerk-field" data-auth-field="email">
+      <label for="bridgeway-auth-email">Email address</label>
+      <input id="bridgeway-auth-email" type="email" autocomplete="username" autocapitalize="none"
+             spellcheck="false" maxlength="254" required>
+    </div>
+    <div class="lb-clerk-field" data-auth-field="password" hidden>
+      <div class="lb-clerk-label-row">
+        <label for="bridgeway-auth-password">Password</label>
+        <button type="button" class="lb-clerk-link" data-auth-action="recover" hidden disabled>Forgot password?</button>
+      </div>
+      <div class="lb-clerk-password">
+        <input id="bridgeway-auth-password" type="password" autocomplete="current-password" required disabled>
+        <button type="button" class="lb-clerk-icon" id="bridgeway-auth-show" aria-label="Show password" aria-pressed="false" disabled>
+          <i class="bi bi-eye" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+    <div class="lb-code" data-auth-field="code" hidden>
+      <label class="visually-hidden" for="bridgeway-auth-code">Verification code, 6 digits</label>
+      <div class="lb-code-cells" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <input id="bridgeway-auth-code" type="text" inputmode="numeric" autocomplete="one-time-code"
+             pattern="[0-9]{6}" maxlength="6" required disabled>
+    </div>
+    <div id="clerk-captcha"></div>
+    <p id="bridgeway-auth-error" class="lb-clerk-error" role="alert" tabindex="-1" hidden></p>
+    <button class="lb-clerk-submit" id="bridgeway-auth-submit" type="submit">Continue</button>
+    <a class="lb-clerk-secondary" id="bridgeway-auth-inbox" target="_blank" rel="noopener noreferrer" hidden></a>
+    <div class="lb-clerk-alt" data-auth-group="email">
+      <span class="lb-clerk-or">or</span>
+      <button type="button" class="lb-clerk-secondary" data-auth-action="email">
+        <i class="bi bi-envelope" aria-hidden="true"></i>
+        <span>Email me a sign-in code</span>
+      </button>
+    </div>
+    <div class="lb-clerk-actions">
+      <button type="button" class="lb-clerk-link" data-auth-action="back" hidden disabled>Back to sign in</button>
+      <button type="button" class="lb-clerk-link" data-auth-action="resend" hidden disabled>Resend code</button>
+    </div>
+  </form>
+  <button type="button" class="lb-clerk-submit" id="bridgeway-auth-sign-out" hidden>Use another account</button>
+  <p id="bridgeway-auth-status" class="lb-clerk-status" role="status" hidden></p>
+</section>
+<footer class="lb-clerk-footer">
+  <span>No account yet? Your college or the Bridgeway administrator creates it for you.</span>
+</footer>

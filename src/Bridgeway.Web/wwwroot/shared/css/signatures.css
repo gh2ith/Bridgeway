@@ -1,0 +1,141 @@
+/* Signature pad (company evaluation, academic assessment, college confirmation) and the signed certificate preview. */
+.bw-signature { display:grid;gap:10px;margin:18px 0 4px;padding:16px;border:1px solid var(--bw-border);border-radius:12px;background:var(--bw-surface);color:var(--bw-text); }
+.bw-signature-head { display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap; }
+.bw-signature-title { margin:0;font:600 15px/1.4 var(--bw-font-body,inherit);color:var(--bw-text); }
+.bw-signature-statement { margin:0;font-size:13px;line-height:1.55;color:var(--bw-text-secondary);max-width:70ch; }
+.bw-signature-modes { display:inline-flex;padding:3px;border:1px solid var(--bw-border);border-radius:9px;background:var(--bw-bg-alt); }
+.bw-signature .bw-signature-mode { min-height:34px;min-width:64px;padding:4px 14px;border:0;border-radius:7px;background:transparent;color:var(--bw-text-secondary);font:500 13px/1 var(--bw-font-body,inherit);cursor:pointer;box-shadow:none; }
+.bw-signature .bw-signature-mode[aria-checked="true"] { background:var(--bw-surface);color:var(--bw-text);box-shadow:0 1px 3px #17243b1f; }
+.bw-signature .bw-signature-mode:focus-visible { outline:2px solid var(--bw-action,var(--bw-primary,#1f5fbf));outline-offset:1px; }
+/* The pad is always light "paper" so the navy ink reads the same in light and dark themes. */
+.bw-signature-surface { position:relative;border:1px dashed #9ab0cb;border-radius:10px;background:#fbfcfe;overflow:hidden; }
+.bw-signature-canvas { display:block;width:100%;touch-action:none;cursor:crosshair; }
+.bw-signature-baseline { position:absolute;left:8%;right:8%;bottom:26%;border-bottom:1px solid #c5d5e9;pointer-events:none; }
+.bw-signature-hint { position:absolute;left:8%;bottom:calc(26% + 6px);font:500 12px/1 var(--bw-font-body,inherit);letter-spacing:.04em;text-transform:uppercase;color:#8fa7c6;pointer-events:none; }
+.bw-signature-typed { display:grid;gap:8px; }
+.bw-signature-typed-label { font-size:13px;font-weight:500;color:var(--bw-text); }
+.bw-signature-typed-preview { margin:0;min-height:86px;display:flex;align-items:center;justify-content:center;padding:8px 16px;border:1px dashed #9ab0cb;border-radius:10px;background:#fbfcfe;color:#17365d;font-size:36px;line-height:1.2;overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
+.bw-signature-foot { display:flex;align-items:center;justify-content:space-between;gap:12px; }
+.bw-signature-note { margin:0;font-size:12px;color:var(--bw-text-secondary); }
+.bw-signature .bw-signature-clear { min-height:36px;padding:4px 12px;border:1px solid var(--bw-border);border-radius:8px;background:var(--bw-surface);color:var(--bw-text);font:500 13px/1 var(--bw-font-body,inherit);cursor:pointer;box-shadow:none; }
+.bw-signature .bw-signature-clear:disabled { opacity:.5;cursor:default; }
+.bw-signature.is-disabled .bw-signature-surface,.bw-signature.is-disabled .bw-signature-typed-preview { opacity:.6; }
+.bw-signature [hidden] { display:none!important; }
+.bw-signature-status { display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--bw-bg-alt);color:var(--bw-text);font-size:13px;line-height:1.5; }
+.bw-signature-status i { color:var(--bw-action,var(--bw-primary,#1f5fbf)); }
+.bw-signature-actions { display:flex;justify-content:flex-end;gap:10px;margin-top:4px; }
+
+.bw-certificate { display:grid;gap:12px; }
+.bw-certificate-preview { border:1px solid var(--bw-border);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 6px 22px #17243b14; }
+.bw-certificate-canvas { display:block;width:100%;height:auto; }
+.bw-certificate-summary { margin:0;font-size:13px;color:var(--bw-text-secondary); }
+.bw-certificate-actions { display:flex;flex-wrap:wrap;gap:10px; }
+.bw-certificate-large .bw-certificate-canvas { border-radius:8px;border:1px solid var(--bw-border); }
+dialog.bw-certificate-dialog { width:min(1100px,calc(100vw - 32px));max-width:none; }
+@media (max-width:560px) {
+  .bw-signature { padding:12px; }
+  .bw-signature-typed-preview { font-size:28px;min-height:70px; }
+}
+
+/* Completion checklist (supervisor and college): stages in their own regions, overall progress, and the next step. */
+.bw-checklist-summary { display:grid;gap:10px;margin:4px 0 18px; }
+.bw-checklist-count { margin:0;font-size:14px;color:var(--bw-text-secondary); }
+.bw-checklist-count strong { font-size:22px;font-weight:600;color:var(--bw-text);margin-inline-end:2px; }
+.bw-checklist-bar { height:6px;border-radius:999px;background:var(--bw-border);overflow:hidden; }
+.bw-checklist-bar > span { display:block;height:100%;border-radius:inherit;background:var(--bw-success,#1f8a5b);transition:width .3s ease; }
+.bw-checklist-next { margin:0;font-size:13px;font-weight:500;color:var(--bw-text); }
+.bw-checklist-stages { display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px; }
+.bw-checklist-stage { padding:14px 16px;border:1px solid var(--bw-border);border-radius:12px;background:var(--bw-surface); }
+.bw-checklist-stage.is-complete { background:var(--bw-bg-alt); }
+.bw-checklist-stage.is-current { border-color:var(--bw-primary);box-shadow:inset 3px 0 0 var(--bw-primary); }
+.bw-checklist-stage-head { display:flex;align-items:center;gap:8px;margin-bottom:10px; }
+.bw-checklist-stage-head > i { color:var(--bw-text-secondary);font-size:15px; }
+.bw-checklist-stage-head h3 { flex:1;margin:0;font-size:14px;font-weight:600;color:var(--bw-text); }
+.bw-checklist-stage-count { font-size:12px;font-weight:500;color:var(--bw-text-secondary);font-variant-numeric:tabular-nums; }
+.bw-checklist-items { display:grid;gap:8px;margin:0;padding:0;list-style:none; }
+.bw-checklist-items li { display:flex;align-items:flex-start;gap:9px;font-size:13px;line-height:1.5;color:var(--bw-text); }
+.bw-checklist-items li > i { flex:0 0 auto;margin-top:2px;font-size:14px; }
+.bw-checklist-items li.is-done > i { color:var(--bw-success,#1f8a5b); }
+.bw-checklist-items li.is-pending { color:var(--bw-text-secondary); }
+.bw-checklist-items li.is-pending > i { color:var(--bw-text-muted,#94a3b8); }
+.bw-visually-hidden { position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+
+/* Sending a completion review back one step (completion-returns.js). */
+.bw-return-note:empty { display:none; }
+.bw-return-note { margin-bottom:18px; }
+.bw-return-callout { display:flex;gap:12px;align-items:flex-start;margin:0 0 16px;padding:14px 16px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e8;color:#4a3300; }
+.bw-return-callout > i { flex:0 0 auto;margin-top:2px;font-size:16px;color:#a76a00; }
+.bw-return-callout.is-waiting { border-color:var(--bw-border);background:var(--bw-bg-alt);color:var(--bw-text); }
+.bw-return-callout.is-waiting > i { color:var(--bw-text-secondary); }
+.bw-return-title { margin:0;font-size:14px;font-weight:600; }
+.bw-return-reason { margin:6px 0 0;padding:0 0 0 10px;border-inline-start:3px solid currentColor;font-size:14px;line-height:1.6;white-space:pre-wrap;opacity:.95; }
+.bw-return-instruction { margin:8px 0 0;font-size:13px; }
+[data-theme="dark"] .bw-return-callout:not(.is-waiting) { background:#3a2c0f;border-color:#8a6420;color:#fbe7bd; }
+[data-theme="dark"] .bw-return-callout:not(.is-waiting) > i { color:#f2c56b; }
+.bw-review-actions { display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;margin-top:8px; }
+.bw-return-panel { display:grid;gap:8px;margin-top:12px;padding:16px;border:1px solid var(--bw-border);border-radius:12px;background:var(--bw-bg-alt); }
+.bw-return-panel-title { margin:0;font-size:14px;font-weight:600;color:var(--bw-text); }
+.bw-return-label { font-size:13px;font-weight:500;color:var(--bw-text); }
+.bw-return-input { width:100%;min-height:84px;resize:vertical; }
+.bw-return-hint { margin:0;font-size:12px;color:var(--bw-text-secondary); }
+.bw-return-panel-actions { display:flex;justify-content:flex-end;gap:10px; }
+.bw-return-history { margin-top:14px;font-size:13px;color:var(--bw-text); }
+.bw-return-history summary { cursor:pointer;color:var(--bw-text-secondary);font-weight:500; }
+.bw-return-history ol { display:grid;gap:10px;margin:10px 0 0;padding-inline-start:18px; }
+.bw-return-history li { display:grid;gap:2px; }
+.bw-return-history li span { white-space:pre-wrap;color:var(--bw-text); }
+.bw-return-history li small { color:var(--bw-text-secondary); }
+
+/* College completion review: the decision first, summaries of both evaluations, details on demand. */
+.bw-review-ready { display:flex;gap:10px;align-items:flex-start;margin:16px 0 10px;padding:12px 14px;border-radius:10px;background:var(--bw-success-light,#ecfdf5);color:#14532d; }
+.bw-review-ready i { margin-top:2px;color:var(--bw-success,#1f8a5b); }
+.bw-review-ready p { margin:0;font-size:14px;line-height:1.55;font-weight:500; }
+[data-theme="dark"] .bw-review-ready { background:#123323;color:#cdeedc; }
+.bw-review-checklist { margin:0 0 16px; }
+.bw-review-checklist > summary, .bw-review-card-details > summary { cursor:pointer;font-size:13px;font-weight:500;color:var(--bw-primary); }
+.bw-review-checklist[open] > summary { margin-bottom:8px; }
+.bw-review-cards { display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start;gap:12px;margin:0 0 18px; }
+/* An open card grows downward in its own column, so neither card moves. */
+.bw-review-card .bw-score-list li { grid-template-columns:minmax(0,1fr) 72px 40px;gap:10px; }
+.bw-review-card { padding:14px 16px;border:1px solid var(--bw-border);border-radius:12px;background:var(--bw-surface); }
+.bw-review-card > header { display:flex;align-items:center;gap:8px; }
+.bw-review-card > header i { color:var(--bw-text-secondary); }
+.bw-review-card h4 { margin:0;font-size:14px;font-weight:600;color:var(--bw-text); }
+.bw-review-card-result { margin:8px 0 2px;font-size:15px;font-weight:600;color:var(--bw-text); }
+.bw-review-card-meta { margin:0 0 8px;font-size:12px;color:var(--bw-text-secondary); }
+.bw-review-card-details[open] > summary { margin-bottom:8px; }
+.bw-review-decision { padding-top:16px;border-top:1px solid var(--bw-border); }
+.bw-review-decision > h4 { margin:0;font-size:15px;font-weight:600;color:var(--bw-text); }
+.bw-review-decision .bw-signature { margin-top:4px; }
+
+/* Company scores and academic outcomes (supervisor-training.js), styled the same on every page that shows them. */
+.bw-score-list,.bw-outcome-list { display:grid;gap:2px;margin:12px 0 18px;padding:0;list-style:none; }
+.bw-score-list li { display:grid;grid-template-columns:minmax(150px,1fr) minmax(80px,2fr) 44px;align-items:center;gap:14px;padding:8px 0;border-bottom:1px solid var(--bw-border); }
+.bw-score-list li:last-child,.bw-outcome-list li:last-child { border-bottom:0; }
+.bw-score-label { font-size:14px;color:var(--bw-text); }
+.bw-score-meter { height:6px;border-radius:999px;background:var(--bw-border);overflow:hidden; }
+.bw-score-meter > span { display:block;height:100%;border-radius:inherit;background:var(--bw-primary); }
+.bw-score-list li.is-low .bw-score-meter > span { background:#c2410c; }
+.bw-score-list strong { justify-self:end;font-size:14px;font-weight:600;color:var(--bw-text);font-variant-numeric:tabular-nums; }
+.bw-outcome-list li { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--bw-border);font-size:14px;color:var(--bw-text); }
+.bw-outcome { padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap; }
+.bw-outcome.is-met { background:var(--bw-success-light,#ecfdf5);color:#166534; }
+.bw-outcome.is-follow-up { background:#fff4e0;color:#9a4b00; }
+[data-theme="dark"] .bw-outcome.is-met { background:#123323;color:#bbf0d0; }
+[data-theme="dark"] .bw-outcome.is-follow-up { background:#3a2a10;color:#f8d49a; }
+.evaluation-comments { margin:6px 0 4px;padding:14px 16px;border-radius:10px;background:var(--bw-bg-alt);font-size:14px;line-height:1.7;color:var(--bw-text);white-space:pre-wrap; }
+@media (max-width:560px) { .bw-score-list li { grid-template-columns:1fr 44px; } .bw-score-meter { grid-column:1/-1;grid-row:2; } }
+/* Inside a review card the card already names the evaluation: drop the repeated section heading and its frame. */
+.bw-review-card-details > .cycle-section { margin:0;padding:0;border:0;box-shadow:none;background:transparent; }
+.bw-review-card-details > .cycle-section > .cycle-heading { display:none; }
+
+/* Student: a completed placement leads with a slim certificate card (layout from .certificate-compact). */
+.journal-certificate .certificate-preview { padding:0;border:0;background:none;cursor:zoom-in;border-radius:6px;line-height:0; }
+.journal-certificate .certificate-preview canvas { border:1px solid var(--bw-border);border-radius:6px; }
+.journal-certificate .certificate-preview:focus-visible { outline:2px solid var(--bw-primary,#2563eb);outline-offset:3px; }
+.journal-summary > .journal-certificate.certificate-compact > .cycle-heading { display:grid;gap:4px !important;row-gap:4px !important; }
+.journal-certificate .cycle-heading h2 { margin:0 !important; }
+.journal-certificate .cycle-heading h2 .bi { color:#15803d;margin-inline-end:8px; }
+.journal-certificate .cycle-heading p { margin:0;color:var(--bw-text-secondary);overflow-wrap:anywhere; }
+.journal-status.is-completed { color:#15803d !important;font-weight:600; }
+.journal-status.is-completed::before { content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-inline-end:8px;vertical-align:middle; }

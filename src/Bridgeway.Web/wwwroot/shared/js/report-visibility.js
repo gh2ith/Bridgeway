@@ -1,0 +1,61 @@
+/* One visibility policy per assigned supervisor. Report review state is separate. */
+(() => {
+  'use strict';
+  function initialize(state,students){
+    if(!state.reportVisibility||typeof state.reportVisibility!=='object'||Array.isArray(state.reportVisibility))state.reportVisibility={};
+    for(const s of students){
+      if(!s.supervisor||typeof state.reportVisibility[s.supervisor]==='boolean')continue;
+      // Preserve privacy when migrating mixed per-week locks: any hidden report
+      // starts the supervisor-wide policy in restricted mode.
+      state.reportVisibility[s.supervisor]=students.filter(p=>p.supervisor===s.supervisor).some(p=>(state.plans[p.id]||[]).some(w=>w.locked));
+    }
+  }
+  function restricted(state,students,id){
+    const supervisor=students.find(s=>s.id===id)?.supervisor;
+    if(supervisor&&typeof state.reportVisibility?.[supervisor]==='boolean')return state.reportVisibility[supervisor];
+    return (state.plans[id]||[]).some(w=>w.locked);
+  }
+  function set(state,supervisor,value){
+    if(typeof supervisor!=='string'||!supervisor||typeof value!=='boolean')return false;
+    state.reportVisibility ||= {};state.reportVisibility[supervisor]=value;return true;
+  }
+  function mountSupervisor(C, api, panel) {
+    const {E, A, select} = C;
+    const policy = select('Student report visibility', [
+      ['', 'Choose visibility'], ['visible', 'Show reports'], ['restricted', 'Hide report details']
+    ], '');
+    policy.input.id = 'supervisorReportVisibility';
+    policy.input.required = true;
+    const save = E('button', 'Apply visibility', 'cycle-button is-primary');
+    save.type = 'submit';
+    const message = E('p', 'Current setting unavailable. Choose the policy to apply.', 'cycle-muted');
+    message.setAttribute('role', 'status');
+    const error = E('p', '', 'cycle-form-error');
+    error.setAttribute('role', 'alert');
+    const form = A(E('form', null, 'cycle-form'), policy.wrap, save, message, error);
+    const scope = E('p', 'This policy applies to all your assigned students and all weeks. Students can always see their plans and verified totals.', 'cycle-muted');
+    panel.prepend(A(E('section', null, 'cycle-section'), E('h2', 'Report visibility'), scope, form));
+    api.get('/api/supervisor/report-visibility').then(current => {
+      policy.input.value = current.restricted ? 'restricted' : 'visible';
+      message.textContent = current.restricted ? 'Report details are currently hidden from students.' : 'Weekly reports are currently visible to students.';
+    }).catch(() => {});
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (save.disabled) return;
+      const restricted = policy.input.value === 'restricted';
+      save.disabled = policy.input.disabled = true;
+      error.textContent = '';
+      try {
+        await api.put('/api/supervisor/report-visibility', {restricted});
+        message.textContent = restricted
+          ? 'Company feedback, objective results, review notes, and weekly report statuses are hidden.'
+          : 'Weekly reports are visible to students.';
+      } catch (failure) {
+        error.textContent = failure.message;
+      } finally {
+        save.disabled = policy.input.disabled = false;
+      }
+    });
+  }
+  window.BridgewayReportVisibility={initialize,restricted,set,mountSupervisor};
+})();

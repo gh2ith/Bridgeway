@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" data-page="student-dashboard">
+<head>
+  <meta charset="UTF-8">
+  <script src="../../shared/js/local-workspace.js?v=local-1"></script><script src="../../shared/js/portal-theme-init.js"></script>
+  <script src="../../shared/js/student-workspace-init.js?v=local-1"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal Dashboard | Bridgeway</title>
+  <meta name="description" content="Discover internships, submit applications, and follow your eight-week training plan and supervisor-verified hours with Bridgeway.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="../../shared/css/base.css?v=night-2">
+  <link rel="stylesheet" href="../../shared/css/portal.css?v=night-2">
+
+  <link rel="stylesheet" href="../../shared/css/navigation.css">
+  <link rel="stylesheet" href="../../shared/css/portal-enhancements.css?v=layout-2">
+
+  <link rel="stylesheet" href="../../shared/css/interactions.css?v=portal-clean-2">
+  <link rel="stylesheet" href="student-dashboard.css?v=courses-16">
+  <link rel="stylesheet" href="../../shared/css/portal-motion.css?v=reference-motion-9">
+<link rel="stylesheet" href="../../shared/css/portal-ux.css?v=sidebar-tables-66">
+<link rel="stylesheet" href="../../shared/css/ticket-button.css"><link rel="stylesheet" href="../../shared/css/bridgeway-kinetic.css?v=ticket-curl-27"><script src="../../shared/js/bridgeway-kinetic.js?v=college-program-2"></script><link rel="stylesheet" href="../../shared/css/workspace-cycle.css?v=college-program-2">
+  <link rel="stylesheet" href="../../shared/css/opportunity-deck.css?v=college-program-2">
+  <link rel="stylesheet" href="../../shared/css/student-chrome.css?v=shared-sidebar-9">
+  <link rel="stylesheet" href="../../shared/css/student-training.css?v=journal-2">
+  <link rel="stylesheet" href="../../shared/css/student-training-journal.css?v=college-program-2">
+  <link rel="stylesheet" href="../../shared/css/weekly-tasks.css?v=task-chevron-12">
+  <link rel="stylesheet" href="../student-profile/student-profile.css?v=profile-5">
+<link rel="stylesheet" href="../../shared/css/evaluation-radar.css?v=portal-clean-2">  <link rel="stylesheet" href="../../shared/css/typography.css?v=project-type-89">
+<link rel="stylesheet" href="../../shared/css/internship-journey.css?v=college-program-2">
+<link rel="stylesheet" href="../../shared/css/portal-usability.css?v=row-actions-5">
+  <link rel="stylesheet" href="../../shared/css/interface-craft.css?v=metric-alignment-2">
+</head>
+<body class="portal-layout company-workspace portal-unified platform-rework" data-portal-role="student" id="page-student-dashboard">
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="mascot-art" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#5b6b8c" stroke-width="6"/>
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#9aaccf" stroke-width="1.6" transform="translate(0 -1.4)"/>
+        <path d="M103 82 C103 96 88 98 78 96" fill="none" stroke="#4b5a78" stroke-width="3.4"/>
+        <rect x="67" y="92" width="13" height="8" rx="4" fill="#4b5a78" stroke="#16335d" stroke-width="2"/>
+        <rect x="9" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="9" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <rect x="94" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="104" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <path d="M31 50 L60 61 L89 50 V70 C89 84 31 84 31 70 Z" fill="#2f6be0" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M60 62 L88 51.5 V70 C88 80 74 83 60 83 Z" fill="#1f4fb8"/>
+        <path d="M10 40 L60 58 L110 40 V45 L60 63 L10 45 Z" fill="#c4d1ea" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M10 40 L60 22 L110 40 L60 58 Z" fill="#ffffff" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M12 40 L60 23.5 L60 56.5 Z" fill="#e9eff9"/>
+        <path d="M60 40 Q76 46 92 41" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <circle cx="60" cy="40" r="3.4" fill="#f5a623" stroke="#16335d" stroke-width="1.6"/>
+        <path d="M92 41 V57" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <path d="M88.5 56 H95.5 L97 69 H87 Z" fill="#f5a623" stroke="#16335d" stroke-width="2"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="bw-company-layout"><aside class="bw-masar-sidebar" aria-label="Student navigation"><div class="bw-masar-top"><div class="bw-masar-header">
+          <a href="../home/index.html" class="bw-masar-brand" title="Bridgeway Home">
+            <svg class="logo logo--nav" viewBox="0 0 400 232" role="img" aria-label="Bridgeway">
+              <defs>
+                <linearGradient id="ul-nav" x1="0" x2="1">
+                  <stop offset="0" stop-color="#2563EB"/>
+                  <stop offset="1" stop-color="#6366F1"/>
+                </linearGradient>
+              </defs>
+              <g stroke="#60A5FA" stroke-width="2.2" stroke-linecap="round">
+                <line x1="41.2" y1="110.7" x2="41.2" y2="118"/><line x1="60.8" y1="101.3" x2="60.8" y2="118"/>
+                <line x1="78.8" y1="87.7" x2="78.8" y2="118"/><line x1="95.2" y1="69.9" x2="95.2" y2="118"/>
+                <line x1="125.0" y1="63.6" x2="125.0" y2="118"/><line x1="140.0" y1="76.3" x2="140.0" y2="118"/>
+                <line x1="155.0" y1="86.3" x2="155.0" y2="118"/><line x1="170.0" y1="93.3" x2="170.0" y2="118"/>
+                <line x1="185.0" y1="97.6" x2="185.0" y2="118"/><line x1="200.0" y1="99.0" x2="200.0" y2="118"/>
+                <line x1="215.0" y1="97.6" x2="215.0" y2="118"/><line x1="230.0" y1="93.3" x2="230.0" y2="118"/>
+                <line x1="245.0" y1="86.3" x2="245.0" y2="118"/><line x1="260.0" y1="76.3" x2="260.0" y2="118"/>
+                <line x1="275.0" y1="63.6" x2="275.0" y2="118"/><line x1="304.8" y1="69.9" x2="304.8" y2="118"/>
+                <line x1="321.2" y1="87.7" x2="321.2" y2="118"/><line x1="339.2" y1="101.3" x2="339.2" y2="118"/>
+                <line x1="358.8" y1="110.7" x2="358.8" y2="118"/>
+              </g>
+              <path d="M20,116 Q75,108 110,48 Q200,150 290,48 Q325,108 380,116" fill="none" stroke="#60A5FA" stroke-width="4" stroke-linecap="round"/>
+              <rect x="12" y="118" width="376" height="8" rx="3" fill="#2563EB"/>
+              <g fill="#2563EB">
+                <g><path d="M110 28 L116 46 L116 152 L104 152 L104 46 Z"/><rect x="99" y="68" width="22" height="6" rx="2"/><rect x="100" y="148" width="20" height="7" rx="2"/></g>
+                <g><path d="M290 28 L296 46 L296 152 L284 152 L284 46 Z"/><rect x="279" y="68" width="22" height="6" rx="2"/><rect x="280" y="148" width="20" height="7" rx="2"/></g>
+              </g>
+              <g class="logo__cap">
+                <path class="logo__cap-base" d="M172 62 L172 80 Q200 93 228 80 L228 62 Q200 72 172 62 Z" fill="#1D4ED8"/>
+                <polygon class="logo__cap-board" points="200,38 252,56 200,74 148,56" fill="#0F172A"/>
+                <g class="logo__cap-tassel">
+                  <path d="M200 56 L246 57.5 L246 78" stroke="#F59E0B" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                  <circle cx="200" cy="56" r="3" fill="#F59E0B"/>
+                  <path d="M242.5 76 L249.5 76 L251 89 L241 89 Z" fill="#F59E0B"/>
+                </g>
+              </g>
+              <text class="logo__word" x="200" y="202" text-anchor="middle" font-family="Montserrat,'Segoe UI',Arial,sans-serif" font-weight="800" font-size="54" fill="#0F172A">Bridgeway</text>
+              <rect class="logo__ul" x="203.13" y="212" width="118.53" height="6" rx="3" fill="url(#ul-nav)"/>
+            </svg>
+          </a>
+          <button type="button" class="bw-masar-toggle" id="bwSidebarToggle" aria-label="Toggle Sidebar Menu">
+            <i class="bi bi-list"></i>
+          </button>
+        </div><div class="portal-role-label">Student</div><nav class="bw-masar-nav"><button type="button" class="bw-masar-item bw-tab-btn is-active" data-tab="tab-opportunities">
+          <i class="bi bi-briefcase-fill"></i><span>Opportunities</span>
+          <span class="bw-tab-badge" id="tabBadgeOpportunities">6</span>
+        </button><button type="button" class="bw-masar-item bw-tab-btn" data-tab="tab-applications">
+          <i class="bi bi-send-check" aria-hidden="true"></i><span>My Applications</span>
+        </button><button type="button" class="bw-masar-item bw-tab-btn" data-tab="tab-progress">
+          <i class="bi bi-graph-up-arrow"></i><span>Training Progress</span>
+          <span class="bw-tab-badge" id="tabBadgeProgress" data-style="s1">6/8 Wks</span>
+        </button><button type="button" class="bw-masar-item bw-tab-btn" data-tab="tab-courses"><i class="bi bi-journal-bookmark" aria-hidden="true"></i><span>Courses</span></button></nav></div><div class="bw-masar-bottom-group"><div class="bw-masar-divider"></div><div class="bw-masar-bottom"><a class="bw-masar-link" href="../student-profile/student-profile.html"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Profile</span></a><button type="button" class="bw-masar-link bw-masar-btn-link" id="bwThemeToggle"><i class="bi bi-moon-stars" id="bwThemeIcon" aria-hidden="true"></i><span id="bwThemeText">Dark Mode</span></button><a class="bw-masar-link" href="../login/login.html"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span></a></div></div></aside><main class="bw-company-content bw-main-content"><header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Student</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials">GA</span><span id="portalAccountName">Ghaith Amourah</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="../student-profile/student-profile.html" data-portal-profile>Account profile</a><a href="../login/login.html" class="company-account-logout">Logout</a></nav></div></header>
+
+    <section class="bw-page-header" id="studentDashboardHeading">
+      <div><span class="bw-eyebrow">Academic Internship Management</span>
+      <h1 class="bw-title">Student Dashboard</h1></div>
+    </section>
+
+    <section class="bw-kpi-grid">
+      <div class="bw-kpi-card">
+        <div class="bw-kpi-icon icon--blue">
+          <i class="bi bi-briefcase"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiOpenOpps">6</div>
+          <div class="bw-kpi-label">Open Opportunities</div>
+          <div class="bw-kpi-desc">From active college partners</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card">
+        <div class="bw-kpi-icon icon--amber">
+          <i class="bi bi-file-earmark-text"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiApplicationsSent">2</div>
+          <div class="bw-kpi-label">Active applications</div>
+          <div class="bw-kpi-desc">1 pending application</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card" data-style="s2" data-onclick="switchTab-tab-progress-1" title="View 8-Week Training Progress">
+        <div class="bw-kpi-icon icon--green">
+          <i class="bi bi-calendar2-check"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value">6 / 8</div>
+          <div class="bw-kpi-label">Weeks Logged</div>
+          <div class="bw-kpi-desc">75% Training Logged</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card" data-style="s2" data-onclick="switchTab-tab-progress-1" title="View Accumulated Training Hours">
+        <div class="bw-kpi-icon icon--indigo">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value">90 h</div>
+          <div class="bw-kpi-label">Training Hours</div>
+          <div class="bw-kpi-desc">120h Total Degree Requirement</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bw-dashboard-workspace">
+
+        <section class="bw-tab-panel courses-page" id="tab-courses" aria-labelledby="courses-title">
+          <header class="courses-intro">
+            <svg class="courses-bridge" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80 232Q85 232 175 56Q600 329 1025 56Q1115 232 1280 232"/><path d="M-80 252Q85 252 175 76Q600 349 1025 76Q1115 252 1280 252"/><path d="M175 56v230M1025 56v230"/><path d="M60 180v90M110 133v137M230 89v181M285 115v155M915 115v155M970 89v181M1090 133v137M1140 180v90"/></svg>
+            <p class="courses-kicker"><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Bridgeway learning</p>
+            <h1 id="courses-title">Build your career toolkit.</h1>
+            <p class="courses-intro-text">Practical courses for a stronger CV, portfolio,<br> and professional presence.</p>
+          </header>
+          <div class="courses-collection">
+            <div><h2>Find your starting point</h2><p>Three essentials. Choose the one you need next.</p></div>
+            <button class="courses-bundle" type="button" data-course="bundle" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">Unlock all 3 for $4.99 <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <p class="courses-checkout-note" id="coursesCheckoutNote"><i class="bi bi-info-circle" aria-hidden="true"></i> Checkout is not available yet. Explore the course outlines below.</p>
+          <div class="courses-grid">
+            <article class="course-card" aria-labelledby="course-title-cv">
+              <div class="course-cover"><svg viewBox="0 0 400 236" fill="none" aria-hidden="true"><circle cx="200" cy="120" r="96" class="ca-halo"/><g transform="translate(116 20) rotate(-9 86 110)"><rect x="12" y="12" width="172" height="220" rx="9" class="ca-back"/><rect width="172" height="220" rx="9" class="ca-paper"/><rect x="20" y="24" width="46" height="6" rx="3" class="ca-ink"/><rect x="20" y="38" width="92" height="4" rx="2" class="ca-line"/><rect x="126" y="22" width="26" height="26" rx="7" class="ca-blue"/><path d="M133 35h12m-6-6v12" stroke="white" stroke-width="2"/><path d="M20 64h132" class="ca-stroke"/><text x="20" y="83" class="ca-label">EXPERIENCE</text><rect x="20" y="94" width="109" height="4" rx="2" class="ca-line"/><rect x="20" y="105" width="126" height="4" rx="2" class="ca-line"/><rect x="20" y="116" width="98" height="4" rx="2" class="ca-line"/><text x="20" y="145" class="ca-label">SELECTED PROJECTS</text><rect x="20" y="155" width="127" height="4" rx="2" class="ca-line"/><rect x="20" y="166" width="100" height="4" rx="2" class="ca-line"/><rect x="20" y="190" width="40" height="12" rx="4" class="ca-tint"/><rect x="66" y="190" width="40" height="12" rx="4" class="ca-tint"/></g><g transform="translate(257 94) rotate(7)"><rect width="94" height="47" rx="10" class="ca-paper"/><circle cx="22" cy="24" r="11" class="ca-blue"/><path d="m17 24 3 3 6-7" stroke="white" stroke-width="2" stroke-linecap="round"/><text x="40" y="27" class="ca-note">Your story.</text></g></svg><span class="course-lock"><span class="course-lock-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><span>Locked</span></span></div>
+              <div class="course-body"><p class="course-meta"><span>01</span><span>3 topics</span></p><h3 id="course-title-cv">Build a stronger CV</h3><p class="course-description">Write a clear, compelling CV for your next opportunity.</p>
+                <div class="course-actions"><button type="button" class="course-buy" data-course="cv" aria-label="Buy for $1.99: Build a stronger CV (USD)" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">Buy for $1.99</button></div>
+              </div>
+            </article>
+            <article class="course-card" aria-labelledby="course-title-portfolio">
+              <div class="course-cover"><svg viewBox="0 0 400 236" fill="none" aria-hidden="true"><circle cx="208" cy="119" r="97" class="ca-halo"/><g transform="translate(55 36) rotate(-4 145 90)"><rect x="10" y="12" width="290" height="185" rx="10" class="ca-back"/><rect width="290" height="185" rx="10" class="ca-paper"/><path d="M0 25h290" class="ca-stroke"/><circle cx="14" cy="13" r="3" class="ca-line"/><circle cx="25" cy="13" r="3" class="ca-line"/><circle cx="36" cy="13" r="3" class="ca-line"/><rect x="196" y="11" width="72" height="4" rx="2" class="ca-line"/><text x="20" y="55" class="ca-heading">Selected work.</text><rect x="20" y="65" width="125" height="3" rx="1.5" class="ca-line"/><rect x="20" y="85" width="119" height="78" rx="5" class="ca-blue"/><circle cx="80" cy="125" r="25" stroke="white" stroke-opacity=".75" stroke-width="1.5"/><path d="m56 139 24-42 24 42H56Z" stroke="white" stroke-opacity=".75" stroke-width="1.5"/><rect x="150" y="85" width="119" height="78" rx="5" class="ca-tint"/><rect x="170" y="103" width="33" height="42" rx="3" class="ca-paper"/><rect x="209" y="103" width="40" height="18" rx="3" class="ca-blue"/><rect x="209" y="127" width="40" height="18" rx="3" class="ca-line"/></g><path d="m305 152 4 27 7-8 10-1-21-18Z" class="ca-ink" stroke="var(--bw-surface)" stroke-width="2"/></svg><span class="course-lock"><span class="course-lock-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><span>Locked</span></span></div>
+              <div class="course-body"><p class="course-meta"><span>02</span><span>3 topics</span></p><h3 id="course-title-portfolio">Create your portfolio</h3><p class="course-description">Turn your projects into a portfolio that shows what you can do.</p>
+                <div class="course-actions"><button type="button" class="course-buy" data-course="portfolio" aria-label="Buy for $1.99: Create your portfolio (USD)" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">Buy for $1.99</button></div>
+              </div>
+            </article>
+            <article class="course-card" aria-labelledby="course-title-linkedin">
+              <div class="course-cover"><svg viewBox="0 0 400 236" fill="none" aria-hidden="true"><circle cx="203" cy="120" r="96" class="ca-halo"/><path d="M61 64c0 86 267 25 273 113" class="ca-orbit"/><g transform="translate(102 34) rotate(5 98 84)"><rect x="10" y="12" width="196" height="173" rx="10" class="ca-back"/><rect width="196" height="173" rx="10" class="ca-paper"/><circle cx="32" cy="33" r="14" class="ca-tint"/><path d="M25 39c0-8 14-8 14 0m-3-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" class="ca-orbit"/><rect x="56" y="25" width="91" height="5" rx="2.5" class="ca-ink"/><rect x="56" y="37" width="65" height="3" rx="1.5" class="ca-line"/><text x="19" y="73" class="ca-heading">Start a conversation.</text><rect x="19" y="86" width="151" height="4" rx="2" class="ca-line"/><rect x="19" y="98" width="132" height="4" rx="2" class="ca-line"/><rect x="19" y="110" width="145" height="4" rx="2" class="ca-line"/><path d="M19 132h158" class="ca-stroke"/><path d="M22 146h11v8H22v-8Zm0 8-3 3v-11m29 1 3-3 3 3m-3-3v12" class="ca-orbit"/><rect x="70" y="146" width="73" height="4" rx="2" class="ca-line"/></g><g transform="translate(54 141) rotate(-6)"><rect width="53" height="53" rx="12" class="ca-blue"/><text x="13" y="37" fill="white" font-family="Arial,sans-serif" font-size="34" font-weight="bold">in</text></g><g transform="translate(294 52)"><rect width="55" height="43" rx="12" class="ca-paper"/><path d="M16 14h23v14H27l-6 5v-5h-5V14Z" class="ca-orbit"/></g></svg><span class="course-lock"><span class="course-lock-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><span>Locked</span></span></div>
+              <div class="course-body"><p class="course-meta"><span>03</span><span>3 topics</span></p><h3 id="course-title-linkedin">Grow on LinkedIn</h3><p class="course-description">Build your presence, share better posts, and grow your network.</p>
+                <div class="course-actions"><button type="button" class="course-buy" data-course="linkedin" aria-label="Buy for $1.99: Grow on LinkedIn (USD)" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">Buy for $1.99</button></div>
+              </div>
+            </article>
+          </div>
+          <footer class="courses-access-note"><div><span class="courses-access-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><p><strong>Learn when you're ready.</strong><span>Course content unlocks after payment. All prices are in USD.</span></p></div></footer>
+          <dialog class="course-dialog" id="courseDialog" aria-labelledby="courseDialogTitle" aria-describedby="courseCheckoutMessage">
+            <div class="course-dialog-top"><span><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Bridgeway courses</span><button type="button" class="course-dialog-close" data-course-close aria-label="Close course details"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+            <div class="course-dialog-layout">
+              <section class="course-dialog-main"><p class="course-category" id="courseDialogCategory"></p><h2 id="courseDialogTitle" tabindex="-1"></h2><p id="courseDialogDescription"></p><h3 id="courseDialogOutlineTitle">Course outline</h3><ol id="courseDialogOutline" role="list"></ol></section>
+              <aside class="course-enrollment" aria-labelledby="courseEnrollmentTitle">
+                <span class="course-enrollment-icon"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                <h3 id="courseEnrollmentTitle">Unlock this course</h3>
+                <p class="course-price"><strong id="courseDialogPrice">$1.99</strong> <span id="courseDialogPriceUnit">USD / course</span></p>
+                <p class="course-bundle-saving" id="courseBundleSaving" hidden>Save $0.98 compared with buying separately.</p>
+                <p>Full course access begins after payment.</p>
+                <div class="course-checkout-status"><strong>Checkout is not available yet</strong><p id="courseCheckoutMessage">Purchases are currently unavailable. Course content remains locked.</p></div>
+                <button type="button" class="course-checkout-disabled" disabled>Checkout unavailable</button>
+                <button type="button" class="course-dialog-back" data-course-close>Back to courses</button>
+              </aside>
+            </div>
+          </dialog>
+        </section>
+        <div class="bw-tab-panel is-active" id="tab-opportunities">
+          <div class="internship-intro">
+            <span id="acceptedInternshipNotice" hidden><i class="bi bi-lock" aria-hidden="true"></i> Accepted internship · View-only</span>
+          </div>
+
+          <p class="cv-preview-note" id="cvMatchPreviewNote" hidden></p>
+          <div class="bw-filter-row">
+            <div class="bw-search-input-wrap">
+              <i class="bi bi-search bw-search-icon"></i>
+              <input type="text" id="oppSearchInput" class="bw-search-input" placeholder="Search by role title, technologies, or company..." aria-label="Search opportunities">
+            </div>
+            <div id="oppCountDisplay" data-style="s3" data-presentation="font-weight font-weight-700">
+              6 Found
+            </div>
+          </div>
+
+          <div class="bw-filter-tags" data-style="s4">
+            <button type="button" class="bw-tag-btn is-active" data-category="all">All Roles</button>
+            <button type="button" class="bw-tag-btn" data-category="software">Software & Web</button>
+            <button type="button" class="bw-tag-btn" data-category="cybersecurity">Cybersecurity</button>
+            <button type="button" class="bw-tag-btn" data-category="cloud">Cloud & DevOps</button>
+            <button type="button" class="bw-tag-btn" data-category="data">Data & AI</button>
+            <button type="button" class="bw-tag-btn" data-category="mobile">Mobile Apps</button>
+          </div>
+
+          <div class="bw-opportunities-grid">
+
+            <div class="bw-opp-card" data-title=".net full-stack developer intern" data-category="software" data-company="nexus cloud systems">
+              <div>
+                <div class="bw-opp-header">
+                  <div class="bw-opp-company-logo">NC</div>
+                  <div class="cv-match-state"><a class="cv-upload-link" href="../student-profile/student-profile.html#student-cv">Select your CV before applying</a></div>
+                </div>
+                <h3 class="bw-opp-title">.NET Full-Stack Developer Intern</h3>
+                <div class="bw-opp-company-name">Nexus Cloud Systems • Amman (King Hussein Business Park)</div>
+                <div class="bw-opp-tags">
+                  <span class="bw-opp-tag">.NET 9</span>
+                  <span class="bw-opp-tag">C#</span>
+                  <span class="bw-opp-tag">SQL Server</span>
+                  <span class="bw-opp-tag">REST APIs</span>
+                </div>
+              </div>
+              <div>
+                <div class="bw-opp-capacity-bar">
+                  <div class="bw-capacity-text">
+                    <span>Capacity Status</span>
+                    <span>2 of 3 Seats Open</span>
+                  </div>
+                  <div class="bw-progress-track">
+                    <div class="bw-progress-fill" data-style="s5"></div>
+                  </div>
+                </div>
+                <div class="bw-opp-meta-row">
+                  <span><i class="bi bi-clock"></i> 15 hrs / Wk</span>
+                  <span><i class="bi bi-calendar-event"></i> Ends Nov 30, 2026</span>
+                </div>
+                <button type="button" class="bw-btn-block bw-btn-primary bw-apply-btn" data-role=".NET Full-Stack Developer Intern" data-company="Nexus Cloud Systems">
+                  <i class="bi bi-lightning-charge-fill"></i> Apply Now • 1 Click
+                </button>
+              </div>
+            </div>
+
+            <div class="bw-opp-card" data-title="cybersecurity soc analyst intern" data-category="cybersecurity" data-company="cybershield defense">
+              <div>
+                <div class="bw-opp-header">
+                  <div class="bw-opp-company-logo">CS</div>
+                  <div class="cv-match-state"><a class="cv-upload-link" href="../student-profile/student-profile.html#student-cv">Select your CV before applying</a></div>
+                </div>
+                <h3 class="bw-opp-title">Cybersecurity SOC Analyst Intern</h3>
+                <div class="bw-opp-company-name">Cybershield Defense • Amman (Abdali Innovation Hub)</div>
+                <div class="bw-opp-tags">
+                  <span class="bw-opp-tag">SIEM</span>
+                  <span class="bw-opp-tag">Wireshark</span>
+                  <span class="bw-opp-tag">Linux</span>
+                  <span class="bw-opp-tag">Incident Response</span>
+                </div>
+              </div>
+              <div>
+                <div class="bw-opp-capacity-bar">
+                  <div class="bw-capacity-text">
+                    <span>Capacity Status</span>
+                    <span>1 of 2 Seats Open</span>
+                  </div>
+                  <div class="bw-progress-track">
+                    <div class="bw-progress-fill" data-style="s6"></div>
+                  </div>
+                </div>
+                <div class="bw-opp-meta-row">
+                  <span><i class="bi bi-clock"></i> 15 hrs / Wk</span>
+                  <span><i class="bi bi-calendar-event"></i> Ends Dec 15, 2026</span>
+                </div>
+                <button type="button" class="bw-btn-block bw-btn-primary bw-apply-btn" data-role="Cybersecurity SOC Analyst Intern" data-company="Cybershield Defense">
+                  <i class="bi bi-lightning-charge-fill"></i> Apply Now • 1 Click
+                </button>
+              </div>
+            </div>
+
+            <div class="bw-opp-card" data-title="cloud & devops trainee" data-category="cloud" data-company="aspire cloud services">
+              <div>
+                <div class="bw-opp-header">
+                  <div class="bw-opp-company-logo">AS</div>
+                  <div class="cv-match-state"><a class="cv-upload-link" href="../student-profile/student-profile.html#student-cv">Select your CV before applying</a></div>
+                </div>
+                <h3 class="bw-opp-title">Cloud & DevOps Trainee</h3>
+                <div class="bw-opp-company-name">Aspire Cloud Services • Amman (Sweifieh)</div>
+                <div class="bw-opp-tags">
+                  <span class="bw-opp-tag">Docker</span>
+                  <span class="bw-opp-tag">Kubernetes</span>
+                  <span class="bw-opp-tag">AWS</span>
+                  <span class="bw-opp-tag">GitHub CI/CD</span>
+                </div>
+              </div>
+              <div>
+                <div class="bw-opp-capacity-bar">
+                  <div class="bw-capacity-text">
+                    <span>Capacity Status</span>
+                    <span>3 of 4 Seats Open</span>
+                  </div>
+                  <div class="bw-progress-track">
+                    <div class="bw-progress-fill" data-style="s7"></div>
+                  </div>
+                </div>
+                <div class="bw-opp-meta-row">
+                  <span><i class="bi bi-clock"></i> 15 hrs / Wk</span>
+                  <span><i class="bi bi-calendar-event"></i> Ends Nov 25, 2026</span>
+                </div>
+                <button type="button" class="bw-btn-block bw-btn-primary bw-apply-btn" data-role="Cloud & DevOps Trainee" data-company="Aspire Cloud Services">
+                  <i class="bi bi-lightning-charge-fill"></i> Apply Now • 1 Click
+                </button>
+              </div>
+            </div>
+
+            <div class="bw-opp-card" data-title="ai & big data analytics intern" data-category="data" data-company="orange telecom jordan">
+              <div>
+                <div class="bw-opp-header">
+                  <div class="bw-opp-company-logo">OJ</div>
+                  <div class="cv-match-state"><a class="cv-upload-link" href="../student-profile/student-profile.html#student-cv">Select your CV before applying</a></div>
+                </div>
+                <h3 class="bw-opp-title">AI & Big Data Analytics Intern</h3>
+                <div class="bw-opp-company-name">Orange Telecom Jordan • Orange Coding Academy</div>
+                <div class="bw-opp-tags">
+                  <span class="bw-opp-tag">Python</span>
+                  <span class="bw-opp-tag">PyTorch</span>
+                  <span class="bw-opp-tag">Pandas</span>
+                  <span class="bw-opp-tag">PowerBI</span>
+                </div>
+              </div>
+              <div>
+                <div class="bw-opp-capacity-bar">
+                  <div class="bw-capacity-text">
+                    <span>Capacity Status</span>
+                    <span>1 of 3 Seats Open</span>
+                  </div>
+                  <div class="bw-progress-track">
+                    <div class="bw-progress-fill" data-style="s8"></div>
+                  </div>
+                </div>
+                <div class="bw-opp-meta-row">
+                  <span><i class="bi bi-clock"></i> 15 hrs / Wk</span>
+                  <span><i class="bi bi-calendar-event"></i> Ends Dec 05, 2026</span>
+                </div>
+                <button type="button" class="bw-btn-block bw-btn-primary bw-apply-btn" data-role="AI & Big Data Analytics Intern" data-company="Orange Telecom Jordan">
+                  <i class="bi bi-lightning-charge-fill"></i> Apply Now • 1 Click
+                </button>
+              </div>
+            </div>
+
+            <div class="bw-opp-card" data-title="frontend react developer intern" data-category="software" data-company="tech corp inc.">
+              <div>
+                <div class="bw-opp-header">
+                  <div class="bw-opp-company-logo">TC</div>
+                  <div class="cv-match-state"><a class="cv-upload-link" href="../student-profile/student-profile.html#student-cv">Select your CV before applying</a></div>
+                </div>
+                <h3 class="bw-opp-title">Frontend React Developer Intern</h3>
+                <div class="bw-opp-company-name">Tech Corp Inc. • Amman (Downtown Office)</div>
+                <div class="bw-opp-tags">
+                  <span class="bw-opp-tag">React</span>
+                  <span class="bw-opp-tag">TypeScript</span>
+                  <span class="bw-opp-tag">Tailwind</span>
+                  <span class="bw-opp-tag">REST APIs</span>
+                </div>
+              </div>
+              <div>
+                <div class="bw-opp-capacity-bar">
+                  <div class="bw-capacity-text">
+                    <span>Capacity Status</span>
+                    <span>2 of 5 Seats Open</span>
+                  </div>
+                  <div class="bw-progress-track">
+                    <div class="bw-progress-fill" data-style="s9"></div>
+                  </div>
+                </div>
+                <div class="bw-opp-meta-row">
+                  <span><i class="bi bi-clock"></i> 15 hrs / Wk</span>
+                  <span><i class="bi bi-calendar-event"></i> Ends Dec 10, 2026</span>
+                </div>
+                <button type="button" class="bw-btn-block bw-btn-primary bw-apply-btn" data-role="Frontend React Developer Intern" data-company="Tech Corp Inc.">
+                  <i class="bi bi-lightning-charge-fill"></i> Apply Now • 1 Click
+                </button>
+              </div>
+            </div>
+
+            <div class="bw-opp-card" data-title="mobile flutter developer intern" data-category="mobile" data-company="fintech solutions">
+              <div>
+                <div class="bw-opp-header">
+                  <div class="bw-opp-company-logo">FT</div>
+                  <div class="cv-match-state"><a class="cv-upload-link" href="../student-profile/student-profile.html#student-cv">Select your CV before applying</a></div>
+                </div>
+                <h3 class="bw-opp-title">Mobile Flutter Developer Intern</h3>
+                <div class="bw-opp-company-name">FinTech Solutions Jordan • Amman (Mecca St.)</div>
+                <div class="bw-opp-tags">
+                  <span class="bw-opp-tag">Flutter</span>
+                  <span class="bw-opp-tag">Dart</span>
+                  <span class="bw-opp-tag">SQLite</span>
+                  <span class="bw-opp-tag">Clean Arch</span>
+                </div>
+              </div>
+              <div>
+                <div class="bw-opp-capacity-bar">
+                  <div class="bw-capacity-text">
+                    <span>Capacity Status</span>
+                    <span>1 of 2 Seats Open</span>
+                  </div>
+                  <div class="bw-progress-track">
+                    <div class="bw-progress-fill" data-style="s6"></div>
+                  </div>
+                </div>
+                <div class="bw-opp-meta-row">
+                  <span><i class="bi bi-clock"></i> 15 hrs / Wk</span>
+                  <span><i class="bi bi-calendar-event"></i> Ends Nov 28, 2026</span>
+                </div>
+                <button type="button" class="bw-btn-block bw-btn-primary bw-apply-btn" data-role="Mobile Flutter Developer Intern" data-company="FinTech Solutions">
+                  <i class="bi bi-lightning-charge-fill"></i> Apply Now • 1 Click
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bw-tab-panel" id="tab-applications">
+        <section class="profile-applications" id="my-applications" tabindex="-1" aria-label="My Applications">
+          <section class="student-meeting" id="studentMeeting" aria-labelledby="studentMeetingTitle" hidden>
+            <div class="student-meeting-top"><div class="student-meeting-heading"><i class="bi bi-camera-video" aria-hidden="true"></i><div><span>Company meeting</span><h2 id="studentMeetingTitle"></h2><p id="studentMeetingDetails"></p></div></div><a id="studentMeetingJoin" class="bw-tag-btn" target="_blank" rel="noopener noreferrer" hidden>Join Jitsi meeting <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+            <p class="student-meeting-note">Camera and microphone start muted. The host signs in to start the meeting.</p>
+          </section>
+          <div class="bw-card-panel">
+            <div class="bw-card-panel-header">
+              <div class="bw-card-panel-title">
+                <i class="bi bi-send-check text-primary"></i>
+                <h2>My Applications</h2>
+              </div>
+              <span class="bw-badge bw-badge-blue">2 applications</span>
+            </div>
+
+            <div class="bw-table-responsive">
+              <table class="bw-table">
+                <thead>
+                  <tr>
+                    <th>Company</th>
+                    <th>Position</th>
+                    <th>Location</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="studentApplicationsTable">
+                  <tr data-application-status="accepted">
+                    <td>
+                      <div>Tech Corp Inc.</div>
+                    </td>
+                    <td>
+                      <div>Software Engineering Intern</div>
+                    </td>
+                    <td>
+                      <span><i class="bi bi-geo-alt me-1"></i>Amman</span>
+                    </td>
+                    <td>
+                      <span>Nov 30, 2026</span>
+                    </td>
+                    <td>
+                      <span class="bw-badge bw-badge-success">
+                        <i class="bi bi-check-circle-fill me-1"></i>Accepted
+                      </span>
+                    </td>
+                    <td>
+                      <span>
+                        <i class="bi bi-shield-check me-1"></i>Enrolled
+                      </span>
+                    </td>
+                  </tr>
+                  <tr data-application-status="pending">
+                    <td>
+                      <div>Nexus Cloud Systems</div>
+                    </td>
+                    <td>
+                      <div>Full-Stack .NET Developer Intern</div>
+                    </td>
+                    <td>
+                      <span><i class="bi bi-geo-alt me-1"></i>Amman</span>
+                    </td>
+                    <td>
+                      <span>Nov 30, 2026</span>
+                    </td>
+                    <td>
+                      <span class="bw-badge bw-badge-amber">
+                        <i class="bi bi-hourglass-split me-1"></i>Pending
+                      </span>
+                    </td>
+                    <td>
+                      <button type="button" class="bw-tag-btn text-danger" data-withdraw-application>
+                        <i class="bi bi-x-circle me-1"></i> Withdraw
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+        </div>
+
+        <div class="bw-tab-panel" id="tab-progress">
+          <section class="training-summary" aria-labelledby="trainingPlacementTitle">
+            <div class="training-placement"><span class="training-eyebrow">INTERNSHIP LOGBOOK</span><h2 id="trainingPlacementTitle">Tech Corp Inc.</h2><p>Software Engineering Intern <span aria-hidden="true">/</span> 8-week placement</p></div>
+            <dl class="training-metrics"><div><dt>Hours logged</dt><dd>240 <span>h</span></dd></div><div><dt>Weeks logged</dt><dd>6 <span>/ 8</span></dd></div><div><dt>Weeks verified</dt><dd>5 <span>/ 8</span></dd></div></dl>
+            <div class="training-completion"><span>Training record</span><strong>75% logged</strong><progress max="8" value="6" aria-label="6 of 8 training weeks logged"></progress></div>
+            <div class="training-week-strip" role="group" aria-label="Jump to a weekly report">
+              <button type="button" data-training-week="1" class="training-week training-week--verified" aria-label="Week 1, verified"><span>WEEK 01</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="2" class="training-week training-week--verified" aria-label="Week 2, verified"><span>WEEK 02</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="3" class="training-week training-week--verified" aria-label="Week 3, verified"><span>WEEK 03</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="4" class="training-week training-week--verified" aria-label="Week 4, verified"><span>WEEK 04</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="5" class="training-week training-week--verified" aria-label="Week 5, verified"><span>WEEK 05</span><i class="bi bi-check2" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="6" class="training-week training-week--submitted" aria-label="Week 6, in review"><span>WEEK 06</span><i class="bi bi-clock" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="7" class="training-week training-week--upcoming" aria-label="Week 7, upcoming"><span>WEEK 07</span><i class="bi bi-dash" aria-hidden="true"></i></button>
+              <button type="button" data-training-week="8" class="training-week training-week--upcoming" aria-label="Week 8, upcoming"><span>WEEK 08</span><i class="bi bi-dash" aria-hidden="true"></i></button>
+            </div>
+            <p class="training-strip-caption">Select a week to read its report. Logged hours include reports awaiting review.</p>
+          </section>
+          <div class="training-workspace">
+            <section class="training-logbook" aria-labelledby="trainingReportsTitle">
+              <div class="training-section-heading"><div><h2 id="trainingReportsTitle">Weekly reports</h2><p>Your work, recorded week by week.</p></div><span id="trainingReportCount" role="status" aria-live="polite" aria-atomic="true">8 weeks</span></div>
+              <div class="training-filters" role="group" aria-label="Filter weekly reports"><button type="button" data-training-filter="all" aria-pressed="true">All weeks</button><button type="button" data-training-filter="verified" aria-pressed="false">Verified <span>5</span></button><button type="button" data-training-filter="submitted" aria-pressed="false">In review <span>1</span></button><button type="button" data-training-filter="upcoming" aria-pressed="false">Upcoming <span>2</span></button></div>
+              <div class="training-report-list">
+              <details class="training-report" id="training-week-1" data-report-status="verified">
+                <summary><span class="training-week-number">01</span><span class="training-report-title"><strong>Workspace onboarding</strong><span>Week 1</span></span><span class="training-status training-status--verified">Verified</span><span class="training-hours">15 h</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Initial workspace onboarding, development environment setup, and C# repo cloning.</p><div class="training-tools"><span>Tools used</span><span>VS Code</span><span>Git</span><span>.NET SDK</span></div><div class="training-review-note"><i class="bi bi-check2-circle" aria-hidden="true"></i>Verified by Mentor &amp; Supervisor</div></div>
+              </details>
+              <details class="training-report" id="training-week-2" data-report-status="verified">
+                <summary><span class="training-week-number">02</span><span class="training-report-title"><strong>API development</strong><span>Week 2</span></span><span class="training-status training-status--verified">Verified</span><span class="training-hours">15 h</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Built RESTful API controllers with DTO validation and swagger documentation.</p><div class="training-tools"><span>Tools used</span><span>ASP.NET Core</span><span>Postman</span></div><div class="training-review-note"><i class="bi bi-check2-circle" aria-hidden="true"></i>Verified by Mentor &amp; Supervisor</div></div>
+              </details>
+              <details class="training-report" id="training-week-3" data-report-status="verified">
+                <summary><span class="training-week-number">03</span><span class="training-report-title"><strong>Database foundations</strong><span>Week 3</span></span><span class="training-status training-status--verified">Verified</span><span class="training-hours">15 h</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Entity Framework migration scripting and query optimization with MySQL.</p><div class="training-tools"><span>Tools used</span><span>EF Core</span><span>MySQL Workbench</span></div><div class="training-review-note"><i class="bi bi-check2-circle" aria-hidden="true"></i>Verified by Mentor &amp; Supervisor</div></div>
+              </details>
+              <details class="training-report" id="training-week-4" data-report-status="verified">
+                <summary><span class="training-week-number">04</span><span class="training-report-title"><strong>Testing &amp; deployment</strong><span>Week 4</span></span><span class="training-status training-status--verified">Verified</span><span class="training-hours">15 h</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Integrated unit test suites with xUnit and established CI deployment checks.</p><div class="training-tools"><span>Tools used</span><span>xUnit</span><span>GitHub Actions</span></div><div class="training-review-note"><i class="bi bi-check2-circle" aria-hidden="true"></i>Verified by Mentor &amp; Supervisor</div></div>
+              </details>
+              <details class="training-report" id="training-week-5" data-report-status="verified">
+                <summary><span class="training-week-number">05</span><span class="training-report-title"><strong>Integration &amp; optimization</strong><span>Week 5</span></span><span class="training-status training-status--verified">Verified</span><span class="training-hours">15 h</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Database query optimization and integration testing.</p><div class="training-review-note"><i class="bi bi-check2-circle" aria-hidden="true"></i>Supervisor verified</div></div>
+              </details>
+              <details class="training-report" id="training-week-6" data-report-status="submitted" open>
+                <summary><span class="training-week-number">06</span><span class="training-report-title"><strong>Endpoints &amp; evaluation features</strong><span>Week 6</span></span><span class="training-status training-status--submitted">In review</span><span class="training-hours">15 h</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>RESTful API endpoints and evaluation features. Awaiting supervisor review.</p><div class="training-review-note"><i class="bi bi-clock" aria-hidden="true"></i>Awaiting supervisor review</div></div>
+              </details>
+              <details class="training-report" id="training-week-7" data-report-status="upcoming">
+                <summary><span class="training-week-number">07</span><span class="training-report-title"><strong>Weekly report</strong><span>Week 7</span></span><span class="training-status training-status--upcoming">Upcoming</span><span class="training-hours">—</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Weekly task report pending submission by company mentor.</p><div class="training-review-note"><i class="bi bi-calendar4" aria-hidden="true"></i>Report not submitted</div></div>
+              </details>
+              <details class="training-report" id="training-week-8" data-report-status="upcoming">
+                <summary><span class="training-week-number">08</span><span class="training-report-title"><strong>Final evaluation</strong><span>Week 8</span></span><span class="training-status training-status--upcoming">Upcoming</span><span class="training-hours">—</span><i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+                <div class="training-report-body"><p>Triggers official university academic rubric scorecard upon completion.</p><div class="training-review-note"><i class="bi bi-calendar4" aria-hidden="true"></i>Final grade pending</div></div>
+              </details>
+              </div>
+            </section>
+          </div>
+        </div>
+    </section>
+  </main></div>
+
+  <div class="bw-modal-backdrop" id="withdrawModal">
+    <div class="bw-modal-dialog">
+      <div class="bw-modal-header">
+        <div class="bw-modal-title">
+          <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+          <span>Withdraw Application</span>
+        </div>
+        <button type="button" class="bw-modal-close" data-close-modal="withdrawModal">&times;</button>
+      </div>
+      <div class="bw-modal-body">
+        <p>
+          Are you sure you want to withdraw your application for <strong id="withdrawModalRole">Cloud Operations &amp; DevOps Trainee</strong> at <strong id="withdrawModalCompany">Tech Corp Inc.</strong>?
+        </p>
+        <div>
+          <i class="bi bi-info-circle-fill me-1"></i>
+          Withdraw this pending application? Your accepted internship is unchanged.
+        </div>
+      </div>
+      <div class="bw-modal-footer">
+        <button type="button" class="bw-btn-block bw-btn-outline" data-close-modal="withdrawModal">Cancel</button>
+        <button type="button" class="bw-btn-block bw-btn-primary" id="confirmWithdrawBtn">
+          <i class="bi bi-x-circle me-1"></i> Confirm Withdrawal
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="bw-modal-backdrop" id="applyModal">
+    <div class="bw-modal-dialog">
+      <div class="bw-modal-header">
+        <div class="bw-modal-title">
+          <i class="bi bi-send-check text-primary"></i>
+          <span>Confirm Application</span>
+        </div>
+        <button type="button" class="bw-modal-close" data-close-modal="applyModal">&times;</button>
+      </div>
+      <div class="bw-modal-body">
+        <div data-style="s65">
+          <div data-style="s66">
+            <span data-style="s67" data-presentation="font-weight font-weight-700">Position</span>
+            <div data-style="s68" data-presentation="font-weight font-weight-700" id="applyModalPosition">Software Engineering Intern</div>
+          </div>
+          <div data-style="s66">
+            <span data-style="s67" data-presentation="font-weight font-weight-700">Company</span>
+            <div data-style="s69" data-presentation="font-weight" id="applyModalCompany">Tech Corp Inc.</div>
+          </div>
+          <div>
+            <span data-style="s67" data-presentation="font-weight font-weight-700">Application Deadline</span>
+            <div data-style="s70" data-presentation="font-weight" id="applyModalDeadline">Nov 30, 2026</div>
+          </div>
+        </div>
+
+        <section class="application-cv" aria-labelledby="applicationCvLabel">
+          <label id="applicationCvLabel" for="applicationCvFile">Application CV</label>
+          <p>Use your profile CV or choose a different file. PDF or DOCX, up to 5 MB.</p>
+          <input id="applicationCvFile" type="file" accept=".pdf,.docx" aria-describedby="applicationCvStatus">
+          <p id="applicationCvStatus" role="status">No CV selected.</p>
+          <small>File contents are not uploaded or analyzed.</small>
+        </section>
+        <div data-style="s71">
+          <i class="bi bi-info-circle-fill" data-style="s72"></i>
+          <small data-style="s73">
+            The <strong data-style="s74">host company</strong> decides whether to accept or reject applications. Confirming creates a pending application.
+          </small>
+        </div>
+      </div>
+      <div class="bw-modal-footer">
+        <button type="button" class="bw-btn-block bw-btn-outline" data-style="s75" data-close-modal="applyModal">Cancel</button>
+        <button type="button" class="bw-btn-block bw-btn-primary" id="confirmApplyBtn" data-style="s75">
+          <i class="bi bi-send-fill me-1"></i> Confirm & Apply
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../shared/js/portal.js?v=company-partnership-pause-20"></script>
+
+  <script src="../../shared/js/navigation.js?v=profile-nav-2"></script>
+  <script src="student-dashboard.js?v=offer-choice-2"></script>
+  <script src="../../shared/js/portal-motion.js?v=reference-motion-9"></script>
+  <script src="../../shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="../../shared/js/account-security.js?v=1"></script><script src="../../shared/js/enhancements.js?v=academic-meetings-3"></script>
+
+  <script src="../../shared/js/interactions.js?v=local-1"></script>
+  <script src="../../shared/js/portal-ux.js?v=offer-choice-5"></script>
+  <script src="../../shared/js/evaluation-radar.js?v=local-1"></script><script src="../../shared/js/report-visibility.js?v=local-1"></script><script src="../../shared/js/workbook-download.js?v=local-1"></script><script src="../../shared/js/training-hours.js?v=partnership-pause-3"></script><script src="../../shared/js/workspace-cycle.js?v=partnership-pause-3"></script>
+  <script src="../../shared/js/weekly-tasks.js?v=week-locked-14"></script>
+  <script src="../../shared/js/partnership-review.js?v=local-1"></script>
+  <script src="../../shared/js/application-interviews.js?v=local-1"></script>
+  <script src="../../shared/js/student-training-journal.js?v=college-program-2"></script>
+  <script src="../../shared/js/student-chrome.js?v=navigation-state-3"></script><script src="../../shared/js/opportunity-deck.js?v=college-program-2"></script><script src="../../shared/js/student-studio.js?v=college-program-2"></script>
+  <script src="../student-profile/student-profile.js?v=profile-3"></script>
+  <script src="../../shared/js/student-profile-content.js?v=local-1"></script>
+  <script src="../../shared/js/student-profile-view.js?v=profile-2"></script>
+<script src="../../shared/js/sidebar-activity.js?v=academic-meetings-3"></script>
+<script src="../../shared/js/internship-journey.js?v=college-program-2"></script>
+<script src="../../shared/js/portal-usability.js?v=row-actions-3"></script>
+<link rel="stylesheet" href="../../shared/css/portal-layout.css?v=tickets-only-2">
+<link rel="stylesheet" href="../../shared/css/portal-polish.css?v=semantic-intent-4">
+  <link rel="stylesheet" href="../../shared/css/internal-platform.css?v=internal-2">
+  <script src="../../shared/js/internal-platform.js?v=profiles-6"></script>
+  <link rel="stylesheet" href="../../shared/css/workspace-tools.css?v=ticket-restore-5">
+<link rel="stylesheet" href="../../shared/css/product-system.css?v=listing-alignment-9">
+  <script src="../../shared/js/workspace-tools.js?v=shared-header-7"></script>
+  <script src="../../shared/js/product-system.js?v=row-actions-4"></script>
+<link rel="stylesheet" href="../../shared/css/training-polish.css?v=centered-empty-22">
+<link rel="stylesheet" href="../../shared/css/responsive.css?v=8">
+<link rel="stylesheet" href="../../shared/css/workspace-header.css?v=ticket-spacing-7">
+<link rel="stylesheet" href="../../shared/css/attendance.css?v=attendance-2">
+<script src="../../shared/vendor/attendance/qrcode.js"></script>
+<script src="../../shared/vendor/attendance/jsQR.js"></script>
+<script src="../../shared/js/attendance-model.js?v=attendance-2"></script>
+<script src="../../shared/js/attendance.js?v=attendance-2"></script>
+<link rel="stylesheet" href="../../shared/css/supervisor-meetings.css?v=academic-meetings-3">
+<script src="../../shared/js/supervisor-meetings-model.js?v=academic-meetings-3"></script>
+<script src="../../shared/js/supervisor-meetings.js?v=academic-meetings-3"></script>
+</body>
+</html>

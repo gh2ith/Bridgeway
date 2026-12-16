@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Bridgeway SQL Server database: relationships, tables, executable schema and workflow rules.">
+  <title>Database reference | Bridgeway</title>
+  <link rel="stylesheet" href="database.css">
+  <script src="database-data.js" defer></script>
+  <script src="database.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Skip to database reference</a>
+  <header class="site-header"><a class="brand" href="../../pages/home/index.html">Bridgeway</a><span>Database reference</span><a href="../database/database.html">Previous 60-table reference</a></header>
+  <main id="workspace">
+    <section class="intro"><div><h1>The Bridgeway data model.</h1><p>The compact version has 28 tables, down from 60. Of these, 23 support current workflows and 5 cover planned courses, checkout, AI matching and notifications. Records that only repeated history or versions are now kept in one log or inside the record they describe.</p></div><p class="engine">Microsoft SQL Server 2025<span id="model-summary"></span></p></section>
+    <div class="tabs" role="tablist" aria-label="Database reference views">
+      <button id="tab-er" role="tab" aria-selected="true" aria-controls="panel-er" tabindex="0" data-view="er">ER diagram</button>
+      <button id="tab-schema" role="tab" aria-selected="false" aria-controls="panel-schema" tabindex="-1" data-view="schema">Schema diagram</button>
+      <button id="tab-tables" role="tab" aria-selected="false" aria-controls="panel-tables" tabindex="-1" data-view="tables">Tables</button>
+      <button id="tab-sql" role="tab" aria-selected="false" aria-controls="panel-sql" tabindex="-1" data-view="sql">SQL script</button>
+      <button id="tab-rules" role="tab" aria-selected="false" aria-controls="panel-rules" tabindex="-1" data-view="rules">Rules</button>
+    </div>
+    <div class="filters" id="filters"><label>Find a table<input id="search" type="search" placeholder="Name, field, or description" autocomplete="off"></label><label>Workflow<select id="group"><option value="all">All workflows</option></select></label><button id="clear" type="button">Clear filters</button><p id="filter-summary" role="status"></p></div>
+    <section id="panel-er" class="panel" role="tabpanel" aria-labelledby="tab-er">
+      <div class="diagram-heading"><div><h2>How the records connect</h2><p>Follow a relationship, or choose a workflow to explore it closely.</p></div><div class="zoom-controls" data-target="er"><button type="button" data-zoom="out" aria-label="Zoom out ER diagram">−</button><span class="zoom-value" aria-live="polite">100%</span><button type="button" data-zoom="in" aria-label="Zoom in ER diagram">+</button><button type="button" data-zoom="actual" aria-label="Show actual table size">100%</button><button type="button" data-zoom="fit">Fit</button></div></div>
+      <div class="diagram-options"><label><input type="checkbox" class="hide-account">Hide UserAccount links <span class="account-count"></span></label><label><input type="checkbox" class="show-labels">Relationship labels</label><span>○ optional · | one · crow’s foot many</span></div>
+      <div class="legend" aria-label="Workflow legend"></div>
+      <div class="diagram-viewport" id="viewport-er" tabindex="0" aria-label="Scrollable ER diagram"><svg id="diagram-er" role="img" aria-labelledby="er-title"><title id="er-title">Bridgeway entity relationships</title></svg></div>
+      <p id="selection-er" class="selection-note" role="status">Select a table to highlight its relationships. Select it again to clear.</p>
+    </section>
+    <section id="panel-schema" class="panel" role="tabpanel" aria-labelledby="tab-schema" hidden>
+      <div class="diagram-heading"><div><h2>Every field, in context</h2><p>Links connect the actual foreign-key rows, including composite key mappings.</p></div><div class="zoom-controls" data-target="schema"><button type="button" data-zoom="out" aria-label="Zoom out schema diagram">−</button><span class="zoom-value" aria-live="polite">100%</span><button type="button" data-zoom="in" aria-label="Zoom in schema diagram">+</button><button type="button" data-zoom="actual" aria-label="Show actual table size">100%</button><button type="button" data-zoom="fit">Fit</button></div></div>
+      <div class="diagram-options"><label><input type="checkbox" class="hide-account">Hide UserAccount links <span class="account-count"></span></label><label><input type="checkbox" class="show-labels">Relationship labels</label><span>PK primary · FK foreign · UQ unique</span></div>
+      <div class="legend" aria-label="Workflow legend"></div>
+      <div class="diagram-viewport" id="viewport-schema" tabindex="0" aria-label="Scrollable full schema diagram"><svg id="diagram-schema" role="img" aria-labelledby="schema-title"><title id="schema-title">Bridgeway schema and field-level foreign keys</title></svg></div>
+      <p id="selection-schema" class="selection-note" role="status">Choose a workflow and zoom in to read fields. Each table can be selected with Enter or Space.</p>
+    </section>
+    <section id="panel-tables" class="panel" role="tabpanel" aria-labelledby="tab-tables" hidden><div class="section-heading"><h2>Table directory</h2><p>Definitions, constraints, indexes, and incoming and outgoing references.</p></div><details><summary>Why the table count changed</summary><p>The earlier schema kept a separate table for each application’s answers and skills, for each report review, and for several fixed evaluation criteria. The revised schema keeps those values with the application, report or evaluation they describe. Interviews and academic meetings also share the same scheduling tables.</p><p>Payments, task submissions, report versions and attendance events still have their own records. Each can happen more than once or needs its own history.</p></details><div id="table-directory"></div></section>
+    <section id="panel-sql" class="panel" role="tabpanel" aria-labelledby="tab-sql" hidden>
+      <div class="sql-heading">
+        <div><h2>SQL for the compact schema</h2><p>Create the tables in a new, empty SQL Server 2025 database, then try a query against them.</p></div>
+        <div class="actions"><button id="copy-sql" type="button">Copy SQL</button><button id="download-sql" class="primary" type="button">Download SQL</button></div>
+      </div>
+      <label class="query-choice">Script<select id="query-choice"><option value="schema">Create the compact schema</option></select></label>
+      <p id="query-description" class="sql-notice"></p>
+      <p id="sql-status" role="status"></p>
+      <pre tabindex="0" aria-label="Selected SQL script"><code id="sql-code"></code></pre>
+    </section>
+    <section id="panel-rules" class="panel" role="tabpanel" aria-labelledby="tab-rules" hidden><div class="section-heading"><h2>Rules the records must keep</h2><p>Database guarantees and future service responsibilities are stated separately.</p></div><p class="rules-note">The schema download creates tables, keys, indexes and checks. The rules below also specify what the backend must verify when it writes data. The existing 85-table installation uses a separate set of procedures.</p><div id="rules"></div><div class="status-mapping"><h3>Stored and displayed states</h3><dl><div><dt>Partnership Inactive</dt><dd>Paused</dd></div><div><dt>Application Accepted</dt><dd>Company accepted; awaiting placement activation</dd></div><div><dt>Week Submitted</dt><dd>In review; zero verified hours</dd></div><div><dt>Week Revision</dt><dd>Revision requested; zero verified hours</dd></div><div><dt>Missing attendance record</dt><dd>Not recorded</dd></div></dl></div></section>
+  </main>
+  <footer class="site-footer"><span>Bridgeway database reference</span><a href="../database/database.html">Previous 60-table reference</a></footer>
+</body>
+</html>

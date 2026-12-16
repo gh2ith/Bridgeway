@@ -1,0 +1,219 @@
+@page "/"
+@model Bridgeway.Web.Pages.IndexModel
+@{
+    Layout = "_Layout";
+    // Where colleges and companies write to join. While this is empty, the button opens the help chat instead.
+    var contactEmail = "";
+    var faq = new (string Q, string A)[]
+    {
+        ("How do I get a Bridgeway account?", "There's no public sign up. Your college administrator creates student and supervisor accounts, and the platform admin creates company and college accounts. Once yours exists, sign in with the email your college has on file."),
+        ("Can I apply to more than one internship?", "Yes. Each application stays pending until the company decides. When a company accepts you, your other pending applications close automatically."),
+        ("Does my academic supervisor approve my application?", "No. Only the host company accepts or rejects applicants. Your supervisor follows your training once it starts: weekly reports, verified hours and the final academic assessment."),
+        ("Why can't I apply to some listings?", "Your college has one training program with required hours and weeks. If a company's schedule doesn't meet it, Bridgeway blocks the application and tells you which requirement isn't met."),
+        ("Who writes the weekly reports?", "The host company. It reviews your tasks and submits each week. Your academic supervisor then verifies the hours or asks for a revision."),
+        ("When does the next training week open?", "As soon as the company submits the previous week's report. It doesn't wait for your supervisor to verify it."),
+        ("Does attendance change my training hours?", "No. Attendance records your check ins and check outs. It never adds, removes or verifies training hours."),
+        ("What do I need to finish my internship?", "Every agreed weekly report verified, your required hours met, all tasks completed, the company's evaluation, your supervisor's academic assessment and your college's confirmation."),
+    };
+    var jobs = new (string Role, string Company, string City, int Weeks, int Hours, string Skills)[]
+    {
+        ("Full stack .NET intern", "Tech Corp Inc.", "Amman", 8, 15, "C#, ASP.NET, SQL"),
+        ("Cloud and DevOps trainee", "Aspire Cloud Services", "Amman", 10, 12, "Docker, Linux, CI/CD"),
+        ("Security analyst intern", "Nexus Systems", "Irbid", 8, 15, "Networks, Linux, Audit"),
+        ("Mobile developer intern", "Levant Fintech", "Amman", 12, 10, "Flutter, Dart, REST"),
+        ("UX design intern", "Wadi Design Studio", "Zarqa", 8, 15, "Figma, Research, Prototyping"),
+    };
+    var weeks = new (string Title, string Note)[]
+    {
+        ("Orientation & environment", "Week 1 is open from the start. Your company sets the tasks."),
+        ("Data foundations", "Each new week opens when the company submits the one before."),
+        ("Application development", "Hand in your work as a description, a link or a PDF."),
+        ("Testing & deployment", "The company reviews every task and can ask for changes."),
+        ("Integration & quality", "A week is submitted only when all its tasks are completed."),
+        ("Endpoints & evaluation", "Your supervisor checks the report and verifies the week's hours."),
+        ("Delivery & documentation", "If something is missing, the supervisor asks for a revision."),
+        ("Handover & reflection", "Once the last report is verified, your required hours are complete."),
+    };
+    var schema = new Dictionary<string, object>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "FAQPage",
+        ["mainEntity"] = faq.Select(f => new Dictionary<string, object>
+        {
+            ["@type"] = "Question",
+            ["name"] = f.Q,
+            ["acceptedAnswer"] = new Dictionary<string, object> { ["@type"] = "Answer", ["text"] = f.A },
+        }).ToArray(),
+    };
+}
+@section Head {
+  <meta name="description" content="Bridgeway runs college internships from the first application to the certificate, with every training week verified by an academic supervisor.">
+  <meta property="og:title" content="Bridgeway: every internship hour, verified">
+  <meta property="og:description" content="Apply to companies, train on a weekly plan and finish with every hour verified.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#1f56e0">
+  <script src="~/shared/js/local-workspace.js" asp-append-version="true"></script>
+  <script src="~/shared/js/theme-init.js" asp-append-version="true"></script>
+  <script src="~/page-assets/home/home-theme.js" asp-append-version="true"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@@400;500;600&family=Funnel+Sans:wght@@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="~/page-assets/home/home.css" asp-append-version="true">
+  <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema))</script>
+}
+
+<a class="skip" href="#main">Skip to content</a>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<canvas id="field" aria-hidden="true"></canvas>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Bridgeway home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect class="tile" width="40" height="40" rx="11"/><path class="skull" d="M11.5 19.5v6.2c5.2 3.4 11.8 3.4 17 0v-6.2L20 22.6z"/><path class="board" d="M20 9.5 34.5 15.6 20 21.7 5.5 15.6z"/><path class="cord" d="M20 15.6 31.6 17v8.2" fill="none" stroke-width="1.6" stroke-linecap="round"/><path class="tassel" d="M30.2 24.6h2.8l.7 5.4h-4.2z"/></svg>
+    <span>Bridgeway</span>
+  </a>
+  <nav id="links" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#people">Who does what</a>
+    <a href="#internships">Internships</a>
+    <a href="#join">Colleges and companies</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <button class="icon" id="theme" type="button" aria-label="Switch between light and dark">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
+  </button>
+  <a class="btn btn--sm" href="/Account/Login">Sign in</a>
+  <button class="icon burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="links"><i></i><i></i></button>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1><span class="ln"><span>Every</span></span> <span class="ln"><span>internship</span></span> <span class="ln"><span>hour, verified</span></span></h1>
+    <div class="hero__foot">
+      <p>Bridgeway runs college internships from the first application to the certificate. Your academic supervisor confirms each week before it counts.</p>
+      <div class="row">
+        <a class="btn" href="/Account/Login">Sign in to Bridgeway</a>
+        <a class="btn btn--ghost" href="#how">See how it works</a>
+      </div>
+    </div>
+    @* An example week moving from the company's report to the supervisor's check, so the headline shows what it means. *@
+    <div class="proof" aria-hidden="true">
+      <div class="proof__who"><span class="proof__face">SA</span><span><b>Sarah Ahmad</b><small>Week <span class="proof__wk">6</span> report</small></span></div>
+      <p class="proof__state"><i></i><span>Submitted by the company</span></p>
+      <div class="proof__hours"><b class="proof__num">75</b><span>of 120 hours verified</span></div>
+      <div class="proof__weeks">@for (var w = 1; w <= 8; w++) {<i class="@(w < 6 ? "ok" : w == 6 ? "wait now" : "")"></i>}</div>
+    </div>
+  </section>
+
+  <section class="story" id="how" aria-label="How it works">
+    <div class="story__pin">
+      <article class="step is-on">
+        <h2>Apply where the schedule fits your program</h2>
+        <p>Bridgeway checks each internship against your college's required hours and weeks. The company decides who it accepts.</p>
+      </article>
+      <article class="step weeks">
+        <h2>Say your program is 120 hours over 8 weeks</h2>
+        <p class="week" aria-hidden="true">Week <span class="roll"><span>@for (var w = 1; w <= weeks.Length; w++) {<i>@w</i>}</span></span></p>
+        <ol>
+          @foreach (var w in weeks)
+          {
+            <li><b><span>@w.Title</span></b><p><span>@w.Note</span></p></li>
+          }
+        </ol>
+        <p class="count" aria-hidden="true"><b id="hours">0</b> of 120 hours verified</p>
+      </article>
+      <article class="step">
+        <h2>Finish with a certificate from your college</h2>
+        <p>Your college reviews the company's evaluation and the academic assessment, then approves completion.</p>
+      </article>
+      <div class="ticks" aria-hidden="true"><i></i><i></i><i></i></div>
+    </div>
+  </section>
+
+  <div class="sheet" data-ridge>
+    <section class="people" id="people">
+      <h2 class="big" data-words>Five people, each signing off their own part</h2>
+      <div class="stack">
+        <article class="card card--blue">
+          <div class="card__text"><h3>Student</h3><p>Applies to as many internships as they like, then follows a weekly plan.</p></div>
+          <div class="shot"><img src="~/page-assets/home/ui-student.webp" width="1080" height="920" alt="Student screen: 75 of 120 training hours verified, with a plan for each week" loading="lazy" decoding="async" asp-append-version="true"></div>
+        </article>
+        <article class="card card--navy">
+          <div class="card__text"><h3>Platform admin</h3><p>Checks every listing before students can see it.</p></div>
+          <div class="shot"><img src="~/page-assets/home/ui-platform.webp" width="1080" height="920" alt="Platform admin screen: internship listings waiting for review or published" loading="lazy" decoding="async" asp-append-version="true"></div>
+        </article>
+        <article class="card card--sky">
+          <div class="card__text"><h3>Company</h3><p>Chooses its interns and submits a report every week.</p></div>
+          <div class="shot"><img src="~/page-assets/home/ui-company.webp" width="900" height="760" alt="Company screen: an applicant with buttons to accept, reject or request an interview" loading="lazy" decoding="async" asp-append-version="true"></div>
+        </article>
+        <article class="card card--amber">
+          <div class="card__text"><h3>Academic supervisor</h3><p>Verifies each week's hours or asks the company for a revision.</p></div>
+          <div class="shot"><img src="~/page-assets/home/ui-supervisor.webp" width="715" height="610" alt="Supervisor screen: weekly reports, five weeks verified and week 6 in review" loading="lazy" decoding="async" asp-append-version="true"></div>
+        </article>
+        <article class="card card--white">
+          <div class="card__text"><h3>College admin</h3><p>Reviews both evaluations, approves completion and issues the certificate.</p></div>
+          <div class="shot review" aria-hidden="true">
+            <ul>@foreach (var stage in new[] { "Company evaluation", "Academic assessment", "College approval", "Certificate issued" }) {<li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2563eb"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>@stage</li>}</ul>
+            <div class="cert"><span>Certificate of internship completion</span><b>Sarah Ahmad</b><span>120 verified hours</span><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2563eb"/><path d="M14 25l7 7 14-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="jobs" id="internships">
+      <form class="rules">
+        <h2 data-words>Which internships fit your college?</h2>
+        <p>Every college sets its own training rules. Move these and see what you could apply to.</p>
+        <label for="rule-weeks">Minimum length <output for="rule-weeks">8 weeks</output></label>
+        <input id="rule-weeks" type="range" min="8" max="12" value="8">
+        <label for="rule-hours">Weekly limit <output for="rule-hours">15 hours</output></label>
+        <input id="rule-hours" type="range" min="10" max="15" value="15">
+        <p class="fits" role="status">@jobs.Length of @jobs.Length internships fit</p>
+      </form>
+      <ul>
+        @foreach (var j in jobs)
+        {
+          <li data-weeks="@j.Weeks" data-hours="@j.Hours"><a href="/Account/Login"><b>@j.Role</b><span>@j.Company, @j.City</span><span class="bars" aria-hidden="true">@for (var w = 0; w < j.Weeks; w++) {<i style="--i:@w;--h:@(j.Hours * 100 / 15)%"></i>}</span><span class="why">@j.Weeks weeks, @j.Hours hours a week</span></a></li>
+        }
+      </ul>
+    </section>
+
+    <section class="join" id="join" data-ridge>
+      <div class="head">
+      <h2 class="big" data-words>Bring Bridgeway to your college or company</h2>
+      @if (contactEmail.Length > 0)
+      {
+        <a class="btn" href="mailto:@contactEmail">Email us about joining</a>
+      }
+      else
+      {
+        <button class="btn" type="button" data-ask-join="How can my college or company join Bridgeway?">Ask about joining</button>
+      }
+      </div>
+      <div class="join__grid">
+        <div><h3>Colleges</h3><div class="live" aria-hidden="true">@foreach (var (who, done) in new[] { ("Sarah Ahmad", 120), ("Lina Haddad", 75), ("Omar Majed", 45) }) {<p style="--w:@(done * 100 / 120)%"><span>@who</span><span>@done of 120 hours</span><i></i></p>}</div><p>Set your required hours and weeks once. Every application is checked against them, and you see each student's progress in one place.</p></div>
+        <div><h3>Companies</h3><div class="live live--weeks" aria-hidden="true">@for (var w = 1; w <= 8; w++) {<p style="--i:@w"><span>Week @w</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></p>}</div><p>Post internships, choose your own interns and report each week. Approved listings reach every active college.</p></div>
+      </div>
+    </section>
+
+    <section class="faq" id="questions" data-ridge>
+      <h2 class="big" data-words>Questions students ask</h2>
+      <div>
+        @foreach (var f in faq)
+        {
+          <details name="faq" open="@(f.Q == faq[0].Q)"><summary>@f.Q<i aria-hidden="true"></i></summary><p>@f.A</p></details>
+        }
+      </div>
+    </section>
+  </div>
+
+  <section class="finale" id="finale" data-ridge="stage">
+    <h2 data-words>Your bridge to the future</h2>
+    <p>Sign in with the account your administrator created for you.</p>
+    <a class="btn" href="/Account/Login">Sign in to Bridgeway</a>
+  </section>
+</main>
+<footer class="foot"><span>&copy; 2026 Bridgeway</span><span>A Masterpiece Project by Ghaith Amora at Orange Coding Academy</span></footer>
+
+@section Scripts {
+  <script src="~/page-assets/home/home.js" asp-append-version="true"></script>
+}

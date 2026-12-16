@@ -1,0 +1,197 @@
+/* One profile sheet: identity, edits and CV, followed by university records. */
+:is(#page-student-profile,#tab-profile) [hidden] { display:none!important; }
+.profile-page-heading { display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin:32px 0 24px; }
+.profile-page-heading h1 { margin:0;color:var(--bw-text);font-size:32px;font-weight:600;letter-spacing:-.05em; }
+.profile-page-heading p { margin:0;font-size:13px;line-height:1.7;color:var(--bw-text-secondary); }
+.student-profile-layout { background:var(--bw-surface);border:1px solid var(--bw-border);border-radius:22px;overflow:hidden; }
+.student-profile-layout > * { min-width:0; }
+.profile-identity { display:flex;align-items:center;gap:20px;padding:28px 32px;background:color-mix(in srgb,var(--bw-primary) 4%,var(--bw-surface));border-bottom:1px solid var(--bw-border); }
+.profile-avatar { display:grid;place-items:center;width:62px;height:62px;flex-shrink:0;border-radius:20px;background:var(--bw-primary);color:#fff;font-size:23px;font-weight:600; }
+.profile-identity-copy { display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;min-width:0; }
+.profile-identity-copy h2 { margin:0;font-size:24px;line-height:1.4;font-weight:600;letter-spacing:-.035em;color:var(--bw-text); }
+.profile-verified { display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--bw-primary); }
+.profile-identity-copy > p { flex-basis:100%;margin:0;font-size:13px;color:var(--bw-text-secondary); }
+.profile-identity-meta { font-size:12px;color:var(--bw-text-muted); }
+.profile-edit-grid { display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:0; }
+.profile-edit-main { min-width:0;padding:30px 32px; }
+.profile-panel-heading { margin-bottom:24px; }
+.profile-panel-heading h2 { margin:0 0 7px;font-size:19px;font-weight:600;letter-spacing:-.025em;color:var(--bw-text); }
+.profile-panel-heading p { margin:0;font-size:13px;line-height:1.65;color:var(--bw-text-secondary); }
+.profile-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px; }
+.profile-fields .bw-form-group { margin:0;min-width:0; }
+.profile-field-wide { grid-column:1/-1; }
+:is(#page-student-profile,#tab-profile) .profile-fields .bw-form-label { display:flex;align-items:center;justify-content:flex-start;gap:5px;font-size:13px;margin-bottom:8px; }
+.profile-field-note { margin-left:auto;color:var(--bw-text-muted);font-size:11px;font-weight:400; }
+.profile-fields input { min-height:46px;font-size:14px;border-radius:9px; }
+.profile-fields input[readonly] { background:var(--bw-bg-alt);color:var(--bw-text-secondary); }
+.profile-fields small { display:block;margin-top:7px;font-size:12px;color:var(--bw-text-muted); }
+.profile-bio { margin-top:24px; }
+.profile-bio .bw-form-label { font-size:13px;margin-bottom:6px; }
+.profile-bio p { margin:0 0 12px;font-size:12px;line-height:1.6;color:var(--bw-text-muted); }
+.profile-bio textarea { min-height:135px;font-size:14px;line-height:1.75;resize:vertical;border-radius:9px; }
+.student-cv { min-width:0;padding:30px 28px;border-left:1px solid var(--bw-border);background:color-mix(in srgb,var(--bw-bg) 50%,var(--bw-surface));scroll-margin-top:24px; }
+.student-cv-heading { display:flex;flex-direction:column-reverse;align-items:start;gap:12px; }
+.profile-preview-label { display:inline-flex;padding:4px 8px;border:1px solid var(--bw-border);border-radius:6px;font-size:11px;color:var(--bw-text-muted); }
+.cv-upload-area { display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;padding:24px 18px;border:1px dashed var(--bw-primary);border-radius:14px;background:var(--bw-surface); }
+.cv-upload-area > i { display:grid;place-items:center;width:52px;height:60px;margin-bottom:6px;border:1px solid var(--bw-border);border-radius:8px;background:var(--bw-primary-light);font-size:27px;color:var(--bw-primary);transform:rotate(-6deg); }
+.cv-upload-area label { margin:0;font-size:15px;font-weight:600; }
+.cv-upload-area > span { color:var(--bw-text-muted);font-size:12px; }
+.cv-upload-area input { width:100%;min-width:0;max-width:100%;margin-top:8px;color:var(--bw-text-secondary);font:12px/1.6 'Plus Jakarta Sans',system-ui; }
+.cv-upload-area input::file-selector-button { padding:8px 12px;margin-right:10px;min-height:38px;border:1px solid var(--bw-border);border-radius:7px;background:var(--bw-bg);color:var(--bw-text);font:inherit;cursor:pointer; }
+.student-cv-file { display:flex;flex-direction:column;align-items:start;gap:8px;margin:16px 0; }
+#studentCvStatus { margin:0;color:var(--bw-text-secondary);font-size:12px;line-height:1.7;overflow-wrap:anywhere; }
+.student-cv-file button { min-height:36px;padding:6px 10px;font-size:12px; }
+.student-cv .cv-preview-note { margin:0;font-size:12px;line-height:1.75;color:var(--bw-text-muted); }
+.profile-academic-disclosure { margin:0 32px;border-top:1px solid var(--bw-border); }
+.profile-academic-disclosure summary { display:list-item;padding:20px 0;cursor:pointer;color:var(--bw-text);font-size:14px;font-weight:600; }
+.profile-academic-disclosure summary span { margin-left:14px;color:var(--bw-text-muted);font-size:12px;font-weight:400; }
+.profile-academic { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:0;padding:4px 0 24px; }
+.profile-academic > div { min-width:0; }
+.profile-academic dt { margin-bottom:7px;color:var(--bw-text-muted);font-size:12px; }
+.profile-academic dd { margin:0;color:var(--bw-text);font-size:13px;line-height:1.7; }
+.profile-academic small { display:block;overflow-wrap:anywhere;color:var(--bw-text-secondary);font-size:12px; }
+.profile-form-footer { display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;padding:20px 32px;border-top:1px solid var(--bw-border);background:var(--bw-surface); }
+.profile-form-footer small { font-size:12px;color:var(--bw-text-muted); }
+.profile-form-footer > div { display:flex;align-items:center;gap:20px; }
+.profile-form-footer .company-primary { min-height:44px;padding:11px 18px;border-radius:9px;font-size:13px; }
+.profile-cancel { padding:10px 0;color:var(--bw-text-secondary);font-size:13px;text-decoration:none; }
+.profile-cancel:hover { color:var(--bw-primary);text-decoration:underline; }
+#studentProfileForm > .bw-ux-required-note { padding:14px 32px 0;margin:0; }
+#studentProfileForm > .bw-ux-draft { margin:0;padding:12px 32px;border-top:1px solid var(--bw-border); }
+:is(#page-student-profile,#tab-profile) :is(input,textarea,a,button,summary):focus-visible { outline:2px solid var(--bw-primary);outline-offset:3px; }
+@media(max-width:1100px) {
+  .profile-edit-grid { grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr); }
+  .profile-edit-main { padding:26px; }.student-cv { padding:26px 22px; }
+  .profile-page-heading { flex-direction:column;gap:8px; }
+}
+@media(max-width:760px) {
+  .profile-page-heading { margin:24px 0 20px; }.profile-page-heading h1 { font-size:28px; }
+  .profile-edit-grid { grid-template-columns:1fr; }
+  .profile-identity { padding:22px;gap:16px; }.profile-identity-copy h2 { font-size:21px; }
+  .profile-edit-main,.student-cv { padding:24px 22px; }
+  .student-cv { border-left:0;border-top:1px solid var(--bw-border); }
+  .profile-academic-disclosure { margin:0 22px; }.profile-academic { grid-template-columns:1fr 1fr; }
+  .profile-academic-disclosure summary span { display:block;margin:7px 0 0; }
+  .profile-form-footer { padding:20px 22px; }
+  #studentProfileForm > :is(.bw-ux-required-note,.bw-ux-draft) { padding-inline:22px; }
+}
+
+/* Embedded profile uses the dashboard title and keeps one clear page opening. */
+.student-profile-embedded .student-profile-layout[data-internal-layout] { margin-top: 28px; }
+.platform-rework .internal-profile-aside .profile-verified { color: var(--bw-text-secondary); }
+@media(max-width:480px) {
+  .student-profile-embedded .student-profile-layout[data-internal-layout] { margin-top: 20px; }
+  .platform-rework .profile-edit-main .profile-form-footer > div { flex-direction: column; }
+}
+@media(max-width:480px) {
+  .profile-fields { grid-template-columns:1fr; }.profile-field-wide { grid-column:auto; }
+  .profile-form-footer > div { width:100%;justify-content:space-between;gap:12px; }
+  .profile-academic { grid-template-columns:1fr; }
+}
+/* Profile refinement: a readable form, distinct supporting records, one primary action. */
+.student-profile-studio { max-width:1120px;margin-inline:auto;width:100%; }
+.profile-page-heading { align-items:flex-start;flex-direction:column;gap:8px;margin:28px 0 24px; }
+.profile-page-heading h1 { font-size:30px;letter-spacing:-.035em; }
+.profile-page-heading p { font-size:14px; }
+.student-profile-layout { border-radius:18px;box-shadow:0 4px 20px rgb(15 35 65 / .025); }
+.profile-identity { padding:24px 28px;gap:16px;background:var(--bw-surface); }
+.profile-avatar { width:56px;height:56px;border-radius:16px;font-size:21px; }
+.profile-identity-copy h2 { font-size:22px; }
+.profile-identity-copy { gap:6px 12px; }
+.profile-edit-grid { grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr);align-items:start; }
+.profile-edit-main { padding:28px; }
+.profile-panel-heading { margin-bottom:22px; }
+.profile-fields { gap:20px 16px; }
+.profile-bio textarea { min-height:120px; }
+.student-cv { margin:0 28px 28px 0;padding:28px 24px;border:1px solid var(--bw-border);border-radius:14px;background:var(--bw-bg-alt); }
+.student-cv-heading { flex-direction:column;gap:0; }
+.cv-upload-area { padding:22px 16px;border-color:var(--bw-border);border-radius:12px;gap:8px; }
+.cv-upload-area:hover,.cv-upload-area:focus-within { border-color:var(--bw-primary);background:var(--bw-primary-light); }
+.cv-upload-area > i { width:42px;height:48px;font-size:23px;transform:none;margin-bottom:4px; }
+.student-cv .cv-preview-note { line-height:1.65; }
+.profile-edit-main .journey-skills { margin-top:28px;padding-top:24px;border-top:1px solid var(--bw-border); }
+.profile-edit-main .journey-skills h2 { margin:0 0 8px;font-size:19px;font-weight:600;letter-spacing:-.025em; }
+.profile-edit-main .journey-skills > p { font-size:13px;line-height:1.65; }
+.profile-edit-main .journey-skills .cycle-button { min-height:44px;border-radius:9px; }
+.profile-edit-main .journey-skill-entry,
+.profile-skills-panel .journey-skill-entry { gap:10px;margin-bottom:16px; }
+.profile-edit-main .journey-skills > .cycle-button:last-child,
+.profile-skills-panel .journey-skills > .cycle-button:last-child { margin-top:0; }
+.profile-edit-main .journey-skill-tags:empty { display:none; }
+.profile-academic-disclosure { margin:0 28px; }
+.profile-academic-disclosure summary { min-height:44px;padding:20px 0; }
+.profile-form-footer { padding:20px 28px;background:var(--bw-bg-alt);gap:16px; }
+.profile-form-footer .profile-cancel { display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px; }
+.profile-form-footer .company-primary { min-height:46px; }
+@media(max-width:820px) {
+ .profile-edit-grid { grid-template-columns:1fr; }
+ .student-cv { margin:0 24px 24px;border:1px solid var(--bw-border);border-radius:14px;padding:24px; }
+ .profile-edit-main { padding:24px; }
+}
+@media(max-width:480px) {
+ .profile-page-heading { margin:24px 0 20px; }
+ .profile-identity { padding:20px;align-items:flex-start; }
+ .profile-avatar { width:44px;height:44px;font-size:18px;border-radius:12px; }
+ .profile-identity-copy h2 { font-size:19px; }
+ .profile-edit-main,.student-cv { padding:22px 20px; }
+ .student-cv { margin-inline:20px; }
+ .profile-academic-disclosure { margin-inline:20px; }
+ .profile-form-footer { padding:20px; }
+ .profile-form-footer > div { flex-direction:column-reverse;align-items:stretch;gap:6px; }
+ .profile-form-footer .company-primary { width:100%; }
+}
+.profile-security-section { margin:0 28px;padding:24px 0;border-top:1px solid var(--bw-border); }
+.profile-security-section h2 { margin:0 0 8px;font-size:19px;font-weight:600; }
+.profile-security-section p { margin:0 0 12px;color:var(--bw-text-secondary);font-size:13px; }
+.profile-security-section a { display:inline-flex;align-items:center;min-height:44px; }
+@media(max-width:480px) { .profile-security-section { margin-inline:20px; } }
+/* Finish editable details locally, then show the university record and security. */
+.profile-edit-main .profile-form-footer { margin-top:24px;padding:20px 0 0;background:transparent;border-top:1px solid var(--bw-border);align-items:flex-start; }
+.profile-edit-main .profile-form-footer > div { margin-left:auto;gap:12px; }
+.profile-edit-main .profile-form-footer small { flex-basis:100%; }
+.profile-academic-disclosure > header { padding:24px 0 20px; }
+.profile-academic-disclosure > header h2 { margin:0 0 8px;font-size:19px;font-weight:600;letter-spacing:-.025em; }
+.profile-academic-disclosure > header span { color:var(--bw-text-secondary);font-size:13px; }
+.profile-academic-disclosure .profile-academic { padding-bottom:28px; }
+.profile-security-section.account-security { padding-block:28px; }
+@media(max-width:480px) { .profile-edit-main .profile-form-footer > div { width:100%; }.profile-edit-main .profile-form-footer { padding-inline:0; } }
+/* Profile workbench: identity and CV beside the editable professional record. */
+.platform-rework .student-profile-studio { max-width: 1240px; }
+.platform-rework .student-profile-layout[data-internal-layout] { display: grid; grid-template-columns: 280px minmax(0,1fr); gap: 28px; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+.platform-rework .internal-profile-aside { grid-column: 1; grid-row: 1 / span 3; display: grid; gap: 24px; align-content: start; min-width: 0; }
+.platform-rework .internal-profile-aside .profile-identity { display: flex; flex-direction: column; align-items: flex-start; padding: 28px 24px; border: 0; border-radius: 12px; gap: 20px; background: var(--bw-surface); }
+.platform-rework .internal-profile-aside .profile-identity-copy { display: flex; flex-direction: column; flex-wrap: nowrap; align-items: flex-start; gap: 10px; width: 100%; }
+.platform-rework .internal-profile-aside .profile-identity-copy > p { flex-basis: auto; max-width: 100%; overflow-wrap: anywhere; }
+.platform-rework .internal-profile-aside .profile-avatar { width: 64px; height: 64px; font-size: 24px; border-radius: 12px; }
+.platform-rework .internal-profile-aside .profile-identity-copy h2 { font-size: 22px !important; font-weight: 600 !important; }
+.platform-rework .internal-profile-aside .student-cv { margin: 0; padding: 24px; border: 0; border-radius: 12px; background: var(--bw-surface); }
+.platform-rework .internal-profile-aside .cv-upload-area { margin-top: 20px; padding: 24px 16px; border: 1px dashed var(--bw-text-muted); border-radius: 8px; background: var(--bw-bg-alt); }
+.platform-rework .student-profile-layout[data-internal-layout] > :is(.profile-personal,.profile-academic-disclosure,.profile-security-section) { grid-column: 2; margin: 0; border: 0; border-radius: 12px; background: var(--bw-surface); min-width: 0; }
+.platform-rework .profile-edit-grid { display: block; }
+.platform-rework .profile-edit-main { padding: 32px; }
+.platform-rework .profile-panel-heading h2 { font-size: 20px !important; font-weight: 600 !important; }
+.platform-rework .profile-fields { gap: 24px; }
+.platform-rework .profile-bio { margin-top: 28px; }
+.platform-rework #profileBio { min-height: 168px; }
+.platform-rework .cv-upload-area > i { background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+.platform-rework .profile-edit-main .journey-skills { padding-top: 28px; margin-top: 28px; }
+.platform-rework .profile-edit-main .profile-form-footer { padding-top: 24px; margin-top: 28px; }
+.platform-rework .student-profile-layout[data-internal-layout] > .profile-academic-disclosure { padding: 28px 32px; }
+.platform-rework .profile-academic-disclosure > header { padding: 0 0 24px; }
+.platform-rework .profile-academic-disclosure .profile-academic { padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 24px; }
+.platform-rework .profile-academic > div { border: 0; padding: 0; }
+.platform-rework .student-profile-layout[data-internal-layout] > .profile-security-section { padding: 28px 32px; }
+@media(max-width:1000px) {
+  .platform-rework .student-profile-layout[data-internal-layout] { grid-template-columns: 240px minmax(0,1fr); gap: 24px; }
+  .platform-rework .profile-fields { grid-template-columns: minmax(0,1fr); }
+  .platform-rework .profile-field-wide { grid-column: auto; }
+}
+@media(max-width:760px) {
+  .platform-rework .student-profile-layout[data-internal-layout] { grid-template-columns: minmax(0,1fr); }
+  .platform-rework .internal-profile-aside { grid-column: 1; grid-row: auto; }
+  .platform-rework .internal-profile-aside .profile-identity { flex-direction: row; padding: 24px; gap: 20px; }
+  .platform-rework .student-profile-layout[data-internal-layout] > :is(.profile-personal,.profile-academic-disclosure,.profile-security-section) { grid-column: 1; }
+  .platform-rework .student-profile-layout[data-internal-layout] > .student-cv { grid-column: 1; margin: 0; padding: 24px; border: 0; border-radius: 12px; background: var(--bw-surface); }
+  .platform-rework :is(.profile-edit-main,.student-profile-layout[data-internal-layout] > .profile-academic-disclosure,.student-profile-layout[data-internal-layout] > .profile-security-section) { padding: 24px; }
+  .platform-rework .profile-academic-disclosure .profile-academic { grid-template-columns: minmax(0,1fr); }
+}

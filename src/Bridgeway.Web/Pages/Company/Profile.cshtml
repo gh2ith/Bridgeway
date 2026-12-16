@@ -1,0 +1,136 @@
+@page "/Company/Profile"
+@model Bridgeway.Web.Pages.Company.ProfileModel
+@{ Layout = "_Layout"; }
+@section Head {
+<script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
+<script src="/shared/js/portal-theme-init.js"></script>
+  
+  
+  <meta name="description" content="Manage partner company corporate information, location, and host organization profile.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="/shared/css/base.css?v=merged-1">
+
+  <link rel="stylesheet" href="/shared/css/navigation.css">
+  <link rel="stylesheet" href="/shared/css/portal-enhancements.css?v=layout-2">
+
+  <link rel="stylesheet" href="/shared/css/interactions.css?v=portal-clean-2">
+  <link rel="stylesheet" href="/page-assets/company-profile/company-profile.css?v=profile-sheet-1">
+<link rel="stylesheet" href="/shared/css/portal-ux.css?v=sidebar-tables-66">
+  <link rel="stylesheet" href="/shared/css/typography.css?v=project-type-89">
+<link rel="stylesheet" href="/shared/css/portal-usability.css?v=row-actions-6">
+<link rel="stylesheet" href="/shared/css/portal-motion.css?v=reference-motion-9">
+  <link rel="stylesheet" href="/shared/css/interface-craft.css?v=metric-alignment-2">
+}
+<div class="bw-company-layout"><partial name="Sidebars/_company_profile" model="Model" /><main class="bw-company-content bw-main-content"><header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Company</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials" aria-hidden="true"></span><span id="portalAccountName"></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="/Company/Profile" data-portal-profile aria-current="page">Account profile</a><a href="/Account/Settings">Account settings</a><a href="/Account/Login" class="company-account-logout">Sign out</a></nav></div></header>
+    <section class="bw-page-header">
+      <h1 class="bw-title">Company profile</h1>
+      <p class="bw-subtitle">Keep the organization details students see clear and up to date.</p>
+    </section>
+
+    <div class="pf pf-split">
+      <aside class="pf-head" id="companyIdentity" aria-label="Company identity">
+        <div class="pf-avatar" aria-hidden="true"></div>
+        <div class="pf-id">
+          <h2></h2>
+          <p class="pf-sub" id="companyIdentityIndustry"></p>
+          <span class="pf-badge"><i class="bi bi-shield-check" aria-hidden="true"></i> Host company</span>
+        </div>
+          <ul class="pf-chips" aria-label="Contact details">
+            <li id="companyChipCity" hidden><i class="bi bi-geo-alt" aria-hidden="true"></i><span></span></li>
+            <li id="companyChipPhone" hidden><i class="bi bi-telephone" aria-hidden="true"></i><span></span></li>
+            <li id="companyChipWebsite" hidden><i class="bi bi-globe2" aria-hidden="true"></i><a target="_blank" rel="noopener noreferrer"></a></li>
+            <li id="companyChipEmail"><i class="bi bi-envelope" aria-hidden="true"></i><span>@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "")</span></li>
+          </ul>
+      </aside>
+
+      <div class="pf-main">
+      <form id="companyProfileForm" class="pf-form" aria-label="Company profile">
+        <section class="pf-section" id="companyAbout" data-pf-edit data-pf-icon="bi-building" aria-labelledby="companyAboutTitle">
+          <header><h2 id="companyAboutTitle">About</h2><p>How students see your organization on listings and applications.</p></header>
+          <div class="pf-body pf-fields">
+            <div class="bw-form-group">
+              <label class="bw-form-label" for="companyNameInput">Legal company name *</label>
+              <input type="text" id="companyNameInput" class="bw-input" maxlength="200" required disabled>
+            </div>
+            <div class="bw-form-group">
+              <label class="bw-form-label" for="companyIndustryInput">Industry or focus</label>
+              <input type="text" id="companyIndustryInput" class="bw-input" maxlength="160" disabled>
+            </div>
+            <div class="bw-form-group pf-wide">
+              <label class="bw-form-label" for="companyAboutInput">About your company</label>
+              <textarea id="companyAboutInput" class="bw-textarea" maxlength="4000" disabled></textarea>
+            </div>
+          </div>
+        </section>
+
+        <section class="pf-section" id="companyContact" data-pf-edit data-pf-icon="bi-geo-alt" aria-labelledby="companyContactTitle">
+          <header><h2 id="companyContactTitle">Location and contact</h2><p>Where your office is and how students and colleges reach you.</p></header>
+          <div class="pf-body pf-fields">
+            <div class="bw-form-group">
+              <label class="bw-form-label" for="companyLocationInput">City *</label>
+              <input type="text" id="companyLocationInput" class="bw-input" autocomplete="address-level2" maxlength="100" required disabled>
+            </div>
+            <div class="bw-form-group">
+              <label class="bw-form-label" for="companyPhoneInput">Organization phone *</label>
+              <input type="tel" id="companyPhoneInput" class="bw-input" autocomplete="tel" required disabled>
+            </div>
+            <div class="bw-form-group pf-wide">
+              <label class="bw-form-label" for="companyAddressInput">Office address *</label>
+              <input type="text" id="companyAddressInput" class="bw-input" autocomplete="street-address" maxlength="300" required disabled>
+            </div>
+            <div class="bw-form-group">
+              <label class="bw-form-label" for="companyWebsiteInput">Website or careers page</label>
+              <input type="url" id="companyWebsiteInput" class="bw-input" maxlength="300" placeholder="https://" disabled>
+            </div>
+            <div class="bw-form-group">
+              <label class="bw-form-label" for="companyEmailInput">Account email <span class="pf-note">Read-only</span></label>
+              <input type="email" id="companyEmailInput" class="bw-input" value="@(User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value ?? "")" readonly>
+            </div>
+          </div>
+        </section>
+
+        <div class="pf-bar">
+          <div class="pf-bar-status">
+            <small id="companyProfileStatus" role="status">Loading company profile…</small>
+            <button type="button" class="bw-tag-btn" id="reloadCompanyProfile" hidden>Load latest profile</button>
+          </div>
+          <div class="pf-bar-actions">
+            <a href="/Company/Dashboard">Cancel</a>
+            <button type="submit" class="bw-btn-block bw-btn-primary" disabled>Save changes</button>
+          </div>
+        </div>
+      </form>
+
+      <section class="pf-section" id="companySecurity" data-pf-icon="bi-shield-lock"></section>
+      </div>
+    </div>
+  </main></div>
+
+@section Scripts {
+<script src="/shared/js/portal.js?v=shared-nav-1"></script>
+
+  <script src="/shared/js/navigation.js?v=shared-nav-1"></script>
+  <script src="/page-assets/company-profile/company-profile.js" asp-append-version="true"></script>
+  <script src="/shared/js/profile-view.js" asp-append-version="true"></script>
+  <script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script>
+
+  <script src="/shared/js/interactions.js?v=local-1"></script>
+  <script src="/shared/js/portal-ux.js?v=pf-bar-1"></script>
+<script src="/shared/js/sidebar-activity.js?v=server-seen-1"></script>
+<script src="/shared/js/portal-usability.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/portal-layout.css?v=merged-1">
+<script src="/shared/js/portal-motion.js?v=reference-motion-9"></script>
+  <link rel="stylesheet" href="/shared/css/internal-platform.css?v=internal-2">
+  <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1">
+  <script src="/shared/js/workspace-tools.js?v=shared-header-7"></script>
+  <script src="/shared/js/product-system.js?v=row-actions-4"></script>
+<link rel="stylesheet" href="/shared/css/responsive.css?v=8">
+<link rel="stylesheet" href="/shared/css/workspace-header.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/css/profile-sheet.css" asp-append-version="true">
+}

@@ -1,0 +1,365 @@
+@page "/Company/Dashboard"
+@model Bridgeway.Web.Pages.Company.DashboardModel
+@{ Layout = "_Layout"; }
+@section Head {
+<script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
+<script src="/shared/js/portal-theme-init.js"></script>
+  
+  
+  <meta name="description" content="Bridgeway Partner Company Portal — Manage verified internship postings, review candidate applications, track weekly curriculum progress, and complete final degree rubrics.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="/shared/css/base.css?v=merged-1">
+
+  <link rel="stylesheet" href="/shared/css/portal-enhancements.css?v=layout-2">
+
+  <link rel="stylesheet" href="/shared/css/interactions.css?v=portal-clean-2">
+  <link rel="stylesheet" href="/page-assets/company-dashboard/company-dashboard.css?v=partnership-actions-92">
+  <link rel="stylesheet" href="/shared/css/evaluation-radar.css?v=portal-clean-2">
+  <link rel="stylesheet" href="/shared/css/company-evaluation.css?v=night-2">
+  <link rel="stylesheet" href="/shared/css/portal-motion.css?v=reference-motion-16">
+<link rel="stylesheet" href="/shared/css/portal-ux.css?v=sidebar-tables-66">
+<link rel="stylesheet" href="/shared/css/ticket-button.css"><link rel="stylesheet" href="/shared/css/bridgeway-kinetic.css?v=merged-1"><script src="/shared/js/bridgeway-kinetic.js?v=college-program-2"></script>  <link rel="stylesheet" href="/shared/css/typography.css?v=project-type-89">
+  <link rel="stylesheet" href="/shared/css/weekly-tasks.css?v=task-chevron-12">
+<link rel="stylesheet" href="/shared/css/internship-journey.css?v=college-program-2">
+<link rel="stylesheet" href="/shared/css/portal-usability.css?v=row-actions-6"><link rel="stylesheet" href="/shared/css/signatures.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/dashboard-overview.css?v=14">
+  <link rel="stylesheet" href="/shared/css/interface-craft.css?v=metric-alignment-2">
+}
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="mascot-art" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#5b6b8c" stroke-width="6"/>
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#9aaccf" stroke-width="1.6" transform="translate(0 -1.4)"/>
+        <path d="M103 82 C103 96 88 98 78 96" fill="none" stroke="#4b5a78" stroke-width="3.4"/>
+        <rect x="67" y="92" width="13" height="8" rx="4" fill="#4b5a78" stroke="#16335d" stroke-width="2"/>
+        <rect x="9" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="9" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <rect x="94" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="104" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <path d="M31 50 L60 61 L89 50 V70 C89 84 31 84 31 70 Z" fill="#2f6be0" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M60 62 L88 51.5 V70 C88 80 74 83 60 83 Z" fill="#1f4fb8"/>
+        <path d="M10 40 L60 58 L110 40 V45 L60 63 L10 45 Z" fill="#c4d1ea" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M10 40 L60 22 L110 40 L60 58 Z" fill="#ffffff" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M12 40 L60 23.5 L60 56.5 Z" fill="#e9eff9"/>
+        <path d="M60 40 Q76 46 92 41" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <circle cx="60" cy="40" r="3.4" fill="#f5a623" stroke="#16335d" stroke-width="1.6"/>
+        <path d="M92 41 V57" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <path d="M88.5 56 H95.5 L97 69 H87 Z" fill="#f5a623" stroke="#16335d" stroke-width="2"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="bw-company-layout">
+
+    <partial name="Sidebars/_company_dashboard" model="Model" />
+
+    <main class="bw-company-content bw-main-content">
+      <header class="company-topbar">
+        <div class="company-breadcrumb"><span class="company-header-mark" aria-hidden="true"></span> Company workspace <span>/</span> <strong id="companyWorkspaceName"></strong></div>
+        <div class="company-account-wrap">
+          <button type="button" class="company-account" id="companyAccountToggle" aria-label="Account options" aria-expanded="false" aria-controls="companyAccountDropdown"><span class="company-monogram" aria-hidden="true"></span><span id="companyAccountName"></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+          <nav class="company-account-dropdown" id="companyAccountDropdown" aria-label="Account options" hidden>
+            <a href="/Company/Profile"><i class="bi bi-person-circle" aria-hidden="true"></i> Account profile</a>
+            <a href="/Account/Login" class="company-account-logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Logout</a>
+          </nav>
+        </div>
+      </header>
+
+      <section class="company-page-heading" aria-labelledby="companyPageTitle">
+        <div>
+          <div class="company-eyebrow">YOUR INTERNSHIP PROGRAM</div>
+          <h1 id="companyPageTitle">Internship overview</h1>
+          <p id="companyPageDescription">A clear view of your opportunities, applicants, and interns.</p>
+        </div>
+        <div class="company-heading-tools"><div id="companyOverviewTools"><a class="company-primary" href="/Company/PostInternship?v=company-pages-4"><i class="bi bi-plus-lg" aria-hidden="true"></i> Post internship</a></div></div>
+      </section>
+
+      <section class="bw-kpi-grid" data-dashboard-overview aria-label="Program overview">
+        <button type="button" class="bw-kpi-card" data-kpi-tab="tab-posts" data-summary="published">
+          <span class="company-metric-label">Active internships <i class="bi bi-briefcase" aria-hidden="true"></i></span>
+          <span class="bw-kpi-value" id="kpiActivePosts" data-insight-count="publishedListings">—</span>
+          <span class="company-metric-caption">Open for applications <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="bw-kpi-card" data-kpi-tab="tab-candidates" data-summary="applications">
+          <span class="company-metric-label">Applications <i class="bi bi-people" aria-hidden="true"></i></span>
+          <span class="bw-kpi-value" id="companyApplicationsMetric" data-insight-count="pendingApplications">—</span>
+          <span class="company-metric-caption">Awaiting your review <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="bw-kpi-card" data-kpi-tab="tab-accepted-students" data-summary="interns">
+          <span class="company-metric-label">Active interns <i class="bi bi-person-check" aria-hidden="true"></i></span>
+          <span class="bw-kpi-value" id="companyInternsMetric" data-insight-count="activePlacements">—</span>
+          <span class="company-metric-caption">Active training placements <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </button>
+        <button type="button" class="bw-kpi-card" data-kpi-tab="tab-weekly-reports" data-summary="reports">
+          <span class="company-metric-label">Weekly reports <i class="bi bi-journal-text" aria-hidden="true"></i></span>
+          <span class="bw-kpi-value" id="companyReviewReportsMetric" data-insight-count="reportsInReview">—</span>
+          <span class="company-metric-caption"><span class="company-status-dot"></span> In supervisor review <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </button>
+      </section>
+
+      <div class="bw-tab-panel is-active" id="tab-posts" aria-label="Company dashboard"></div>
+
+      <div class="bw-tab-panel" id="tab-meetings">
+        <section class="company-meetings-panel" aria-labelledby="scheduledMeetingsTitle">
+          <div class="company-section-heading"><div><h2 id="scheduledMeetingsTitle">Interview schedule</h2><p>Review interview requests and past interviews.</p></div></div>
+          <div id="companyScheduledMeetings" class="company-meetings-list"></div>
+          
+        </section>
+      </div>
+
+      <div class="bw-tab-panel" id="tab-candidates">
+        <section class="applicants-workspace" id="applicationsWorkspace" aria-label="Student applications">
+          <div class="company-section-heading applicants-heading"><div><h2>Student applications</h2><p>Review pending applications and keep a record of past decisions.</p></div></div>
+
+        <div class="applicants-toolbar">
+          <label class="cycle-field">Application status
+            <select id="candidateStatusFilter">
+              <option>Pending</option><option value="">All applications</option>
+              <option>Accepted</option><option>Rejected</option><option>Closed</option>
+              <option>Withdrawn</option><option>Placed</option>
+            </select>
+          </label>
+          <div data-style="s3">
+            <i class="bi bi-search" data-style="s4"></i>
+            <input type="text" id="candidateSearchInput" class="bw-input" aria-label="Search applications" placeholder="Search name, college, or role..." data-style="s5">
+          </div>
+        </div>
+
+        <div class="bw-table-container" tabindex="0" role="region" aria-label="Student applications table">
+          <table class="bw-table">
+            <thead>
+              <tr>
+                <th scope="col">Student</th>
+                <th scope="col">College</th>
+                <th scope="col">Internship</th>
+                <th scope="col">Submitted</th>
+                <th scope="col">Status</th>
+                <th scope="col">Actions</th>
+              </tr>
+            </thead>
+            <template id="companyCandidatesBodyTemplate"><tbody id="companyCandidatesTableBody"></tbody></template>
+          </table>
+        </div>
+        <p id="companyApplicantsEmpty" class="portal-muted" role="status"></p>
+        <section id="studentSpotlight" class="student-spotlight" aria-labelledby="spotlightName" hidden>
+          <div class="spotlight-topline"><span>APPLICATION REVIEW</span><button type="button" id="closeSpotlight" class="bw-tag-btn"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to applications</button></div>
+          <header class="spotlight-identity"><span id="spotlightAvatar" class="spotlight-avatar" aria-hidden="true"></span><div><h2 id="spotlightName" tabindex="-1"></h2><p id="spotlightCollege"></p></div><span id="spotlightStatus" class="bw-badge"></span></header>
+          <dl id="spotlightFacts" class="spotlight-facts"></dl>
+          <div class="spotlight-body">
+            <section id="spotlightApplicantDetails" class="spotlight-document"></section>
+            <section class="spotlight-opportunity" aria-labelledby="spotlightRole">
+              <h3 id="spotlightRole"></h3>
+              <div id="spotlightSchedule"></div>
+              <div id="spotlightInterview"></div>
+            </section>
+          </div>
+          <footer class="spotlight-footer"><p>The host company makes the hiring decision.</p><div><button type="button" id="spotlightMeeting" class="bw-tag-btn"><i class="bi bi-camera-video" aria-hidden="true"></i> Request interview</button><button type="button" id="spotlightReject" class="bw-tag-btn text-danger">Reject applicant</button><button type="button" id="spotlightAccept" class="company-primary">Accept applicant <i class="bi bi-arrow-right" aria-hidden="true"></i></button></div></footer>
+        </section>
+        </section>
+      </div>
+
+      <div class="bw-tab-panel" id="tab-accepted-students">
+        <section class="applicants-workspace" aria-labelledby="acceptedStudentsTitle">
+          <div class="company-section-heading applicants-heading"><div><h2 id="acceptedStudentsTitle">Interns</h2><p>Students who accepted your offer and started training.</p></div></div>
+          <div class="applicants-toolbar">
+            <div data-style="s2" role="group" aria-label="Filter interns">
+              <button type="button" class="bw-tag-btn is-active" data-accepted-filter="all" aria-pressed="true">All interns</button>
+              <button type="button" class="bw-tag-btn" data-accepted-filter="active" aria-pressed="false">Active interns</button>
+            </div>
+            <div data-style="s3"><i class="bi bi-search" data-style="s4" aria-hidden="true"></i><input type="search" id="acceptedStudentSearch" class="bw-input" aria-label="Search interns" placeholder="Search name or role..." data-style="s5"></div>
+          </div>
+          <div class="bw-table-container" tabindex="0" role="region" aria-label="Interns table">
+            <table class="bw-table"><thead><tr><th scope="col">Student</th><th scope="col">Internship</th><th scope="col">Start date</th><th scope="col">Training progress</th><th scope="col">Training status</th><th scope="col">Actions</th></tr></thead><tbody id="companyAcceptedTableBody"></tbody></table>
+          </div>
+          <p class="company-empty" id="acceptedStudentsEmpty" role="status" hidden>No interns match this search or filter.</p>
+        </section>
+      </div>
+
+      <div class="bw-tab-panel" id="tab-weekly-reports">
+        <div class="bw-weekly-overview-grid">
+
+          <aside class="company-student-directory" aria-label="Students for weekly training">
+            <h2>Students</h2><p>Select an intern to manage their weekly tasks and reports.</p>
+            <label class="company-search"><i class="bi bi-search" aria-hidden="true"></i><input id="weeklyStudentSearch" type="search" placeholder="Search name or role" aria-label="Search students for weekly training"></label>
+            <div id="weeklyStudentList" class="company-student-list"></div><p id="weeklyStudentsEmpty" role="status" hidden>No matching students.</p>
+          </aside>
+          <div class="company-selection-content">
+            <section id="companyWeeklyPrompt" class="company-selection-prompt"><i class="bi bi-journal-text" aria-hidden="true"></i><h2>Select a student</h2><p>Choose an intern, then open a week to assign tasks or review their training report.</p></section>
+            <div id="companyWeeklyDetail" hidden><button type="button" class="company-change-student" id="clearCompanyWeekly">Change student</button>
+              <section id="companyWeeklyTraining" class="cycle-training cycle-company-training"></section>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bw-tab-panel" id="tab-final-evaluation">
+        <div class="evaluation-workspace assessment-workspace">
+          <aside class="evaluation-student-picker assessment-directory" aria-label="Students to evaluate">
+            <div class="assessment-directory-heading"><i class="bi bi-people" aria-hidden="true"></i><h2>Your interns</h2></div>
+            <label class="company-search"><i class="bi bi-search" aria-hidden="true"></i><input id="evaluationStudentSearch" type="search" placeholder="Find an intern" aria-label="Search students to evaluate"></label>
+            <div id="companyEvaluationStudents" class="company-student-list"></div>
+            <select id="evaluationStudentSelect" hidden aria-label="Student to evaluate"></select>
+            <p id="evaluationStudentEmpty" hidden>No matching interns.</p>
+          </aside>
+          <section id="companyEvaluationPrompt" class="assessment-empty company-selection-prompt"><i class="bi bi-radar" aria-hidden="true"></i><h2>A clear picture of their progress.</h2><p>Choose an intern to assess their work across the college’s eight criteria.</p></section>
+          <div id="companyEvaluationDetail" class="evaluation-form-area assessment" hidden>
+            <header class="assessment-header"><div><h2>End-of-term evaluation</h2><p>Your assessment of the internship.</p></div><button type="button" id="clearCompanyEvaluation" class="assessment-text-button">Change intern</button></header>
+            <div id="companyEvaluationState" class="company-evaluation-lock" role="status" hidden></div>
+            <section class="assessment-canvas" aria-label="Evaluation overview">
+              <div class="assessment-context">
+                <div class="assessment-person"><span id="assessmentStudentAvatar" class="assessment-avatar" aria-hidden="true"></span><div><h3 id="assessmentStudentName"></h3><p id="assessmentStudentRole"></p></div></div>
+                <p id="evaluationCollege" class="assessment-college"></p>
+                <p hidden id="assessmentStudentProgress" class="assessment-training"></p>
+                <span id="activeInternBadge" hidden></span>
+                <div class="assessment-score"><span>Overall score</span><div><strong id="rubricScoreTotal">0</strong><span>/ 40</span></div></div>
+                <div class="assessment-completion"><span id="rubricRatedCounterText">0 of 8 criteria rated</span><div class="bw-progress-track"><div class="bw-progress-fill" id="rubricRatedPercent" data-style="s23"></div></div></div>
+              </div>
+              <div id="companyEvaluationRadar"></div>
+            </section>
+            <section class="assessment-sheet" aria-labelledby="assessmentCriteriaTitle">
+              <header class="assessment-sheet-heading"><div><h3 id="assessmentCriteriaTitle">Assessment criteria</h3><p>Choose a rating from 1 to 5 for each criterion.</p></div><div class="assessment-sheet-tools"><button type="button" id="resetRubricBtn" data-onclick="resetRubricRatings--21" class="assessment-text-button">Reset</button></div></header>
+              <div id="rubricCriteriaContainer">
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Performance Level</div><p class="bw-rubric-criterion-desc">Quality and consistency of the work delivered.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Sense of Responsibility</div><p class="bw-rubric-criterion-desc">Ownership, accountability, and reliability.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Accuracy in Execution</div><p class="bw-rubric-criterion-desc">Attention to detail, precision, and testing.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Attendance &amp; Punctuality</div><p class="bw-rubric-criterion-desc">Reliability in attending scheduled work and arriving on time.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Teamwork &amp; Collaboration</div><p class="bw-rubric-criterion-desc">Communication and contribution to the team.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Adaptability &amp; Flexibility</div><p class="bw-rubric-criterion-desc">Response to changing requirements and tools.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Speed of Learning</div><p class="bw-rubric-criterion-desc">Ability to learn and apply new concepts.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+                <div class="bw-rubric-rating-row assessment-row">
+                  <div class="bw-rubric-criterion-info"><div class="bw-rubric-criterion-name">Curriculum Completion</div><p class="bw-rubric-criterion-desc">Completion of the assigned training deliverables.</p></div>
+                  <div class="bw-rubric-buttons"><button type="button" class="bw-scale-btn scale--1" data-val="1"><b>1</b><span>Weak</span></button><button type="button" class="bw-scale-btn scale--2" data-val="2"><b>2</b><span>Acceptable</span></button><button type="button" class="bw-scale-btn scale--3" data-val="3"><b>3</b><span>Good</span></button><button type="button" class="bw-scale-btn scale--4" data-val="4"><b>4</b><span>Very good</span></button><button type="button" class="bw-scale-btn scale--5" data-val="5"><b>5</b><span>Excellent</span></button></div>
+                </div>
+              </div>
+            </section>
+            <section class="assessment-feedback" aria-labelledby="assessmentFeedbackTitle">
+              <div class="assessment-feedback-intro"><h3 id="assessmentFeedbackTitle">The story behind the scores</h3><p>Share what they did well and where they can grow.</p></div>
+              <div><label class="bw-form-label" for="evaluationComments">Mentor feedback</label><textarea id="evaluationComments" class="bw-textarea" placeholder="Describe contributions, strengths, and areas to develop…"></textarea>
+                <div class="assessment-prompts"><span>Start with</span><button type="button" class="bw-prompt-chip" data-onclick="insertFeedbackText--22">Technical contribution</button><button type="button" class="bw-prompt-chip" data-onclick="insertFeedbackText--23">Teamwork</button><button type="button" class="bw-prompt-chip" data-onclick="insertFeedbackText--24">Recommendation</button></div>
+              </div>
+            </section>
+            <p id="companyEvaluationError" class="cycle-form-error" role="alert"></p>
+            <footer class="assessment-footer"><div><strong id="rubricRatedCount">0 of 8 rated</strong><small>Complete every criterion before submitting.</small></div><button type="button" class="bw-btn-block bw-btn-outline" id="submitRubricBtn" disabled>Complete all 8 criteria</button></footer>
+          </div>
+        </div>
+      </div>
+      <section class="bw-tab-panel" id="tab-progress-monitor">
+        <section class="cycle-section progress-monitor" aria-labelledby="companyProgressTitle">
+          <header class="cycle-heading"><div><h2 id="companyProgressTitle">Student progress</h2><p>Track tasks, reports, and verified hours for your placements.</p></div></header>
+          <label class="company-search"><i class="bi bi-search" aria-hidden="true"></i><input id="companyProgressSearch" type="search" placeholder="Search name or role" aria-label="Search training progress"></label>
+          <div class="bw-table-container" tabindex="0" role="region" aria-label="Training progress table">
+            <table class="bw-table"><thead><tr><th scope="col">Student</th><th scope="col">Placement</th><th scope="col">Verified weeks</th><th scope="col">Verified hours</th><th scope="col">Actions</th></tr></thead><tbody id="companyProgressRows"></tbody></table>
+          </div>
+          <p class="company-empty" id="companyProgressState" role="status" hidden></p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div class="bw-modal-backdrop" id="companyPoliciesModal">
+    <div class="bw-modal-dialog">
+      <div class="bw-modal-header">
+        <div class="bw-modal-title">
+          <i class="bi bi-book-half text-primary"></i>
+          <span>Company Policies & BAU Internship Framework</span>
+        </div>
+        <button type="button" class="bw-modal-close" data-close-modal="companyPoliciesModal">&times;</button>
+      </div>
+      <div class="bw-modal-body" data-style="s43">
+        <div data-style="s44">
+          <strong data-style="s29">Al-Balqa Applied University Accreditation</strong>
+          <p data-style="s45">
+            Provide structured mentorship during the weeks and hours agreed for each placement.
+          </p>
+        </div>
+
+        <div>
+          <h4 data-style="s46" data-presentation="font-weight font-weight-700">1. Mentorship & Workspace Safety</h4>
+          <p data-style="s47">The company mentor records weekly reports. The assigned academic supervisor reviews each report and verifies its hours.</p>
+        </div>
+
+        <div>
+          <h4 data-style="s46" data-presentation="font-weight font-weight-700">2. Attendance & Leave Protocols</h4>
+          <p data-style="s47">Students must maintain 90%+ attendance. Any absence exceeding 2 days requires faculty coordinator approval and medical proof.</p>
+        </div>
+
+        <div>
+          <h4 data-style="s46" data-presentation="font-weight font-weight-700">3. Evaluation & Rubric Delivery</h4>
+          <p data-style="s47">The company submits the eight-criterion evaluation after weekly verification and task completion.</p>
+        </div>
+      </div>
+      <div class="bw-modal-footer">
+        <button type="button" class="bw-btn-block bw-btn-primary" data-style="s32" data-close-modal="companyPoliciesModal">
+          ✓ Acknowledge Policies
+        </button>
+      </div>
+    </div>
+  </div>
+
+@section Scripts {
+<script src="/shared/js/portal.js?v=shared-nav-1" asp-append-version="true"></script>
+
+  <script src="/page-assets/company-dashboard/company-dashboard.js" asp-append-version="true"></script>
+  <script src="/shared/js/evaluation-radar.js?v=training-api-1"></script>
+  <script src="/shared/js/portal-motion.js?v=reference-motion-16"></script>
+  <script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script><script src="/shared/js/enhancements.js" asp-append-version="true"></script>
+
+  <script src="/shared/js/interactions.js?v=local-1"></script>
+  <script src="/shared/js/portal-ux.js?v=pf-bar-1"></script>
+<script src="/shared/js/report-visibility.js?v=local-1"></script><script src="/shared/js/workbook-download.js?v=local-1"></script><script src="/shared/js/training-hours.js?v=partnership-pause-3"></script><script src="/shared/js/workspace-cycle.js" asp-append-version="true"></script>
+  <script src="/shared/js/weekly-tasks.js?v=week-locked-14"></script>
+  
+  <link rel="stylesheet" href="/shared/css/student-training.css?v=1">
+  <script src="/shared/js/application-interviews.js" asp-append-version="true"></script>
+
+<script src="/shared/js/sidebar-activity.js?v=offer-choice-2"></script>
+<script src="/shared/js/portal-usability.js" asp-append-version="true"></script>
+<script src="/shared/js/partner-placement-counts.js" asp-append-version="true"></script>
+<script src="/shared/js/dashboard-overview.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/dashboard-insights.css?v=college-program-2">
+<script src="/shared/js/dashboard-insights.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/portal-layout.css?v=merged-1">
+<link rel="stylesheet" href="/page-assets/company-dashboard/weekly-training.css?v=training-api-1">
+<script src="/shared/js/placement-end.js" asp-append-version="true"></script><script src="/page-assets/company-dashboard/company-training.js" asp-append-version="true"></script>
+<script src="/shared/js/signature-pad.js" asp-append-version="true"></script><script src="/shared/js/completion-returns.js" asp-append-version="true"></script><script src="/shared/js/certificate.js" asp-append-version="true"></script><script src="/page-assets/company-dashboard/evaluation-gate.js" asp-append-version="true"></script>
+  <link rel="stylesheet" href="/shared/css/internal-platform.css?v=assessment-contrast-1">
+  <script src="/shared/js/internal-platform.js?v=tickets-all-5"></script>
+  <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1"><link rel="stylesheet" href="/shared/css/placement-end.css" asp-append-version="true">
+  <script src="/shared/js/workspace-tools.js" asp-append-version="true"></script>
+  <script src="/shared/js/product-system.js?v=row-actions-4"></script>
+  <link rel="stylesheet" href="/shared/css/progress-monitor.css?v=relations-2">
+<link rel="stylesheet" href="/shared/css/responsive.css?v=8">
+<link rel="stylesheet" href="/shared/css/workspace-header.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/css/attendance.css" asp-append-version="true">
+<script src="/shared/vendor/attendance/qrcode.js"></script>
+<script src="/shared/vendor/attendance/jsQR.js"></script>
+<script src="/shared/js/attendance.js?v=attendance-6"></script>
+<script src="/page-assets/company-dashboard/company-applications.js" asp-append-version="true"></script>
+}

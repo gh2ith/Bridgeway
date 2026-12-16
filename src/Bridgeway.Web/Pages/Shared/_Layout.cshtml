@@ -1,0 +1,33 @@
+@model Bridgeway.Web.Pages.BridgewayPageModel
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@inject Bridgeway.Web.Identity.ClerkSettings Clerk
+<!doctype html>
+<html lang="en" data-page="@Model.Definition.Key" data-password-minimum="@(Clerk.Enabled ? Bridgeway.Web.Identity.ClerkAccounts.MinimumPasswordLength : Bridgeway.Web.Identity.BridgewayIdentityExtensions.MinimumPasswordLength)" data-account-invitations="@(Clerk.Enabled ? "true" : "false")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Model.Definition.Title</title>
+    <link rel="icon" type="image/svg+xml" href="~/assets/bridgeway-support-cap.svg" />
+    <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/shared/js/session.js" asp-append-version="true"></script>
+        <script src="~/shared/js/api.js" asp-append-version="true"></script>
+        <meta name="bridgeway-user" data-role="@User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value" data-organization="@User.FindFirst(Bridgeway.Web.Identity.BridgewayClaimsPrincipalFactory.OrganizationClaim)?.Value" data-name="@User.FindFirst(Bridgeway.Web.Identity.BridgewayClaimsPrincipalFactory.FullNameClaim)?.Value" />
+    }
+    @if (Clerk.Enabled && (User.Identity?.IsAuthenticated == true || Model is Bridgeway.Web.Pages.Account.LoginModel))
+    {
+        <script defer crossorigin="anonymous" src="@Clerk.UiScript"></script>
+        <script defer crossorigin="anonymous" data-clerk-publishable-key="@Clerk.PublishableKey" src="@Clerk.ClientScript"></script>
+        <script defer src="~/shared/js/clerk-session.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Head", required: false)
+    <link rel="stylesheet" href="~/shared/css/chat.css" asp-append-version="true" />
+    <script defer src="~/shared/js/chat.js" asp-append-version="true"></script>
+</head>
+<body id="@Model.Definition.BodyId" class="@Model.Definition.BodyClass" data-portal-role="@Model.PortalRole">
+    @RenderBody()
+    <partial name="_Chat" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

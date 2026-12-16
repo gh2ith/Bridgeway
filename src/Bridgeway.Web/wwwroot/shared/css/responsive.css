@@ -1,0 +1,132 @@
+/* Shared viewport rules. Tables retain their own horizontal scroll region. */
+body.portal-layout :is(.bw-company-layout,.bw-main-content,.bw-tab-panel,.ws-identity,.ws-actions,.profile-personal,.profile-edit-main) { min-width: 0; }
+body.portal-layout :is(img,video,canvas) { max-width: 100%; }
+body.portal-layout :is(input,select,textarea) { max-width: 100%; box-sizing: border-box; }
+body.portal-layout :is(.ws-start,.ws-student-start.studio-top) { box-sizing: border-box; align-items: center; gap: 16px 24px; }
+body.portal-layout .ws-start .ws-account { align-self: center; margin-inline-start: auto; gap: 16px; }
+body.portal-layout :is(.company-account,#companyAccountToggle) { max-width: 300px; min-width: 0; }
+body.portal-layout :is(#portalAccountName,.company-account-name) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.portal-layout :is(.notification-panel,.company-account-dropdown,.studio-account-menu) { max-width: min(360px,calc(100vw - 32px)); }
+body.portal-layout :is(.bw-table-container,.bw-table-responsive,.publication-table-wrap,.placements-table-wrap) { min-width: 0; max-width: 100%; overscroll-behavior-inline: contain; }
+body.portal-layout :is(.cycle-dialog,.platform-dialog,.managed-account-dialog,.weekly-task-dialog) { max-width: calc(100vw - 32px); max-height: calc(100dvh - 32px); overflow-y: auto; box-sizing: border-box; }
+body.portal-layout .role-catalog-card h3 button { width: 100%; max-width: 100%; white-space: normal !important; overflow-wrap: anywhere; }
+body.portal-layout :is(.record-identity,.placement-person,.company-section-heading,.cycle-heading) > div { min-width: 0; }
+
+/* Keep placement actions reachable as the pinned sidebar reduces table space. */
+body.portal-layout .placements-table-wrap { position: relative; isolation: isolate; }
+body.portal-layout .placements-table :is(th,td):last-child {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 2;
+  background: var(--bw-surface);
+  box-shadow: -8px 0 12px -12px var(--bw-text-secondary);
+}
+body.portal-layout .placements-table th:last-child { z-index: 3; background: var(--bw-bg-alt); }
+body.portal-layout .placements-table tbody tr:hover td:last-child { background: var(--bw-surface); }
+body.portal-layout .placements-filters { flex-wrap: wrap; }
+
+/* Pair partnership state with a separate, consistently sized action. */
+body#page-admin-dashboard #tab-companies .partner-controls { gap: 20px; }
+body#page-admin-dashboard :is(#tab-companies,#tab-posts) .partnership-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px !important; min-width: 180px; padding: 10px 16px !important;
+  border: 1px solid var(--bw-border) !important; border-radius: 8px !important;
+  background: var(--bw-surface) !important; color: var(--bw-text) !important;
+  box-shadow: none !important; font: 500 13px/1.4 var(--bw-font-body); white-space: nowrap;
+}
+body#page-admin-dashboard :is(#tab-companies,#tab-posts) .partnership-toggle i { font-size: 17px; color: var(--bw-text-secondary); }
+body#page-admin-dashboard :is(#tab-companies,#tab-posts) .partnership-toggle:hover:not(:disabled) { background: var(--bw-bg-alt) !important; border-color: var(--bw-primary) !important; }
+body#page-admin-dashboard :is(#tab-companies,#tab-posts) .partnership-toggle[data-partnership-action="resume"] { color: var(--bw-primary) !important; }
+body#page-admin-dashboard .college-listing-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+body#page-admin-dashboard .college-listing-actions > button { min-height: 44px !important; white-space: nowrap; }
+body#page-admin-dashboard .college-listing-actions .partnership-toggle { min-width: 200px; }
+@media(max-width:600px) {
+  body#page-admin-dashboard #tab-companies .partner-row { align-items: flex-start; flex-direction: column; gap: 16px; }
+  body#page-admin-dashboard #tab-companies .partner-controls { justify-content: space-between; width: 100%; gap: 12px; }
+}
+
+/* Wide displays keep the account controls and page content on the same edge. */
+body.portal-layout .publication-menu > summary { display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; padding: 0; box-sizing: border-box; font: 500 13px/1.4 var(--bw-font-body); background: var(--bw-surface); }
+body.portal-layout .publication-menu > summary::after { content: none; }
+body.portal-layout .publication-menu-options[popover] { position: fixed; inset: auto; margin: 0; width: max-content; max-width: calc(100vw - 24px); min-width: 220px; padding: 6px; border: 1px solid var(--bw-border); border-radius: 10px; background: var(--bw-surface); color: var(--bw-text); box-shadow: 0 8px 28px #17243b25; }
+body.portal-layout .publication-menu-options[popover]:not(:popover-open) { display: none; }
+body.portal-layout .publication-menu-options[popover] > button { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: 100%; min-height: 44px !important; padding: 10px 12px !important; border: 0 !important; border-radius: 6px !important; background: transparent !important; text-align: start; color: var(--bw-text); }
+body.portal-layout .publication-menu-options[popover] > button:hover { background: var(--bw-bg-alt) !important; }
+body#page-admin-dashboard :is(#tab-companies,#tab-posts) .publication-menu-options[popover] > .partnership-toggle { min-width: 0; border: 0 !important; border-radius: 6px !important; }
+body#page-admin-dashboard .college-listing-actions { display: block; }
+body.portal-layout .college-internship-dialog { width: min(920px,calc(100vw - 48px)); min-height: 0; max-height: calc(100dvh - 48px); padding: 0 !important; border-radius: 16px; overflow: hidden; }
+body.portal-layout .college-internship-dialog[open] { display: flex; flex-direction: column; }
+body.portal-layout .college-internship-dialog > header { flex-shrink: 0; margin: 0; padding: 20px 28px; gap: 16px; align-items: center; }
+body.portal-layout .college-internship-dialog > header h2 { font-size: 18px !important; letter-spacing: -.02em; }
+body.portal-layout .college-internship-dialog > header .bw-dialog-heading-icon { display: none !important; }
+body.portal-layout .college-internship-dialog > header button { min-height: 44px; margin-inline-start: auto; }
+body.portal-layout .college-internship-detail { padding: 0; background: transparent; border: 0; }
+body.portal-layout .college-internship-dialog .college-internship-detail { overflow-y: auto; min-height: 0; padding: 28px !important; margin: 0; overscroll-behavior: contain; }
+body.portal-layout .college-internship-detail > header { display: block; margin: 0 0 28px; padding: 0 0 24px; border-bottom: 1px solid var(--bw-border); }
+body.portal-layout .college-internship-detail > header h2 { font-size: clamp(22px,2vw,28px) !important; line-height: 1.3; font-weight: 600; letter-spacing: -.025em; margin: 0 0 12px; }
+body.portal-layout .college-internship-detail > header p { font-size: 15px; line-height: 1.6; margin: 0; color: var(--bw-text-secondary); }
+body.portal-layout .internship-detail-layout { display: grid; grid-template-columns: minmax(0,1fr) 240px; gap: 36px; align-items: start; }
+body.portal-layout .internship-detail-copy { min-width: 0; }
+body.portal-layout .internship-detail-copy h3,body.portal-layout .internship-detail-overview h3 { font-size: 16px; font-weight: 600; margin: 0 0 12px; line-height: 1.5; }
+body.portal-layout .internship-detail-copy > h3:not(:first-child) { margin-top: 28px; }
+body.portal-layout .internship-detail-copy p,body.portal-layout .internship-detail-copy li { font-size: 15px; line-height: 1.75; color: var(--bw-text-secondary); overflow-wrap: anywhere; }
+body.portal-layout .internship-detail-copy p { margin: 0; }
+body.portal-layout .internship-detail-copy ol { padding-inline-start: 22px; margin: 0; }
+body.portal-layout .internship-detail-copy li + li { margin-top: 12px; }
+body.portal-layout .internship-detail-overview { border-inline-start: 1px solid var(--bw-border); padding-inline-start: 24px; }
+body.portal-layout .college-internship-facts { display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; padding: 0; margin: 18px 0 0; border-radius: 0; background: transparent; }
+body.portal-layout .college-internship-facts dt { color: var(--bw-text-secondary); font-size: 12px; margin-bottom: 6px; }
+body.portal-layout .college-internship-facts dd { margin: 0; font-size: 15px; font-weight: 600; }
+body.portal-layout .college-internship-detail > p { line-height: 1.75; max-width: 65ch; }
+body.portal-layout .college-internship-detail > h3 { margin: 24px 0 12px; }
+@media(max-width:640px) { body.portal-layout .internship-detail-layout { display:flex; flex-direction:column; gap:24px; } body.portal-layout .internship-detail-overview { order:-1; width:100%; box-sizing:border-box; padding:0 0 24px; border-inline-start:0; border-bottom:1px solid var(--bw-border); } body.portal-layout .college-internship-facts { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; } body.portal-layout .college-internship-dialog > header { padding:16px 20px; } body.portal-layout .college-internship-dialog .college-internship-detail { padding:24px 20px; } }
+@media(min-width:1600px) {
+  body.portal-layout .bw-main-content > :is(.ws-start,.ws-student-start.studio-top) { max-width: 1600px !important; margin-inline: auto; }
+  body.portal-layout .company-topbar:not([hidden]) { padding-inline: max(32px,calc((100% - 1600px)/2)); }
+}
+/* Tablet uses the established drawer navigation rather than compressing the rail. */
+@media(max-width:1080px) {
+  body.portal-layout .bw-company-layout { min-width: 0; width: 100%; box-sizing: border-box; }
+  body.portal-layout .bw-main-content { min-width: 0; max-width: 100%; box-sizing: border-box; }
+  body.portal-layout .company-topbar { width: auto !important; max-width: none; }
+  body#page-company-listings .company-topbar { margin-inline: 0; padding-inline: 0; }
+  body.portal-layout :is(.supervisor-evaluations,.supervisor-assessment-workspace,.evaluation-workspace,.company-week-layout) { grid-template-columns: minmax(0,1fr); }
+  body.portal-layout .bw-student-picker { position: static; }
+}
+@media(max-width:760px) {
+  body.portal-layout :is(.ws-start,.ws-student-start.studio-top) { gap: 12px; padding-block: 12px 20px; }
+  body.portal-layout .ws-identity { flex: 1 1 180px; }
+  body.portal-layout .ws-start .ws-account { flex: 0 0 auto; }
+  body.portal-layout :is(.company-account,#companyAccountToggle) { max-width: 180px; }
+  body.portal-layout :is(.company-account,#companyAccountToggle) > span:not(.company-monogram):not(#portalInitials) { display: none; }
+  body.portal-layout :is(.notification-panel,.company-account-dropdown) { inset-inline-end: 0; }
+  body.portal-layout .notification-panel { margin-inline-end: 16px; }
+  body.portal-layout :is(.ws-actions,.company-section-heading,.cycle-heading,.record-actions,.placement-detail-actions) { flex-wrap: wrap; }
+  body.portal-layout :is(.gallery-facts,.record-placement-facts,.bw-detail-facts,.spotlight-facts) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  body.portal-layout :is(.company-post-grid,.platform-account-actions) { grid-template-columns: minmax(0,1fr); }
+  body.portal-layout :is(.company-search,.cycle-field,.role-catalog-search) { min-width: 0; max-width: 100%; }
+  body.portal-layout .role-catalog-heading { align-items: flex-start; flex-wrap: wrap; }
+  body.portal-layout .profile-section-tabs { gap: 16px; }
+  body.portal-layout :is(button,input,select,textarea) { font-size: max(14px,1em); }
+  body.portal-layout :is(input,select,textarea) { font-size: 16px !important; }
+}
+@media(max-width:600px) {
+  body#page-company-dashboard .ws-primary-context { display: grid; gap: 10px; }
+  body#page-company-dashboard .ws-primary-context .ws-primary { height: auto; }
+  body#page-company-dashboard .ws-primary-context .ws-caption { justify-content: space-between; padding-inline-start: 0; }
+  body#page-company-dashboard .ws-primary-create { position: static; justify-self: start; background: var(--bw-primary-light); color: var(--bw-primary); margin-bottom: 8px; }
+}
+@media(max-width:420px) {
+  body#page-student-dashboard .studio-top { flex-wrap: wrap; }
+  body#page-student-dashboard .studio-header-actions { min-width: 0; max-width: 100%; flex-wrap: wrap; gap: 8px; }
+  body#page-student-dashboard .studio-account-toggle { min-width: 0; max-width: 100%; }
+  body#page-student-dashboard .studio-account-name { display: none !important; }
+  body.portal-layout .ws-start .ws-account { gap: 8px; }
+  body.portal-layout :is(.gallery-facts,.record-placement-facts,.bw-detail-facts,.spotlight-facts) { grid-template-columns: minmax(0,1fr); }
+  body.portal-layout :is(.cycle-dialog,.platform-dialog,.managed-account-dialog,.weekly-task-dialog) { max-width: calc(100vw - 24px); padding: 16px; }
+  body.portal-layout .profile-section-tabs button { font-size: 13px; }
+}
+@media(hover:none), (pointer:coarse) {
+  body.portal-layout :is(.bw-masar-item,.bw-masar-link,.company-account,.cycle-button,.company-primary,.company-secondary,.product-pagination__button,.profile-section-tabs button) { min-height: 44px !important; }
+}
+@media(prefers-reduced-motion:reduce) { body.portal-layout * { scroll-behavior: auto !important; } }

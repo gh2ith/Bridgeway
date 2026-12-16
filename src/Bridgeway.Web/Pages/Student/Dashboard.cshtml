@@ -1,0 +1,219 @@
+@page "/Student/Dashboard"
+@model Bridgeway.Web.Pages.Student.DashboardModel
+@{ Layout = "_Layout"; }
+@section Head {
+<script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
+<script src="/shared/js/portal-theme-init.js"></script>
+  <script src="/shared/js/student-workspace-init.js?v=local-1"></script>
+  
+  
+  <meta name="description" content="Discover internships, submit applications, and follow your training plan and supervisor-verified hours with Bridgeway.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="/shared/css/base.css?v=merged-1">
+
+  <link rel="stylesheet" href="/shared/css/navigation.css">
+  <link rel="stylesheet" href="/shared/css/portal-enhancements.css?v=layout-2">
+
+  <link rel="stylesheet" href="/shared/css/interactions.css?v=portal-clean-2">
+  <link rel="stylesheet" href="/page-assets/student-dashboard/student-dashboard.css?v=server-applications-1">
+  <link rel="stylesheet" href="/shared/css/portal-motion.css?v=reference-motion-9">
+<link rel="stylesheet" href="/shared/css/portal-ux.css?v=sidebar-tables-66">
+<link rel="stylesheet" href="/shared/css/ticket-button.css"><link rel="stylesheet" href="/shared/css/bridgeway-kinetic.css?v=merged-1"><script src="/shared/js/bridgeway-kinetic.js?v=college-program-2"></script>  <link rel="stylesheet" href="/shared/css/opportunity-deck.css?v=college-program-2">
+  <link rel="stylesheet" href="/shared/css/student-chrome.css?v=shared-sidebar-9">
+  <link rel="stylesheet" href="/shared/css/student-training.css?v=journal-2">
+  <link rel="stylesheet" href="/shared/css/student-training-journal.css?v=server-training-1">
+  <link rel="stylesheet" href="/shared/css/weekly-tasks.css?v=task-chevron-12">
+  <link rel="stylesheet" href="/page-assets/student-profile/student-profile.css?v=profile-sheet-1">
+<link rel="stylesheet" href="/shared/css/evaluation-radar.css?v=portal-clean-2">  <link rel="stylesheet" href="/shared/css/typography.css?v=project-type-89">
+<link rel="stylesheet" href="/shared/css/internship-journey.css?v=college-program-2">
+<link rel="stylesheet" href="/shared/css/portal-usability.css?v=row-actions-6"><link rel="stylesheet" href="/shared/css/signatures.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/interface-craft.css?v=metric-alignment-2">
+}
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="mascot-art" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#5b6b8c" stroke-width="6"/>
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#9aaccf" stroke-width="1.6" transform="translate(0 -1.4)"/>
+        <path d="M103 82 C103 96 88 98 78 96" fill="none" stroke="#4b5a78" stroke-width="3.4"/>
+        <rect x="67" y="92" width="13" height="8" rx="4" fill="#4b5a78" stroke="#16335d" stroke-width="2"/>
+        <rect x="9" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="9" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <rect x="94" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="104" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <path d="M31 50 L60 61 L89 50 V70 C89 84 31 84 31 70 Z" fill="#2f6be0" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M60 62 L88 51.5 V70 C88 80 74 83 60 83 Z" fill="#1f4fb8"/>
+        <path d="M10 40 L60 58 L110 40 V45 L60 63 L10 45 Z" fill="#c4d1ea" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M10 40 L60 22 L110 40 L60 58 Z" fill="#ffffff" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M12 40 L60 23.5 L60 56.5 Z" fill="#e9eff9"/>
+        <path d="M60 40 Q76 46 92 41" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <circle cx="60" cy="40" r="3.4" fill="#f5a623" stroke="#16335d" stroke-width="1.6"/>
+        <path d="M92 41 V57" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <path d="M88.5 56 H95.5 L97 69 H87 Z" fill="#f5a623" stroke="#16335d" stroke-width="2"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="bw-company-layout"><partial name="Sidebars/_student_dashboard" model="Model" /><main class="bw-company-content bw-main-content"><header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Student</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials"></span><span id="portalAccountName"></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="/Student/Profile" data-portal-profile>Account profile</a><a href="/Account/Login" class="company-account-logout">Logout</a></nav></div></header>
+
+    <section class="bw-page-header" id="studentDashboardHeading">
+      <div><span class="bw-eyebrow">Academic Internship Management</span>
+      <h1 class="bw-title">Student Dashboard</h1></div>
+    </section>
+
+    <section class="bw-kpi-grid">
+      <div class="bw-kpi-card">
+        <div class="bw-kpi-icon icon--blue">
+          <i class="bi bi-briefcase"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiOpenOpps">—</div>
+          <div class="bw-kpi-label">Open Opportunities</div>
+          <div class="bw-kpi-desc">Available to your college</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card">
+        <div class="bw-kpi-icon icon--amber">
+          <i class="bi bi-file-earmark-text"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiApplicationsSent">—</div>
+          <div class="bw-kpi-label">Active applications</div>
+          <div class="bw-kpi-desc" id="kpiApplicationsSummary">Awaiting a company decision</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card" data-style="s2" data-onclick="switchTab-tab-progress-1" title="View verified training weeks">
+        <div class="bw-kpi-icon icon--green">
+          <i class="bi bi-calendar2-check"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiTrainingWeeks">—</div>
+          <div class="bw-kpi-label">Weeks verified</div>
+          
+        </div>
+      </div>
+
+      <div class="bw-kpi-card" data-style="s2" data-onclick="switchTab-tab-progress-1" title="View Accumulated Training Hours">
+        <div class="bw-kpi-icon icon--indigo">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiTrainingHours">—</div>
+          <div class="bw-kpi-label">Verified training hours</div>
+          
+        </div>
+      </div>
+    </section>
+
+    <section class="bw-dashboard-workspace">
+
+        <section class="bw-tab-panel courses-page" id="tab-courses" aria-labelledby="courses-title">
+          <header class="courses-intro">
+            <svg class="courses-bridge" viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-80 232Q85 232 175 56Q600 329 1025 56Q1115 232 1280 232"/><path d="M-80 252Q85 252 175 76Q600 349 1025 76Q1115 252 1280 252"/><path d="M175 56v230M1025 56v230"/><path d="M60 180v90M110 133v137M230 89v181M285 115v155M915 115v155M970 89v181M1090 133v137M1140 180v90"/></svg>
+            <p class="courses-kicker"><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Bridgeway learning</p>
+            <h1 id="courses-title">Build your career toolkit.</h1>
+            <p class="courses-intro-text">Practical courses for a stronger CV, portfolio,<br> and professional presence.</p>
+          </header>
+          <div class="courses-collection">
+            <div><h2>Find your starting point</h2><p>Three essentials. Choose the one you need next.</p></div>
+            <button class="courses-bundle" type="button" data-course="bundle" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">View course bundle <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+          </div>
+          <p class="courses-checkout-note" id="coursesCheckoutNote"><i class="bi bi-info-circle" aria-hidden="true"></i> Courses and payments are not connected yet. View the planned outlines below.</p>
+          <div class="courses-grid">
+            <article class="course-card" aria-labelledby="course-title-cv">
+              <div class="course-cover"><svg viewBox="0 0 400 236" fill="none" aria-hidden="true"><circle cx="200" cy="120" r="96" class="ca-halo"/><g transform="translate(116 20) rotate(-9 86 110)"><rect x="12" y="12" width="172" height="220" rx="9" class="ca-back"/><rect width="172" height="220" rx="9" class="ca-paper"/><rect x="20" y="24" width="46" height="6" rx="3" class="ca-ink"/><rect x="20" y="38" width="92" height="4" rx="2" class="ca-line"/><rect x="126" y="22" width="26" height="26" rx="7" class="ca-blue"/><path d="M133 35h12m-6-6v12" stroke="white" stroke-width="2"/><path d="M20 64h132" class="ca-stroke"/><text x="20" y="83" class="ca-label">EXPERIENCE</text><rect x="20" y="94" width="109" height="4" rx="2" class="ca-line"/><rect x="20" y="105" width="126" height="4" rx="2" class="ca-line"/><rect x="20" y="116" width="98" height="4" rx="2" class="ca-line"/><text x="20" y="145" class="ca-label">SELECTED PROJECTS</text><rect x="20" y="155" width="127" height="4" rx="2" class="ca-line"/><rect x="20" y="166" width="100" height="4" rx="2" class="ca-line"/><rect x="20" y="190" width="40" height="12" rx="4" class="ca-tint"/><rect x="66" y="190" width="40" height="12" rx="4" class="ca-tint"/></g><g transform="translate(257 94) rotate(7)"><rect width="94" height="47" rx="10" class="ca-paper"/><circle cx="22" cy="24" r="11" class="ca-blue"/><path d="m17 24 3 3 6-7" stroke="white" stroke-width="2" stroke-linecap="round"/><text x="40" y="27" class="ca-note">Your story.</text></g></svg><span class="course-lock"><span class="course-lock-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><span>Locked</span></span></div>
+              <div class="course-body"><p class="course-meta"><span>01</span><span>3 topics</span></p><h3 id="course-title-cv">Build a stronger CV</h3><p class="course-description">Write a clear, compelling CV for your next opportunity.</p>
+                <div class="course-actions"><button type="button" class="course-buy" data-course="cv" aria-label="View course: Build a stronger CV" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">View course</button></div>
+              </div>
+            </article>
+            <article class="course-card" aria-labelledby="course-title-portfolio">
+              <div class="course-cover"><svg viewBox="0 0 400 236" fill="none" aria-hidden="true"><circle cx="208" cy="119" r="97" class="ca-halo"/><g transform="translate(55 36) rotate(-4 145 90)"><rect x="10" y="12" width="290" height="185" rx="10" class="ca-back"/><rect width="290" height="185" rx="10" class="ca-paper"/><path d="M0 25h290" class="ca-stroke"/><circle cx="14" cy="13" r="3" class="ca-line"/><circle cx="25" cy="13" r="3" class="ca-line"/><circle cx="36" cy="13" r="3" class="ca-line"/><rect x="196" y="11" width="72" height="4" rx="2" class="ca-line"/><text x="20" y="55" class="ca-heading">Selected work.</text><rect x="20" y="65" width="125" height="3" rx="1.5" class="ca-line"/><rect x="20" y="85" width="119" height="78" rx="5" class="ca-blue"/><circle cx="80" cy="125" r="25" stroke="white" stroke-opacity=".75" stroke-width="1.5"/><path d="m56 139 24-42 24 42H56Z" stroke="white" stroke-opacity=".75" stroke-width="1.5"/><rect x="150" y="85" width="119" height="78" rx="5" class="ca-tint"/><rect x="170" y="103" width="33" height="42" rx="3" class="ca-paper"/><rect x="209" y="103" width="40" height="18" rx="3" class="ca-blue"/><rect x="209" y="127" width="40" height="18" rx="3" class="ca-line"/></g><path d="m305 152 4 27 7-8 10-1-21-18Z" class="ca-ink" stroke="var(--bw-surface)" stroke-width="2"/></svg><span class="course-lock"><span class="course-lock-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><span>Locked</span></span></div>
+              <div class="course-body"><p class="course-meta"><span>02</span><span>3 topics</span></p><h3 id="course-title-portfolio">Create your portfolio</h3><p class="course-description">Turn your projects into a portfolio that shows what you can do.</p>
+                <div class="course-actions"><button type="button" class="course-buy" data-course="portfolio" aria-label="View course: Create your portfolio" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">View course</button></div>
+              </div>
+            </article>
+            <article class="course-card" aria-labelledby="course-title-linkedin">
+              <div class="course-cover"><svg viewBox="0 0 400 236" fill="none" aria-hidden="true"><circle cx="203" cy="120" r="96" class="ca-halo"/><path d="M61 64c0 86 267 25 273 113" class="ca-orbit"/><g transform="translate(102 34) rotate(5 98 84)"><rect x="10" y="12" width="196" height="173" rx="10" class="ca-back"/><rect width="196" height="173" rx="10" class="ca-paper"/><circle cx="32" cy="33" r="14" class="ca-tint"/><path d="M25 39c0-8 14-8 14 0m-3-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" class="ca-orbit"/><rect x="56" y="25" width="91" height="5" rx="2.5" class="ca-ink"/><rect x="56" y="37" width="65" height="3" rx="1.5" class="ca-line"/><text x="19" y="73" class="ca-heading">Start a conversation.</text><rect x="19" y="86" width="151" height="4" rx="2" class="ca-line"/><rect x="19" y="98" width="132" height="4" rx="2" class="ca-line"/><rect x="19" y="110" width="145" height="4" rx="2" class="ca-line"/><path d="M19 132h158" class="ca-stroke"/><path d="M22 146h11v8H22v-8Zm0 8-3 3v-11m29 1 3-3 3 3m-3-3v12" class="ca-orbit"/><rect x="70" y="146" width="73" height="4" rx="2" class="ca-line"/></g><g transform="translate(54 141) rotate(-6)"><rect width="53" height="53" rx="12" class="ca-blue"/><text x="13" y="37" fill="white" font-family="Arial,sans-serif" font-size="34" font-weight="bold">in</text></g><g transform="translate(294 52)"><rect width="55" height="43" rx="12" class="ca-paper"/><path d="M16 14h23v14H27l-6 5v-5h-5V14Z" class="ca-orbit"/></g></svg><span class="course-lock"><span class="course-lock-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><span>Locked</span></span></div>
+              <div class="course-body"><p class="course-meta"><span>03</span><span>3 topics</span></p><h3 id="course-title-linkedin">Grow on LinkedIn</h3><p class="course-description">Build your presence, share better posts, and grow your network.</p>
+                <div class="course-actions"><button type="button" class="course-buy" data-course="linkedin" aria-label="View course: Grow on LinkedIn" aria-haspopup="dialog" aria-controls="courseDialog" aria-describedby="coursesCheckoutNote">View course</button></div>
+              </div>
+            </article>
+          </div>
+          <footer class="courses-access-note"><div><span class="courses-access-icon"><i class="bi bi-lock" aria-hidden="true"></i></span><p><strong>Learn when you're ready.</strong><span>Courses and payments are not connected yet.</span></p></div></footer>
+          <dialog class="course-dialog" id="courseDialog" aria-labelledby="courseDialogTitle" aria-describedby="courseCheckoutMessage">
+            <div class="course-dialog-top"><span><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Bridgeway courses</span><button type="button" class="course-dialog-close" data-course-close aria-label="Close course details"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+            <div class="course-dialog-layout">
+              <section class="course-dialog-main"><p class="course-category" id="courseDialogCategory"></p><h2 id="courseDialogTitle" tabindex="-1"></h2><p id="courseDialogDescription"></p><h3 id="courseDialogOutlineTitle">Course outline</h3><ol id="courseDialogOutline" role="list"></ol></section>
+              <aside class="course-enrollment" aria-labelledby="courseEnrollmentTitle">
+                <span class="course-enrollment-icon"><i class="bi bi-lock" aria-hidden="true"></i></span>
+                <h3 id="courseEnrollmentTitle">Course access</h3>
+
+
+                <div class="course-checkout-status"><strong>Payments are not connected yet</strong><p id="courseCheckoutMessage">Course access will be available when courses and payments are connected.</p></div>
+                <button type="button" class="course-checkout-disabled" disabled>Checkout unavailable</button>
+                <button type="button" class="course-dialog-back" data-course-close>Back to courses</button>
+              </aside>
+            </div>
+          </dialog>
+        </section>
+        <div class="bw-tab-panel is-active" id="tab-opportunities">
+          <div class="bw-opportunities-grid"></div>
+        </div>
+
+        <div class="bw-tab-panel" id="tab-applications">
+        </div>
+
+        <div class="bw-tab-panel" id="tab-progress" aria-label="My training">
+          <p role="status">Loading training…</p>
+        </div>
+    </section>
+  </main></div>
+
+@section Scripts {
+<script src="/shared/js/portal.js?v=shared-nav-1" asp-append-version="true"></script>
+
+  <script src="/shared/js/navigation.js?v=shared-nav-1"></script>
+  <script src="/page-assets/student-dashboard/student-dashboard.js" asp-append-version="true"></script>
+  <script src="/shared/js/portal-motion.js?v=reference-motion-9"></script>
+  <script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script><script src="/shared/js/enhancements.js" asp-append-version="true"></script>
+
+  <script src="/shared/js/interactions.js?v=local-1"></script>
+  <script src="/shared/js/portal-ux.js?v=pf-bar-1"></script>
+  <script src="/shared/js/evaluation-radar.js?v=local-1"></script><script src="/shared/js/report-visibility.js?v=local-1"></script><script src="/shared/js/workbook-download.js?v=local-1"></script><script src="/shared/js/training-hours.js?v=partnership-pause-3"></script><script src="/shared/js/workspace-cycle.js" asp-append-version="true"></script>
+  <script src="/shared/js/weekly-tasks.js?v=week-locked-14"></script>
+  
+  <script src="/shared/js/application-interviews.js" asp-append-version="true"></script>
+  <script src="/shared/js/placement-end.js" asp-append-version="true"></script><script src="/shared/js/signature-pad.js" asp-append-version="true"></script><script src="/shared/js/certificate.js" asp-append-version="true"></script><script src="/shared/js/student-training-journal.js" asp-append-version="true"></script>
+  <script src="/shared/js/student-chrome.js?v=shared-nav-1" asp-append-version="true"></script><script src="/shared/js/opportunity-deck.js?v=server-applications-1"></script><script src="/shared/js/student-studio.js" asp-append-version="true"></script>
+  <script src="/page-assets/student-profile/student-profile.js" asp-append-version="true"></script>
+  <script src="/shared/js/student-profile-content.js" asp-append-version="true"></script>
+  <script src="/shared/js/profile-view.js" asp-append-version="true"></script>
+  <script src="/shared/js/student-profile-view.js?v=profile-2"></script>
+<script src="/shared/js/sidebar-activity.js?v=academic-meetings-3"></script>
+<script src="/shared/js/internship-journey.js" asp-append-version="true"></script>
+<script src="/shared/js/portal-usability.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/portal-layout.css?v=merged-1">
+  <link rel="stylesheet" href="/shared/css/internal-platform.css?v=internal-2">
+  <script src="/shared/js/internal-platform.js?v=profile-sheet-1"></script>
+  <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1"><link rel="stylesheet" href="/shared/css/placement-end.css" asp-append-version="true">
+  <script src="/shared/js/workspace-tools.js" asp-append-version="true"></script>
+  <script src="/shared/js/product-system.js?v=row-actions-4"></script>
+<link rel="stylesheet" href="/shared/css/training-polish.css?v=centered-empty-22">
+<link rel="stylesheet" href="/shared/css/responsive.css?v=8">
+<link rel="stylesheet" href="/shared/css/workspace-header.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/css/attendance.css" asp-append-version="true">
+<script src="/shared/vendor/attendance/qrcode.js"></script>
+<script src="/shared/vendor/attendance/jsQR.js"></script>
+<script src="/shared/js/attendance.js?v=attendance-6"></script>
+<link rel="stylesheet" href="/shared/css/supervisor-meetings.css" asp-append-version="true">
+<script src="/shared/js/supervisor-meetings-model.js" asp-append-version="true"></script>
+<script src="/shared/js/supervisor-meetings.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/profile-sheet.css" asp-append-version="true">
+}

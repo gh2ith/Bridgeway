@@ -1,0 +1,4 @@
+/* Account settings for supervisors and administrators. Layout comes from /shared/css/profile-sheet.css. */
+#page-account-settings .bw-main-content > .bw-page-header { margin-bottom: 8px; }
+#page-account-settings .pf-action { margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 44px; padding: 0 18px; text-decoration: none; }
+#page-account-settings .pf-facts { grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; }

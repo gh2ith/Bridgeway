@@ -1,0 +1,16 @@
+/* Student profile, on its own page and inside the student workspace (#tab-profile).
+   Layout comes from /shared/css/profile-sheet.css; this file styles the CV picker only. */
+.student-profile-embedded .student-pf { margin-top: 24px; }
+
+.student-pf .cv-upload-area { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px 16px; border: 1px dashed var(--bw-border); border-radius: 12px; background: var(--bw-bg); text-align: center; }
+.student-pf .cv-upload-area:is(:hover, :focus-within) { border-color: var(--bw-primary); background: var(--bw-primary-light); }
+.student-pf .cv-upload-area > i { color: var(--bw-primary); font-size: 28px; line-height: 1; }
+.student-pf .cv-upload-area label { margin: 0; font-size: 15px; font-weight: 600; }
+.student-pf .cv-upload-area > span { color: var(--bw-text-secondary); font-size: 13px; }
+.student-pf .cv-upload-area input { width: 100%; max-width: 360px; min-width: 0; margin-top: 6px; color: var(--bw-text-secondary); font-size: 13px; }
+.student-pf .cv-upload-area input::file-selector-button { min-height: 40px; margin-right: 10px; padding: 8px 14px; border: 1px solid var(--bw-border); border-radius: 8px; background: var(--bw-surface); color: var(--bw-text); font: inherit; cursor: pointer; }
+.student-pf .student-cv-file { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 8px; }
+.student-pf #studentCvStatus { margin: 0; color: var(--bw-text); font-size: 14px; overflow-wrap: anywhere; }
+.student-pf #studentCvFeedback { margin: 8px 0 0; color: var(--bw-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+.student-pf #studentCvFeedback:empty { display: none; }
+.student-pf .student-cv .pf-help { margin: 0; }

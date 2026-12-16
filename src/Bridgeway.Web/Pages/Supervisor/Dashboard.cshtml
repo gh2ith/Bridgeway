@@ -1,0 +1,227 @@
+@page "/Supervisor/Dashboard"
+@model Bridgeway.Web.Pages.Supervisor.DashboardModel
+@{ Layout = "_Layout"; }
+@section Head {
+<script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
+<script src="/shared/js/portal-theme-init.js"></script>
+  
+  
+  <meta name="description" content="Bridgeway Academic Supervisor Portal — Review weekly student logbooks, verify training hours, and view company evaluations.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@@1.11.3/font/bootstrap-icons.min.css">
+
+  <link rel="stylesheet" href="/shared/css/base.css?v=merged-1">
+
+  <link rel="stylesheet" href="/shared/css/navigation.css">
+  <link rel="stylesheet" href="/shared/css/portal-enhancements.css?v=layout-2">
+
+<link rel="stylesheet" href="/page-assets/supervisor-dashboard/supervisor-dashboard.css?v=college-program-2">
+  <link rel="stylesheet" href="/shared/css/evaluation-radar.css?v=portal-clean-2">
+  <link rel="stylesheet" href="/shared/css/portal-motion.css?v=reference-motion-16">
+  <link rel="stylesheet" href="/shared/css/interactions.css?v=portal-clean-2">
+<link rel="stylesheet" href="/shared/css/portal-ux.css?v=sidebar-tables-66">
+<link rel="stylesheet" href="/shared/css/ticket-button.css"><link rel="stylesheet" href="/shared/css/bridgeway-kinetic.css?v=merged-1"><script src="/shared/js/bridgeway-kinetic.js?v=college-program-2"></script>  <link rel="stylesheet" href="/shared/css/typography.css?v=project-type-89">
+<link rel="stylesheet" href="/shared/css/internship-journey.css?v=college-program-2">
+<link rel="stylesheet" href="/shared/css/portal-usability.css?v=row-actions-6"><link rel="stylesheet" href="/shared/css/signatures.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/dashboard-overview.css?v=14">
+  <link rel="stylesheet" href="/shared/css/interface-craft.css?v=metric-alignment-2">
+}
+<svg class="sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="mascot-art" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#5b6b8c" stroke-width="6"/>
+        <path d="M20 62 C20 2 100 2 100 62" fill="none" stroke="#9aaccf" stroke-width="1.6" transform="translate(0 -1.4)"/>
+        <path d="M103 82 C103 96 88 98 78 96" fill="none" stroke="#4b5a78" stroke-width="3.4"/>
+        <rect x="67" y="92" width="13" height="8" rx="4" fill="#4b5a78" stroke="#16335d" stroke-width="2"/>
+        <rect x="9" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="9" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <rect x="94" y="54" width="17" height="30" rx="8" fill="#7587ab" stroke="#16335d" stroke-width="2.4"/>
+        <rect x="104" y="54" width="7" height="30" rx="3.5" fill="#4b5a78"/>
+        <path d="M31 50 L60 61 L89 50 V70 C89 84 31 84 31 70 Z" fill="#2f6be0" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M60 62 L88 51.5 V70 C88 80 74 83 60 83 Z" fill="#1f4fb8"/>
+        <path d="M10 40 L60 58 L110 40 V45 L60 63 L10 45 Z" fill="#c4d1ea" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M10 40 L60 22 L110 40 L60 58 Z" fill="#ffffff" stroke="#16335d" stroke-width="2.4"/>
+        <path d="M12 40 L60 23.5 L60 56.5 Z" fill="#e9eff9"/>
+        <path d="M60 40 Q76 46 92 41" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <circle cx="60" cy="40" r="3.4" fill="#f5a623" stroke="#16335d" stroke-width="1.6"/>
+        <path d="M92 41 V57" fill="none" stroke="#f5a623" stroke-width="2.4"/>
+        <path d="M88.5 56 H95.5 L97 69 H87 Z" fill="#f5a623" stroke="#16335d" stroke-width="2"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="bw-company-layout"><partial name="Sidebars/_supervisor_dashboard" model="Model" /><main class="bw-company-content bw-main-content"><header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Supervisor</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials"></span><span id="portalAccountName"></span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="/Account/Settings?role=supervisor" data-portal-profile>Account profile</a><a href="/Account/Login" class="company-account-logout">Logout</a></nav></div></header>
+
+    <section class="bw-page-header supervisor-page-heading" aria-label="Page heading">
+      <h1 class="bw-title">My students</h1>
+      <div id="supervisorHeadingTools" class="supervisor-heading-tools"></div>
+    </section>
+
+    <section class="bw-kpi-grid" data-dashboard-overview>
+      <div class="bw-kpi-card" data-style="s3" data-onclick="switchTab-tab-roster-1">
+        <div class="bw-kpi-icon icon--blue">
+          <i class="bi bi-people-fill"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="supervisedStudentsMetric" data-insight-count="students">—</div>
+          <div class="bw-kpi-label">Placements in your scope</div>
+          <div class="bw-kpi-desc">Assigned to you</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card" data-style="s3" data-onclick="switchTab-tab-reports-2">
+        <div class="bw-kpi-icon icon--green">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="submittedReportsMetric" data-insight-count="submittedReports">—</div>
+          <div class="bw-kpi-label">Reports Submitted</div>
+          <div class="bw-kpi-desc">Across assigned placements</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card">
+        <div class="bw-kpi-icon icon--indigo">
+          <i class="bi bi-clock-history"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="reportedHoursMetric" data-insight-count="verifiedHours">—</div>
+          <div class="bw-kpi-label">Verified hours</div>
+          <div class="bw-kpi-desc">Across assigned placements</div>
+        </div>
+      </div>
+
+      <div class="bw-kpi-card" data-style="s3" data-onclick="switchTab-tab-reports-2">
+        <div class="bw-kpi-icon icon--amber">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="bw-kpi-info">
+          <div class="bw-kpi-value" id="kpiPendingReports" data-insight-count="reportsInReview">—</div>
+          <div class="bw-kpi-label">Reports to Review</div>
+          <div class="bw-kpi-desc">Awaiting Your Review</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bw-dashboard-workspace">
+
+      <div class="bw-tab-panel is-active" id="tab-roster" data-server-training>
+        <div class="bw-card-panel">
+
+          <div class="bw-card-panel-header" data-style="s4">
+            <div>
+              <div class="bw-card-panel-title">
+                <i class="bi bi-person-lines-fill text-primary"></i>
+                <span>Assigned students</span>
+              </div>
+              <div data-style="s5">
+                Student placements and verified training progress
+              </div>
+            </div>
+
+            <div data-style="s6">
+              <div class="bw-search-input-wrap" data-style="s7">
+                <i class="bi bi-search bw-search-icon"></i>
+                <input type="text" id="rosterSearchInput" class="bw-search-input" placeholder="Search student, company, or role" aria-label="Search students">
+              </div>
+              <span class="bw-badge bw-badge-purple"></span>
+            </div>
+          </div>
+
+          <div class="bw-table-responsive supervisor-roster-table">
+            <table class="bw-table" id="supervisedStudentsTable">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Internship</th>
+                  <th>Host company</th>
+                  <th>Training progress</th>
+                  <th>Standing</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p id="supervisorRosterState" class="portal-muted" role="status"></p>
+          <button id="supervisorRosterRetry" type="button" class="cycle-button" hidden>Retry</button>
+        </div>
+      </div>
+
+      <div class="bw-tab-panel" id="tab-reports">
+        <div class="supervisor-evaluations">
+          <section class="bw-card-panel evaluation-directory" aria-labelledby="reportDirectoryTitle">
+            <h2 id="reportDirectoryTitle">Assigned students</h2><p class="portal-muted">Company-submitted weekly reports</p>
+            <label class="bw-form-label" for="supervisorReportSearch">Find a student</label><input class="bw-input" type="search" id="supervisorReportSearch" placeholder="Name, company, or internship">
+            <p id="supervisorReportCount" class="portal-muted" role="status"></p><div id="supervisorReportStudents" class="evaluation-student-list"></div>
+            <p id="supervisorReportEmpty" class="portal-muted" hidden>No matching students. Try another name, company, or internship.</p>
+          </section>
+          <section class="supervisor-selection-prompt" id="supervisorReportPrompt"><i class="bi bi-journal-text" aria-hidden="true"></i><h2>Select a student</h2><p>Choose an assigned student to review their weekly reports, training hours, and submitted work.</p></section>
+          <div id="supervisorReportDetail" hidden>
+            <button type="button" class="supervisor-change-student" id="clearSupervisorReport">Change student</button>
+            <section id="supervisorWeeklyReview" class="cycle-training"></section>
+          </div>
+        </div>
+      </div>
+
+      <section class="bw-tab-panel" id="tab-endorsement" aria-label="Company evaluations and academic assessments">
+<div class="supervisor-evaluations">
+<section class="bw-card-panel evaluation-directory" aria-labelledby="evaluationDirectoryTitle">
+<h2 id="evaluationDirectoryTitle">Assigned students</h2><p class="portal-muted">Company end-of-term evaluations</p>
+<label class="bw-form-label" for="supervisorEvaluationSearch">Find a student</label><input class="bw-input" type="search" id="supervisorEvaluationSearch" placeholder="Name, company, or internship">
+<p id="supervisorEvaluationCount" class="portal-muted" role="status"></p><div id="supervisorEvaluationStudents" class="evaluation-student-list"></div>
+<p id="supervisorEvaluationEmpty" class="portal-muted" hidden>No matching students. Try another name, company, or internship.</p></section>
+<section class="supervisor-selection-prompt" id="supervisorEvaluationPrompt"><i class="bi bi-clipboard-check" aria-hidden="true"></i><h2>Select a student</h2><p>Choose a placement to review the company evaluation and prepare an academic assessment.</p></section>
+<section class="bw-card-panel evaluation-detail" aria-labelledby="supervisorEvaluationName" hidden>
+<button type="button" class="supervisor-change-student" id="clearSupervisorEvaluation">Change student</button>
+<div id="supervisorAssessment"></div>
+</section>
+</div>
+</section>
+      <section class="bw-tab-panel" id="tab-progress-monitor"></section>
+    </section>
+  </main></div>
+
+@section Scripts {
+<script src="/shared/js/portal.js?v=shared-nav-1" asp-append-version="true"></script>
+
+  <script src="/shared/js/navigation.js?v=shared-nav-1"></script>
+  <script src="/shared/js/evaluation-radar.js?v=local-1"></script>
+  <script src="/shared/js/placement-end.js" asp-append-version="true"></script><script src="/shared/js/signature-pad.js" asp-append-version="true"></script><script src="/shared/js/completion-returns.js" asp-append-version="true"></script><script src="/shared/js/certificate.js" asp-append-version="true"></script><script src="/page-assets/supervisor-dashboard/supervisor-dashboard.js" asp-append-version="true"></script>
+<script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script><script src="/shared/js/enhancements.js" asp-append-version="true"></script>
+
+  <script src="/shared/js/interactions.js?v=local-1"></script>
+  <script src="/shared/js/portal-motion.js?v=reference-motion-16"></script>
+  <script src="/shared/js/portal-ux.js?v=pf-bar-1"></script>
+  <script src="/shared/js/report-visibility.js?v=training-api-1"></script><script src="/shared/js/workbook-download.js?v=local-1"></script><script src="/shared/js/training-hours.js?v=partnership-pause-3"></script><script src="/shared/js/workspace-cycle.js" asp-append-version="true"></script>
+  
+
+<script src="/shared/js/sidebar-activity.js?v=academic-meetings-3"></script>
+<link rel="stylesheet" href="/shared/css/weekly-tasks.css?v=task-chevron-12"><script src="/shared/js/weekly-tasks.js?v=week-locked-14"></script><script src="/shared/js/progress-relations.js?v=college-program-2"></script>
+<script src="/shared/js/supervisor-training.js" asp-append-version="true"></script>
+<script src="/shared/js/portal-usability.js" asp-append-version="true"></script>
+<script src="/shared/js/dashboard-overview.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/dashboard-insights.css?v=college-program-2">
+<script src="/shared/js/dashboard-insights.js" asp-append-version="true"></script>
+<link rel="stylesheet" href="/shared/css/portal-layout.css?v=merged-1">
+<link rel="stylesheet" href="/page-assets/supervisor-dashboard/supervisor-polish.css?v=assessment-picker-3">
+  <link rel="stylesheet" href="/shared/css/internal-platform.css?v=visibility-state-3">
+  <script src="/shared/js/internal-platform.js?v=tickets-all-5"></script>
+  <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1"><link rel="stylesheet" href="/shared/css/placement-end.css" asp-append-version="true">
+  <script src="/shared/js/workspace-tools.js" asp-append-version="true"></script>
+  <script src="/shared/js/product-system.js?v=row-actions-4"></script>
+  <link rel="stylesheet" href="/shared/css/progress-monitor.css?v=relations-2">
+<link rel="stylesheet" href="/shared/css/responsive.css?v=8">
+<link rel="stylesheet" href="/shared/css/workspace-header.css" asp-append-version="true">
+<link rel="stylesheet" href="/shared/css/attendance.css" asp-append-version="true">
+<script src="/shared/vendor/attendance/qrcode.js"></script>
+<script src="/shared/vendor/attendance/jsQR.js"></script>
+<script src="/shared/js/attendance.js?v=attendance-6"></script>
+<link rel="stylesheet" href="/shared/css/supervisor-meetings.css" asp-append-version="true">
+<script src="/shared/js/supervisor-meetings-model.js" asp-append-version="true"></script>
+<script src="/shared/js/supervisor-meetings.js" asp-append-version="true"></script>
+}

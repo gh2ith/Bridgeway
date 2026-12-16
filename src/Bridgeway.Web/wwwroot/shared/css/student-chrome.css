@@ -1,0 +1,90 @@
+/* Shared student header across discovery, applications, training and profile. */
+.student-studio .bw-company-layout { width:100%!important;max-width:none!important;margin:0!important; }
+.student-studio .bw-main-content { width:100%!important;max-width:none!important;padding:0 40px 40px!important; }
+.student-studio .studio-top { min-height:94px;padding:15px 0;gap:24px;flex-wrap:nowrap; }
+.student-studio .studio-brand { display:flex;align-items:center;justify-content:center;flex:0 0 112px;width:112px;height:64px; }
+.student-studio .studio-top .studio-brand img { display:block;box-sizing:border-box;flex:none;width:112px;height:64px;min-width:112px;max-width:none;max-height:none;object-fit:contain;padding:4px; }
+.student-studio .studio-navigation { order:0;flex-basis:auto;margin-inline:auto;gap:6px;padding:5px;border:1px solid var(--bw-border);border-radius:40px;background:var(--bw-surface);flex-wrap:nowrap; }
+.student-studio .studio-navigation :is(button,a) { border-radius:30px;padding:10px 19px;min-height:43px;font-size:13px;text-decoration:none; }
+.student-studio .studio-navigation i { font-size:16px; }
+.deck-application-count { display:inline-grid;place-items:center;min-width:19px;height:19px;border-radius:50%;padding:0 4px;background:var(--bw-primary-light);color:var(--bw-primary);font-size:10px; }
+.studio-navigation [aria-current=page] .deck-application-count { background:var(--bw-action,#2563eb);color:#fff; }
+.student-studio .studio-header-actions { display:flex;align-items:center;gap:8px;flex-shrink:0; }
+.student-studio .studio-account { margin-left:0; }
+.student-studio .studio-appearance { display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;min-height:38px;padding:0;border:1px solid transparent;border-radius:50%;background:transparent;color:var(--bw-text-secondary); }
+.student-studio .studio-appearance i { font-size:19px;line-height:1; }
+.student-studio .studio-appearance:hover { background:var(--bw-surface);border-color:var(--bw-border);color:var(--bw-primary); }
+.student-studio .studio-appearance:focus-visible { outline:2px solid var(--bw-primary);outline-offset:3px; }
+@media(max-width:1150px) {
+  .student-studio .bw-main-content { padding:0 24px 32px!important; }
+  .student-studio .studio-top { gap:16px; }
+  .student-studio .studio-navigation :is(button,a) { padding:10px 12px; }
+  .student-studio .studio-account-name { display:none; }
+}
+@media(max-width:900px) {
+  .student-studio .studio-navigation :is(button,a) { font-size:12px;gap:6px;padding:9px 10px; }
+  .student-studio .studio-navigation i { display:none; }
+}
+@media(max-width:760px) {
+  .student-studio .bw-main-content { padding:0 16px 28px!important; }
+  .student-studio .studio-top { flex-wrap:wrap;gap:8px; }
+  .student-studio .studio-navigation { order:3;flex-basis:100%;justify-content:space-between;margin:0; }
+  .student-studio .studio-header-actions { margin-left:auto; }
+}
+@media(max-width:480px) {
+  .student-studio .studio-top .studio-navigation { min-width:0;gap:2px;padding:4px; }
+  .student-studio .studio-top .studio-navigation :is(button,a) { padding:9px 7px;gap:4px; }
+}
+
+/* Student content uses the same sidebar and navigation controller as all portals. */
+.student-shared-navigation .bw-company-layout { display:flex!important;gap:32px!important;padding:28px 32px 48px!important;align-items:flex-start; }
+.student-shared-navigation .bw-sidebar-rail .bw-masar-sidebar { display:flex!important; }
+.student-shared-navigation .bw-main-content { flex:1;min-width:0;width:auto!important;margin:0!important;padding:0!important; }
+.student-shared-navigation .bw-masar-nav { flex:none;justify-content:flex-start; }
+.student-shared-navigation .bw-masar-item[aria-current=page] { background:var(--bw-primary);color:#fff; }
+.student-shared-navigation .studio-top { min-height:72px;padding:0 0 16px; }
+.student-shared-navigation .portal-mobile-menu { display:none; }
+@media(max-width:1080px) {
+ .student-shared-navigation .bw-company-layout { display:block!important;padding:0 16px 28px!important; }
+ .student-shared-navigation .bw-main-content { width:100%!important; }
+ .student-shared-navigation .portal-mobile-menu { display:inline-flex; }
+ .student-shared-navigation .studio-top { flex-wrap:wrap; }
+}
+
+/* Keep the student account anchored to the end of the header. */
+.student-shared-navigation .studio-top { display:flex;align-items:center;flex-wrap:nowrap;gap:16px; }
+.student-shared-navigation .studio-header-actions { margin-left:auto;min-width:0; }
+.student-shared-navigation .studio-account { min-width:0;margin-left:0; }
+.student-shared-navigation .studio-account-name { display:block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.student-shared-navigation .studio-appearance { width:44px;height:44px;min-height:44px; }
+.student-shared-navigation .student-top-caption { color:var(--bw-text-secondary);font-size:14px; }
+@media(max-width:600px) {
+ .student-shared-navigation .studio-top { gap:8px; }
+ .student-shared-navigation .student-top-caption { display:none; }
+ .student-shared-navigation .studio-header-actions { gap:2px; }
+ .student-shared-navigation .studio-account-toggle { gap:6px;padding:6px; }
+ .student-shared-navigation .studio-account-name { max-width:120px;font-size:12px; }
+ .student-shared-navigation .studio-account-menu { max-width:calc(100vw - 32px);box-sizing:border-box; }
+}
+
+/* Enough room for student labels without taking excessive workspace width. */
+@media (min-width:1081px) {
+  .student-shared-navigation .bw-sidebar-rail.is-open { width:240px; }
+}
+
+/* Match the staff portals' desktop navigation frame and control density. */
+@media (min-width:1081px) {
+  body.student-shared-navigation .bw-company-layout { padding:24px 48px 24px 28px!important;gap:48px!important; }
+  body.student-shared-navigation .bw-sidebar-rail { width:64px;top:24px; }
+  body.student-shared-navigation .bw-sidebar-rail.is-open { width:240px; }
+  body.student-shared-navigation .bw-sidebar-rail .bw-masar-sidebar { width:100%;min-width:0;min-height:0;height:calc(100dvh - 48px);max-height:calc(100dvh - 48px);padding:12px 9px;border-radius:16px;overflow:visible; }
+  body.student-shared-navigation .bw-sidebar-rail .bw-masar-header { min-height:52px;padding-bottom:8px; }
+  body.student-shared-navigation .bw-masar-top { flex:0 0 auto; }
+  body.student-shared-navigation .bw-masar-bottom-group { flex:0 0 auto;margin-top:auto; }
+  body.student-shared-navigation :is(.bw-masar-nav,.bw-masar-bottom) { gap:3px; }
+  body.student-shared-navigation .bw-sidebar-rail :is(.bw-masar-item,.bw-masar-link) { height:44px;min-height:44px;padding:10px 12px;font-size:13px;border-radius:10px; }
+  body.student-shared-navigation .bw-sidebar-rail :is(.bw-masar-item,.bw-masar-link) i { font-size:18px; }
+  body.student-shared-navigation .bw-sidebar-rail:not(.is-open) :is(.bw-masar-item,.bw-masar-link) { justify-content:center;padding:10px 0;gap:0; }
+  body.student-shared-navigation .bw-sidebar-rail:not(.is-open) .bw-sidebar-pin { display:none; }
+  body.student-shared-navigation .bw-masar-toggle { width:44px;height:44px;min-height:44px;border-radius:9px; }
+}

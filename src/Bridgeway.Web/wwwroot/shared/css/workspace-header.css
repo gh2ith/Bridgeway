@@ -1,0 +1,183 @@
+/* Shared workspace opening, based on the approved College overview header. */
+body.portal-layout { --workspace-header-space:16px; --workspace-header-inset:24px; --workspace-header-control:48px; }
+body.portal-layout #portalMain:has(> :is(.ws-start,.ws-student-start)) { padding-block-start:var(--workspace-header-inset)!important; row-gap:var(--workspace-header-space)!important; }
+body.portal-layout #portalMain .ws-remainder:not(.ie-page-heading):not(:has(a,button,input,select,textarea)) { display:none!important; }
+body.portal-layout .bw-dashboard-workspace:not(:has(.bw-tab-panel.is-active)) { display:none!important; }
+body.portal-layout :is(.ws-start,.ws-student-start.studio-top) {
+  min-height:72px;padding-block:0 var(--workspace-header-inset);margin-block:0 var(--workspace-header-space);
+  gap:var(--workspace-header-space) var(--workspace-header-inset);align-items:center;box-sizing:border-box;flex-wrap:wrap;
+}
+body.portal-layout .ws-start .ws-identity { padding-block:0; }
+body.portal-layout :is(.ws-start h1,.ws-student-title) { font-size:32px!important;line-height:1.25!important;letter-spacing:-.03em; }
+body.portal-layout :is(.ws-start .ws-account,.ws-student-start .studio-header-actions) { align-self:center;gap:var(--workspace-header-space); }
+body.portal-layout :is(.ws-start,.ws-student-start) :is(.notification-toggle,.company-account,.studio-account-toggle,.studio-appearance) { min-height:var(--workspace-header-control)!important;height:var(--workspace-header-control);box-sizing:border-box; }
+body.portal-layout :is(.ws-start,.ws-student-start) :is(.notification-toggle,.studio-appearance) { width:var(--workspace-header-control);padding:0;flex-shrink:0; }
+body.portal-layout :is(.ws-start,.ws-student-start) :is(.company-account,.studio-account-toggle) { gap:12px;padding:4px 12px; }
+body.portal-layout :is(.ws-start,.ws-student-start) :is(button,summary,a):focus-visible { outline:2px solid var(--bw-primary);outline-offset:4px; }
+/* Keep action rows with real controls; empty wrappers must not consume a row. */
+body.portal-layout .ws-start .ws-actions:not(:has(a,button,input,select,textarea)) { display:none!important; }
+body.portal-layout.is-ticket-page:has(.ws-start,.ws-student-start) .ws-actions { display:none!important; }
+body.portal-layout.is-ticket-page #portalMain.bw-main-content:has(> :is(.ws-start,.ws-student-start)) { padding-block-start:var(--workspace-header-inset)!important;row-gap:0!important; }
+body.portal-layout.is-ticket-page #portalMain > :not(.ws-start,.studio-top,.company-topbar,.bw-tab-panel,script,style,link) { display:none!important; }
+body.portal-layout.is-ticket-page .ws-form-identity > p { display:none!important; }
+body.portal-layout.is-ticket-page .support-hub { margin-block-start:34px!important; }
+body#page-student-dashboard.portal-layout.is-ticket-page #portalMain > .ws-student-start.studio-top {
+  position:static!important;inset:auto!important;width:100%!important;min-height:72px;
+  margin:0!important;padding:0 0 var(--workspace-header-inset)!important;background:transparent!important;
+}
+body.portal-layout :is(.ws-start,.ws-student-start) h1[hidden] { display:none!important; }
+@media(max-width:760px) {
+  body.portal-layout :is(.ws-start,.ws-student-start.studio-top) { min-height:64px;padding-block:0 var(--workspace-header-space);gap:var(--workspace-header-space); }
+  body.portal-layout .ws-start .ws-identity { flex:1 1 auto; }
+  body.portal-layout :is(.ws-start h1,.ws-student-title) { font-size:24px!important; }
+  body.portal-layout :is(.ws-start .ws-account,.ws-student-start .studio-header-actions) { gap:8px; }
+  body#page-student-dashboard.portal-layout.is-ticket-page #portalMain > .ws-student-start.studio-top { min-height:64px;padding-block-end:var(--workspace-header-space)!important; }
+}
+
+/* Restore the original ticket title banner across every role. */
+body.portal-layout.is-ticket-page .support-masthead { display:flex;position:relative;isolation:isolate;align-items:center;justify-content:center;min-height:164px;box-sizing:border-box;max-width:none;width:calc(100% + 2 * var(--ticket-gutter,32px));margin:0 calc(-1 * var(--ticket-gutter,32px));padding:28px var(--ticket-gutter,32px) 48px;background:url('../../assets/ticket-header-edge.svg') center top / 100% 100% no-repeat;text-align:center; }
+body.portal-layout.is-ticket-page .support-masthead h1 { margin:0;color:#fff;font-size:clamp(30px,2.5vw,42px)!important;line-height:1.2; }
+@media(max-width:700px) {
+ body.portal-layout.is-ticket-page .support-masthead { min-height:132px;padding-top:22px;padding-bottom:38px;background-size:auto 100%; }
+ body.portal-layout.is-ticket-page .support-masthead h1 { font-size:30px!important; }
+ body.portal-layout.is-ticket-page .support-hub { margin-block-start:24px!important; }
+}
+
+/* Ticket page polish: one title, aligned content, and quiet supporting surfaces. */
+body.portal-layout.is-ticket-page { --ticket-content-width:800px; }
+body.portal-layout.is-ticket-page :is(.ws-start,.ws-student-start.studio-top) { min-height:64px;margin-block-end:0;padding-block-end:16px; }
+body.portal-layout.is-ticket-page :is(.ws-identity h1,.ws-student-title) { display:none; }
+body.portal-layout.is-ticket-page .support-masthead { min-height:196px;padding-block:48px 68px; }
+body.portal-layout.is-ticket-page .support-masthead h1 { font-size:36px!important;letter-spacing:-.025em; }
+body.portal-layout.is-ticket-page .support-hub { width:100%;max-width:var(--ticket-content-width);margin-block:28px 48px!important; }
+body.portal-layout.is-ticket-page .support-overview { display:grid;grid-template-columns:minmax(0,1fr);max-width:none;gap:28px; }
+body.portal-layout.is-ticket-page .support-intro { max-width:none;margin:0;padding:24px 28px;border:0;border-radius:16px;background:var(--bw-surface);box-shadow:none;text-align:start; }
+body.portal-layout.is-ticket-page .support-intro:has(.ticket-btn) .support-intro-content { display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;row-gap:8px;align-items:center; }
+body.portal-layout.is-ticket-page .support-intro :is(h2,h3) { grid-column:1;margin:0;font-size:20px;line-height:1.4;letter-spacing:-.02em; }
+body.portal-layout.is-ticket-page .support-intro p { grid-column:1;margin:0;max-width:48ch;font-size:14px;line-height:1.65; }
+body.portal-layout.is-ticket-page .support-intro .ticket-btn { grid-column:2;grid-row:1 / 3;width:276px;max-width:100%;margin:0; }
+body.portal-layout.is-ticket-page .support-history { min-width:0; }
+body.portal-layout.is-ticket-page .support-history-heading { margin-bottom:16px; }
+body.portal-layout.is-ticket-page .support-history-heading :is(h2,h3) { font-size:20px;line-height:1.4;letter-spacing:-.02em; }
+body.portal-layout.is-ticket-page .support-views { margin-bottom:20px;gap:4px;border:0;background:var(--bw-bg-alt); }
+body.portal-layout.is-ticket-page .support-views .cycle-button { min-height:44px;padding:10px 16px; }
+body.portal-layout.is-ticket-page .support-ticket { padding:20px 24px;border-radius:12px;box-shadow:none; }
+body.portal-layout.is-ticket-page .support-ticket-top strong { font-size:16px; }
+body.portal-layout.is-ticket-page .support-empty { padding:44px 24px;border:0;border-radius:12px;background:var(--bw-surface); }
+body.portal-layout.is-ticket-page .support-empty > i { margin-bottom:16px;font-size:28px; }
+body.portal-layout.is-ticket-page .support-empty :is(h3,h4) { margin-bottom:8px;font-size:18px; }
+body.portal-layout.is-ticket-page .support-hub[data-view=conversation] { max-width:1120px; }
+@media(max-width:700px) {
+ body.portal-layout.is-ticket-page .support-masthead { min-height:164px;padding-block:40px 56px; }
+ body.portal-layout.is-ticket-page .support-masthead h1 { font-size:30px!important; }
+ body.portal-layout.is-ticket-page .support-hub { margin-block:24px 32px!important; }
+ body.portal-layout.is-ticket-page .support-overview { gap:24px; }
+ body.portal-layout.is-ticket-page .support-intro { padding:24px;border-radius:12px; }
+ body.portal-layout.is-ticket-page .support-intro:has(.ticket-btn) .support-intro-content { grid-template-columns:minmax(0,1fr);gap:8px; }
+ body.portal-layout.is-ticket-page .support-intro .ticket-btn { grid-column:1;grid-row:auto;width:100%;max-width:320px;margin-top:12px; }
+ body.portal-layout.is-ticket-page .support-empty { padding:36px 20px; }
+ body.portal-layout.is-ticket-page .support-ticket { padding:20px; }
+}
+
+/* ---------- Interface review fixes (December 2026) ---------- */
+
+/* Dark mode: filled primary controls keep a saturated blue so white labels stay readable.
+   Pale --product-action remains for links and text on dark surfaces. */
+[data-theme="dark"] body.platform-rework :is(.company-primary, .bw-btn-primary, .cycle-button.is-primary, .ie-btn.is-primary, .ie-btn.primary, .opportunity-flip-controls .is-primary) {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+[data-theme="dark"] body.platform-rework :is(.company-primary, .bw-btn-primary, .cycle-button.is-primary, .ie-btn.is-primary, .ie-btn.primary, .opportunity-flip-controls .is-primary):hover:not(:disabled) {
+  color: #fff;
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+[data-theme="dark"] body :is(.student-shared-navigation .bw-masar-item[aria-current=page], .studio-navigation [aria-current=page], .student-gallery .cycle-weeks button[aria-pressed=true], #internshipEditor .ie-steps > button[aria-current=step] .ie-step-number) {
+  color: #fff;
+  background: #2563eb;
+  border-color: #2563eb;
+}
+[data-theme="dark"] body .course-buy { color: #fff; background: #2563eb; border-color: #2563eb; }
+[data-theme="dark"] body .course-buy:hover:not(:disabled) { color: #fff; background: #1d4ed8; border-color: #1d4ed8; }
+[data-theme="dark"] body.platform-rework :is(.bw-tag-btn.is-active, .bw-tag-btn:hover, .bw-btn-mini:hover, .bw-sidebar-cta-btn, .portal-issue-submit) { color: #fff; background: #2563eb; border-color: #2563eb; }
+[data-theme="dark"] body.platform-rework #internshipEditor .ie-btn.primary { color: #fff; background: #2563eb; border-color: #2563eb; }
+[data-theme="dark"] body.platform-rework #internshipEditor .ie-btn.primary:hover:not(:disabled) { color: #fff; background: #1d4ed8; border-color: #1d4ed8; }
+[data-theme="dark"] body.platform-rework .opportunity-view-toggle button:last-child[aria-pressed=true] { background: #2563eb !important; color: #fff !important; }
+
+/* Segmented switches (Hours / Reports): the selected option is filled and labelled in the action colour. */
+body.platform-rework :is(.insight-switch, .cycle-segmented) button[aria-pressed="true"],
+body.platform-rework .insight-switch button.is-active {
+  color: var(--product-action);
+  background: var(--product-surface);
+  font-weight: 600 !important;
+  box-shadow: inset 0 0 0 1px var(--product-action), 0 1px 2px rgb(17 35 63 / 9%);
+}
+
+/* A title and its supporting line in one table cell read as two lines, never one run-on string. */
+body.company-workspace :is(.bw-table, .bw-data-table) td > :is(strong, span) + small { display: block; margin-top: 2px; }
+
+/* Listing review: compact single-line actions, no redundant count footer. */
+@media (min-width: 761px) {
+  body#page-platform-admin .publication-review-desk .publication-table .cycle-actions { flex-wrap: nowrap; justify-content: flex-end; gap: 8px; }
+}
+body#page-platform-admin .publication-review-desk .publication-table-footer:has(> .publication-result:empty) { min-height: 0; padding-block: 0; border-top: 0; overflow: hidden; }
+
+/* Help launcher: never sits on a sticky action bar, and stays compact on phones. */
+body:has(#internshipEditor .ie-footer) .bw-chat-dock { bottom: calc(var(--ie-footer-height, 88px) + 12px); }
+@media (max-width: 760px) {
+  .bw-chat-launch { min-height: 48px; width: 48px; padding: 0; justify-content: center; }
+  .bw-chat-launch > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Phone header: title, notifications and account share one row; long titles wrap within their own space. */
+@media (max-width: 760px) {
+  body.portal-layout .ws-start .ws-identity { flex: 1 1 0; flex-wrap: nowrap; align-items: center; min-width: 0; gap: 10px; }
+  body.portal-layout .ws-start .portal-mobile-menu { flex: 0 0 auto; }
+  body.portal-layout .ws-start .ws-identity h1 { min-width: 0; font-size: 20px !important; line-height: 1.25; overflow-wrap: anywhere; }
+  body.portal-layout .ws-start .ws-account { flex: 0 0 auto; }
+}
+
+/* Weekly activity: eight compact columns fit a phone width. */
+@media (max-width: 600px) {
+  .insight-weekly .insight-plot { gap: 4px; }
+  body .insight-weekly .insight-plot button { min-inline-size: 0; min-width: 0; padding-inline: 2px; }
+}
+
+/* Create internship on phones: compact Menu button and three steps that fit without clipping. */
+@media (max-width: 760px) {
+  body.portal-layout .ws-form-identity > .portal-mobile-menu { justify-self: start; width: auto; }
+  .platform-rework #internshipEditor .ie-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; gap: 4px; padding: 6px; }
+  .platform-rework #internshipEditor .ie-steps > button { grid-template-columns: minmax(0, 1fr); justify-items: center; row-gap: 6px; min-height: 76px; padding: 10px 4px; text-align: center; }
+  .platform-rework #internshipEditor .ie-steps > button > span:last-child { font-size: 12px; line-height: 1.3; overflow-wrap: normal; hyphens: none; }
+}
+
+/* Spacing: standalone actions never touch the field above or the list below. */
+body.portal-layout .support-history > .cycle-button { margin-block: 12px 16px; }
+body.portal-layout #tab-students > .bw-card-panel > .bw-card-panel-header { flex-wrap: wrap; gap: 12px; }
+body.portal-layout #tab-students .bw-card-panel-header > #importStudentsButton { margin: 0; }
+body .attendance-panel .attendance-history-heading { margin-top: 32px; }
+
+/* Student phone header: Menu, title and the three header controls share one row. */
+@media (max-width: 760px) {
+  body.portal-layout .ws-student-start.studio-top { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  body.portal-layout .ws-student-start > .portal-mobile-menu { flex: 0 0 auto; }
+  body.portal-layout .ws-student-start > .ws-student-title { flex: 1 1 0; min-width: 0; font-size: 20px !important; line-height: 1.25; overflow-wrap: anywhere; }
+  body.portal-layout .ws-student-start > .studio-header-actions { flex: 0 0 auto; flex-wrap: nowrap; gap: 4px; }
+  body.portal-layout .ws-student-start > .studio-header-actions :is(.notification-toggle, .studio-appearance) { width: 40px; min-width: 40px; height: 40px; min-height: 40px; padding: 0; }
+}
+
+/* Support header: one navy card with the title, one line of context and the main action. */
+html body.portal-layout.is-ticket-page .support-masthead { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 32px;box-sizing:border-box;width:100%;max-width:var(--ticket-content-width);min-height:0;margin:0 auto;padding:28px 32px;border-radius:16px;overflow:hidden;text-align:start;background:#15345c url('../../assets/ticket-header-edge.svg') center top / 100% 125% no-repeat; }
+html body.portal-layout.is-ticket-page .support-masthead-text { flex:1 1 280px;min-width:0; }
+html body.portal-layout.is-ticket-page .support-masthead h1 { margin:0;color:#fff;font-size:30px!important;line-height:1.2;letter-spacing:-.02em; }
+html body.portal-layout.is-ticket-page .support-masthead-lede { margin:6px 0 0;max-width:52ch;color:rgba(255,255,255,.82);font-size:15px;line-height:1.5; }
+html body.portal-layout.is-ticket-page .support-masthead .ticket-btn { --btn-edge:#8fa6c9;flex:none;margin:12px 0 0;color:#15345c; }
+html body.portal-layout.is-ticket-page .support-masthead .ticket-btn::before { background:linear-gradient(135deg,#ffffff 0%,#eaf0f9 100%);box-shadow:none; }
+html body.portal-layout.is-ticket-page .support-masthead .ticket-perf { border-left-color:rgba(21,52,92,.3); }
+html body.portal-layout.is-ticket-page .support-hub { margin-block:24px 48px!important; }
+@media(max-width:700px) {
+ html body.portal-layout.is-ticket-page .support-masthead { padding:24px 20px; }
+ html body.portal-layout.is-ticket-page .support-masthead h1 { font-size:26px!important; }
+ html body.portal-layout.is-ticket-page .support-masthead .ticket-btn { width:100%;max-width:320px; }
+}
