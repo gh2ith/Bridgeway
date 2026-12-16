@@ -36,6 +36,14 @@ public static class TrainingEndpoints
         api.MapGet("/placements/{placementId:guid}", (Guid placementId, HttpContext http, TrainingService training, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.GetAsync(a, placementId, ct))));
 
+        // Platform oversight: a narrow, read-only projection for the selected student, not access to training details.
+        api.MapGet("/colleges/{collegeId:guid}/students/{studentId:guid}/placement-history",
+            (Guid collegeId, Guid studentId, HttpContext http, TrainingService training, CancellationToken ct) =>
+            {
+                http.Response.Headers.CacheControl = "private, no-store";
+                return Act(http, async a => ApiResults.From(await training.ListStudentPlacementHistoryAsync(a, collegeId, studentId, ct)));
+            }).RequireAuthorization(PortalPolicies.Platform);
+
         // company: plan, objectives, tasks
         api.MapPut("/weeks/{weekId:guid}/plan", (Guid weekId, HttpContext http, TrainingService training, UpdateWeekPlanRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.UpdateWeekPlanAsync(a, weekId, body, ct))));

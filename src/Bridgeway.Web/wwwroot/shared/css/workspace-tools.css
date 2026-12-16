@@ -226,7 +226,7 @@ body:is(.platform-rework,.is-ticket-page) .bw-main-content {
 }
 body:is(.platform-rework,.is-ticket-page) .bw-main-content > :not(.company-topbar) {
   width: 100% !important;
-  max-width: 1600px !important;
+  max-width: var(--bw-wide-content, 1600px) !important;
   margin-inline: auto;
   box-sizing: border-box;
 }

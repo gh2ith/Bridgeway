@@ -569,22 +569,74 @@
   }
   function platformStudentRegister(root) {
     const api = window.BridgewayApi;
-    const panel = section('Student register', 'Browse student accounts by college.');
+    const panel = section('Student register', 'Browse student accounts and their placement histories by college.');
     const college = select('College', [['', 'Choose a college']], '');
     const search = field('Find a student', '', 'search');
     const result = E('p', '', 'cycle-muted');
     result.setAttribute('role', 'status');
     const rows = E('tbody');
     const headers = ['Student', 'Student number', 'Department', 'Academic supervisor', 'Status'];
-    const table = A(E('table', null, 'bw-table'), A(E('thead'), A(E('tr'), ...headers.map(label => E('th', label)))), rows);
+    const table = A(E('table', null, 'bw-table'), A(E('thead'), A(E('tr'), ...[...headers, 'Placements'].map(label =>
+      Object.assign(E('th', label), { scope: 'col' })))), rows);
+    const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+    const displayDate = dateOnly => dateFormat.format(new Date(dateOnly + 'T00:00:00Z'));
     let students = [], collegesLoaded = false, version = 0;
     const values = student => [student.fullName, student.studentNumber, student.department, student.supervisorName || 'Unassigned', student.status];
     const matching = () => students.filter(student => values(student).join(' ').toLowerCase().includes(search.input.value.trim().toLowerCase()));
     const download = B('Export register', () => exportCsv([headers, ...matching().map(values)], 'bridgeway-student-register.csv'));
+    function openHistory(collegeId, student) {
+      const body = E('div', null, 'cycle-record-detail platform-placement-history');
+      const feedback = E('p', '', 'cycle-muted');
+      feedback.setAttribute('role', 'status');
+      feedback.tabIndex = -1;
+      const records = E('ol', null, 'platform-placement-records');
+      records.setAttribute('aria-label', 'Placements');
+      const retry = B('Retry', load);
+      retry.hidden = true;
+      body.append(E('h3', student.fullName), feedback, records, retry);
+      const historyDialog = dialog('Placement history', body);
+      historyDialog.classList.add('platform-history-dialog');
+      load();
+
+      async function load() {
+        if (document.activeElement === retry) feedback.focus();
+        retry.hidden = true;
+        feedback.textContent = 'Loading placement history.';
+        try {
+          const list = await api.get('/api/colleges/' + encodeURIComponent(collegeId) + '/students/' +
+            encodeURIComponent(student.studentId) + '/placement-history');
+          if (!historyDialog.open) return;
+          const fact = (label, value) => A(E('div'), E('dt', label), E('dd', value));
+          records.replaceChildren(...list.map(record => {
+            const outcome = record.status === 'Left'
+              ? (record.endType ? 'Ended: ' + record.endType.toLowerCase() : 'Ended early')
+              : record.status;
+            return A(E('li', null, 'record-placement'),
+              A(E('header', null, 'record-placement-heading'),
+                A(E('div'), E('h4', record.companyName), E('p', record.roleTitle, 'record-role')), status(outcome)),
+              A(E('dl', null, 'record-placement-facts'), fact('Started', displayDate(record.startDate)),
+                fact('Ended', record.endDate ? displayDate(record.endDate) : 'Ongoing'),
+                fact('Verified hours', record.verifiedHours + ' of ' + record.requiredHours + ' required')));
+          }));
+          feedback.textContent = list.length ? list.length + (list.length === 1 ? ' placement.' : ' placements.') : 'No placements recorded.';
+        } catch (error) {
+          if (!historyDialog.open) return;
+          feedback.textContent = error.status === 404 ? 'Student not found in this college.' : 'Placement history could not be loaded.';
+          retry.hidden = error.status === 403 || error.status === 404;
+        }
+      }
+    }
+
     function render() {
       const visible = matching();
-      rows.replaceChildren(...visible.map(student => A(E('tr'), ...values(student).map(value => E('td', value)))));
-      result.textContent = college.input.value ? visible.length + ' matching records.' : 'Choose a college to view its students.';
+      const collegeId = college.input.value;
+      rows.replaceChildren(...visible.map(student => {
+        const history = B('View placements', () => openHistory(collegeId, student));
+        history.setAttribute('aria-label', 'View placements for ' + student.fullName);
+        history.setAttribute('aria-haspopup', 'dialog');
+        return A(E('tr'), ...values(student).map(value => E('td', value)), A(E('td'), history));
+      }));
+      result.textContent = collegeId ? visible.length + ' matching records.' : 'Choose a college to view its students.';
       download.disabled = !visible.length;
     }
     async function loadStudents() {

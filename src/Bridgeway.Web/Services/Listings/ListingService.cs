@@ -242,13 +242,15 @@ public sealed class ListingService(BridgewayDbContext db)
         if (first is not null) return first;
 
         var schedule = c.Schedule ?? [];
-        if (schedule.Count is < 1 or > 52) return "The schedule needs from 1 to 52 weeks.";
+        if (schedule.Count is < 1 or > TrainingScheduleLimits.MaximumWeeks)
+            return $"The schedule needs from 1 to {TrainingScheduleLimits.MaximumWeeks} weeks.";
         for (var i = 0; i < schedule.Count; i++)
         {
             var week = schedule[i];
             if (week.WeekNumber != i + 1) return "Weeks must be numbered 1, 2, 3 … without gaps.";
             if (AccountService.Text(AccountService.Clean(week.Title), $"Week {week.WeekNumber} title", 160) is { } titleProblem) return titleProblem;
-            if (week.AllocatedHours is < 1 or > 168) return $"Week {week.WeekNumber} needs from 1 to 168 hours.";
+            if (week.AllocatedHours is < 1 or > TrainingScheduleLimits.MaximumWeeklyHours)
+                return $"Week {week.WeekNumber} needs from 1 to {TrainingScheduleLimits.MaximumWeeklyHours} hours.";
         }
         return null;
     }

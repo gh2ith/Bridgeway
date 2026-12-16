@@ -148,6 +148,8 @@
       const ending = window.BridgewayPlacementEnd?.banner(placement, {onChange: saved => renderReport(saved, weekId)});
       reports.mount.replaceChildren(...[ending, weekly].filter(Boolean));
       R.weeklyView(weekly, placement, {weekId, onReview: reviewForm, drafts: reportDrafts});
+      return weekly;
+
       function reviewForm(root, week, report, drafts) {
         const form = E('form', null, 'cycle-form supervisor-review-footer');
         const notes = field('Review notes (required for revisions)', drafts.get(report.reportId) || '', 'textarea');
@@ -195,10 +197,16 @@
                 try {
                   const latest = await api.get(R.placementPath(placement.placementId));
                   if (reports.version !== version || !root.contains(form)) return;
-                  renderReport(latest, week.weekId);
-                  root.append(R.errorText(failure));
-                  if (root.querySelector('textarea')?.dataset.reportId !== report.reportId && drafts.get(report.reportId)) {
-                    root.append(field('Your unsaved review notes', drafts.get(report.reportId), 'textarea').wrap);
+                  // The old review form is detached after this redraw.
+                  const current = renderReport(latest, week.weekId);
+                  const alert = R.errorText(failure);
+                  alert.setAttribute('role', 'alert');
+                  current.append(alert);
+                  const draft = drafts.get(report.reportId);
+                  if (draft && current.querySelector('textarea')?.dataset.reportId !== report.reportId) {
+                    const recovery = field('Your unsaved review notes', draft, 'textarea');
+                    recovery.input.readOnly = true;
+                    current.append(recovery.wrap);
                   }
                 } catch (refreshError) {
                   root.append(R.errorText(refreshError));

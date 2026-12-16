@@ -14,3 +14,27 @@
 .student-pf #studentCvFeedback { margin: 8px 0 0; color: var(--bw-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
 .student-pf #studentCvFeedback:empty { display: none; }
 .student-pf .student-cv .pf-help { margin: 0; }
+
+/* Give the identity and details panels room for larger text on TV-sized viewports. */
+@media (min-width:2560px) {
+  body#page-student-profile .student-pf {
+    --pf-gap:clamp(24px,1vw,38px);
+    grid-template-columns:clamp(350px,18%,430px) minmax(0,1fr);
+    column-gap:var(--pf-gap);
+  }
+  body#page-student-profile .student-pf :is(.pf-head,.pf-section) { padding:32px; }
+  body#page-student-profile .student-pf .pf-avatar {
+    width:112px;
+    height:112px;
+    font-size:42px;
+  }
+  body#page-student-profile .student-pf h2 { font-size:var(--student-wide-heading)!important; }
+  body#page-student-profile .student-pf :is(h3,p,dd,.pf-edit) { font-size:var(--student-wide-text); }
+  body#page-student-profile .student-pf .bw-input { font-size:var(--student-wide-text)!important; }
+  body#page-student-profile .student-pf :is(dt,label,.pf-badge,.pf-chips li,.pf-checks li,.cv-upload-area > span,.cv-upload-area input) {
+    font-size:var(--student-wide-label);
+  }
+  body#page-student-profile .student-pf :is(.pf-edit,input.bw-input) { min-height:var(--student-wide-control); }
+  body#page-student-profile .student-pf .cv-upload-area input { max-width:540px; }
+  body#page-student-profile .student-pf .cv-upload-area input::file-selector-button { min-height:var(--student-wide-control); }
+}

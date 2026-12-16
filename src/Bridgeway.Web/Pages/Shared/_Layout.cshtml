@@ -23,6 +23,7 @@
     }
     @await RenderSectionAsync("Head", required: false)
     <link rel="stylesheet" href="~/shared/css/chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/shared/css/wide-display.css" asp-append-version="true" />
     <script defer src="~/shared/js/chat.js" asp-append-version="true"></script>
 </head>
 <body id="@Model.Definition.BodyId" class="@Model.Definition.BodyClass" data-portal-role="@Model.PortalRole">

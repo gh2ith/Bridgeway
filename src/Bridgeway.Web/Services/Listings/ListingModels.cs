@@ -1,5 +1,13 @@
 namespace Bridgeway.Web.Services.Listings;
 
+// Keep listing schedules and college training requirements on the same limits.
+internal static class TrainingScheduleLimits
+{
+    public const int MaximumWeeks = 52;
+    public const int MaximumWeeklyHours = 168;
+    public const int MaximumHours = MaximumWeeks * MaximumWeeklyHours;
+}
+
 /// <summary>One week of the agreed schedule. Weeks are numbered 1, 2, 3 … with no gaps.</summary>
 public sealed record ScheduleWeek(int WeekNumber, string Title, int AllocatedHours);
 

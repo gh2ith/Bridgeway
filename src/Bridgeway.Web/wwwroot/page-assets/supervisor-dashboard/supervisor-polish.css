@@ -71,3 +71,212 @@
 #page-supervisor-dashboard .supervisor-assessment-picker .cycle-field input { width:100%;min-height:44px;font-size:13px; }
 #page-supervisor-dashboard .supervisor-assessment-picker>.portal-muted { font-size:13px;margin:0 0 18px; }
 #page-supervisor-dashboard .supervisor-assessment-picker .evaluation-student-button { width:100%;text-align:left; }
+
+/* Wide Supervisor workspace: readable content, aligned canvas and bounded dialogs. */
+@media (min-width:1600px) {
+  body#page-supervisor-dashboard {
+    --supervisor-text: 16px;
+    --supervisor-meta: 14px;
+    --supervisor-target: 44px;
+    --supervisor-dialog-width: 980px;
+    --supervisor-week-gap: 8px;
+  }
+  body#page-supervisor-dashboard #portalMain > :is(.ws-start,[data-dashboard-overview],.dashboard-insights,.bw-dashboard-workspace,.bw-tab-panel) {
+    width: 100% !important;
+    max-width: var(--bw-wide-content, clamp(1600px, 62.5vw, 2400px)) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box;
+  }
+
+  /* Keep the assigned-student roster within reach below the overview. */
+  body#page-supervisor-dashboard #portalMain > [data-dashboard-overview] {
+    --overview-height: 112px;
+    margin-block-end: 0 !important;
+  }
+  body#page-supervisor-dashboard #portalMain > [data-dashboard-overview]:not(.ws-board) {
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+  }
+  body#page-supervisor-dashboard #portalMain > .ws-board {
+    grid-template-columns: minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr) !important;
+    gap: 16px;
+    padding: 10px 14px;
+  }
+  body#page-supervisor-dashboard #portalMain .ws-board .ws-primary {
+    min-height: 128px !important;
+    padding: 14px 18px !important;
+    gap: 6px;
+  }
+  body#page-supervisor-dashboard #portalMain .ws-board .ws-primary > .ws-caption { min-height: 24px; }
+  body#page-supervisor-dashboard #portalMain .ws-board .ws-group .ws-row { min-height: 38px; padding-block: 6px; }
+  body#page-supervisor-dashboard #portalMain .ws-board .ws-group:first-of-type { display: grid; align-content: start; gap: 4px; }
+  body#page-supervisor-dashboard #portalMain .bw-kpi-label { font-size: var(--supervisor-text); }
+  body#page-supervisor-dashboard #portalMain :is(.bw-kpi-desc,.insight-widget header p,.insight-detail) { font-size: var(--supervisor-meta); }
+  body#page-supervisor-dashboard #portalMain > .dashboard-insights { margin-block-end: 4px !important; }
+  body#page-supervisor-dashboard #portalMain .insight-widget { padding: 12px 16px; }
+  body#page-supervisor-dashboard #portalMain .insight-widget > header { margin-block-end: 10px; }
+  body#page-supervisor-dashboard #portalMain .insight-widget h3 { font-size: var(--supervisor-text) !important; }
+  body#page-supervisor-dashboard #portalMain .insight-completion-rows {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px 16px;
+  }
+  body#page-supervisor-dashboard #portalMain .insight-completion-row > div:first-child { gap: 6px; }
+  body#page-supervisor-dashboard #portalMain .insight-student-rows { gap: 8px; }
+  body#page-supervisor-dashboard #portalMain .insight-weekly .insight-bar { height: clamp(60px,3.7vw,100px); }
+  body#page-supervisor-dashboard #portalMain .insight-weekly .insight-plot {
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding-block-start: 24px; /* Keep hover and keyboard labels inside the scrollable chart. */
+  }
+  body#page-supervisor-dashboard #portalMain .insight-weekly .insight-plot button {
+    min-height: max(var(--supervisor-target), 90px);
+    padding: 4px 2px;
+    font-size: var(--supervisor-meta);
+  }
+  body#page-supervisor-dashboard #portalMain .insight-weekly .insight-plot button:focus-visible { outline-offset: -2px; }
+
+  body#page-supervisor-dashboard #supervisedStudentsTable { table-layout: fixed; }
+  body#page-supervisor-dashboard #supervisedStudentsTable :is(th,td) {
+    padding: 14px 16px;
+    font-size: var(--supervisor-text) !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body#page-supervisor-dashboard #supervisedStudentsTable th:nth-child(1) { width: 21%; }
+  body#page-supervisor-dashboard #supervisedStudentsTable th:nth-child(2) { width: 20%; }
+  body#page-supervisor-dashboard #supervisedStudentsTable th:nth-child(3) { width: 18%; }
+  body#page-supervisor-dashboard #supervisedStudentsTable th:nth-child(4) { width: 17%; }
+  body#page-supervisor-dashboard #supervisedStudentsTable th:nth-child(5) { width: 11%; }
+  body#page-supervisor-dashboard #supervisedStudentsTable th:nth-child(6) { width: 13%; }
+  body#page-supervisor-dashboard #supervisedStudentsTable .bw-record-open {
+    font-size: var(--supervisor-text) !important;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  body#page-supervisor-dashboard #supervisedStudentsTable td :is(.cycle-muted,.cycle-status) {
+    font-size: var(--supervisor-meta) !important;
+  }
+  body#page-supervisor-dashboard #tab-roster .bw-card-panel-header { margin-block-end: 12px; padding-block-end: 12px; }
+
+  body#page-supervisor-dashboard .supervisor-evaluations {
+    grid-template-columns: clamp(280px,19%,440px) minmax(0,1fr);
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportStudents,#supervisorEvaluationStudents) {
+    max-height: min(48dvh, 600px);
+    overflow-y: auto;
+    overscroll-behavior-block: contain;
+    scrollbar-gutter: stable;
+  }
+  body#page-supervisor-dashboard .evaluation-student-button :is(strong,span) {
+    font-size: var(--supervisor-text);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body#page-supervisor-dashboard #tab-reports form:has(#supervisorReportVisibility) {
+    display: grid;
+    grid-template-columns: minmax(0,26rem) max-content;
+    align-items: end;
+    gap: 8px 14px;
+  }
+  body#page-supervisor-dashboard #tab-reports form:has(#supervisorReportVisibility) > p { grid-column: 1 / -1; margin-block: 0; }
+  body#page-supervisor-dashboard #tab-reports form:has(#supervisorReportVisibility) > p:empty { display: none; }
+
+  body#page-supervisor-dashboard :is(#portalMain .bw-tab-panel,dialog.cycle-dialog:has(>.cycle-training))
+    :is(.cycle-button,.bw-input,.bw-search-input,.cycle-field > :is(input,select,textarea),.supervisor-change-student) {
+    font-size: var(--supervisor-text) !important;
+    min-height: var(--supervisor-target);
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,#supervisorAssessment,dialog.cycle-dialog:has(>.cycle-training))
+    :is(p,li,dd,summary,.cycle-field > span) {
+    font-size: var(--supervisor-text);
+    overflow-wrap: anywhere;
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .placement-facts {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 14px 20px;
+    margin-block: 14px 20px;
+    padding-block: 14px;
+    border-block: 1px solid var(--bw-border);
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .placement-facts dt {
+    color: var(--bw-text-secondary);
+    font-size: var(--supervisor-meta);
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .placement-facts dd {
+    margin: 3px 0 0;
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .cycle-weeks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: clamp(92px,calc((100% - 7 * var(--supervisor-week-gap)) / 8),176px);
+    gap: var(--supervisor-week-gap);
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    padding: 3px 3px 10px;
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .cycle-weeks button {
+    min-height: calc(var(--supervisor-target) + 12px);
+    padding: 7px 4px;
+    font-size: var(--supervisor-text) !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  body#page-supervisor-dashboard :is(#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .cycle-weeks small {
+    font-size: var(--supervisor-meta);
+  }
+  body#page-supervisor-dashboard #supervisorAssessment .evaluation-radar-workspace > :first-child { max-width: 520px; }
+  body#page-supervisor-dashboard #supervisorAssessment :is(.evaluation-comments,.cycle-form textarea) { max-width: 78ch; }
+  body#page-supervisor-dashboard #supervisorAssessment .bw-checklist-stage { min-width: 0; }
+  body#page-supervisor-dashboard #tab-progress-monitor > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(min(100%,22rem),1fr));
+    gap: 16px;
+  }
+  body#page-supervisor-dashboard dialog.cycle-dialog:has(>.cycle-training) {
+    width: min(var(--supervisor-dialog-width),calc(100vw - 64px));
+    max-width: none;
+    max-height: calc(100dvh - 56px);
+    padding: clamp(24px,1.2vw,40px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (min-width:2560px) {
+  body#page-supervisor-dashboard {
+    --supervisor-text: clamp(18px,.52vw,22px);
+    --supervisor-meta: clamp(16px,.45vw,19px);
+    --supervisor-target: clamp(50px,1.48vw,58px);
+    --supervisor-dialog-width: clamp(1080px,36vw,1440px);
+    --supervisor-week-gap: 12px;
+  }
+  body#page-supervisor-dashboard #portalMain > [data-dashboard-overview] { --overview-height: 132px; --overview-padding: 22px; }
+  body#page-supervisor-dashboard #portalMain .bw-kpi-value { font-size: clamp(38px,1.2vw,48px); }
+  body#page-supervisor-dashboard #portalMain .ws-board .ws-group .ws-row { font-size: var(--supervisor-text); min-height: var(--supervisor-target); }
+  body#page-supervisor-dashboard #portalMain .ws-board .ws-primary > .ws-caption { font-size: var(--supervisor-meta) !important; }
+  body#page-supervisor-dashboard #supervisorAssessment .bw-checklist-stages {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  body#page-supervisor-dashboard :is(#supervisorAssessment,#supervisorReportDetail,dialog.cycle-dialog:has(>.cycle-training)) .cycle-heading h2 {
+    font-size: clamp(24px,.72vw,30px) !important;
+  }
+}
+
+@media (min-width:1900px) {
+  body#page-supervisor-dashboard #portalMain > .dashboard-insights:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,1.25fr) repeat(3,minmax(0,1fr));
+    gap: 14px;
+  }
+  body#page-supervisor-dashboard #portalMain .dashboard-insights > header { grid-column: 1 / -1; margin-block-end: 0; }
+  body#page-supervisor-dashboard #portalMain .dashboard-insights > :is(.insight-analytics-top,.insight-analytics-bottom) { display: contents; }
+  body#page-supervisor-dashboard #portalMain .insight-completion-rows { grid-template-columns: minmax(0,1fr); }
+  body#page-supervisor-dashboard #portalMain .insight-student-row > div:first-child { gap: 6px; overflow-wrap: anywhere; }
+}
+
+@media (min-width:1900px) and (max-width:2350px) {
+  body#page-supervisor-dashboard #portalMain .insight-status-legend { grid-template-columns: minmax(0,1fr); }
+  body#page-supervisor-dashboard #portalMain .insight-distribution .insight-ring { width: 64px; height: 64px; flex-basis: 64px; }
+}

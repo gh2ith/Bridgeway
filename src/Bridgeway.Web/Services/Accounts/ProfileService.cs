@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Bridgeway.Web.Data;
 using Bridgeway.Web.Data.Model;
+using Bridgeway.Web.Services.Listings;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bridgeway.Web.Services.Accounts;
@@ -138,11 +139,19 @@ public sealed class ProfileService(BridgewayDbContext db)
     public async Task<Outcome<CollegeProgramView>> UpdateCollegeProgramAsync(Guid actorId, Guid collegeId, UpdateCollegeProgramRequest request, CancellationToken ct = default)
     {
         if (await ActorAsync(actorId, ct) is not { Role: "CollegeAdmin" } actor || actor.OrganizationId != collegeId) return Outcome<CollegeProgramView>.Fail(AccountFailure.NotFound, "College not found.");
-        var problem = request.RequiredHours is < 1 or > 8736 ? "Required hours must be from 1 to 8736."
-            : request.MinimumWeeks is < 1 or > 52 ? "Minimum weeks must be from 1 to 52."
-            : request.MaximumWeeklyHours is < 1 or > 168 ? "The weekly limit must be from 1 to 168 hours, or empty for no limit."
+        var problem = request.RequiredHours is < 1 or > TrainingScheduleLimits.MaximumHours ? $"Required hours must be from 1 to {TrainingScheduleLimits.MaximumHours}."
+            : request.MinimumWeeks is < 1 or > TrainingScheduleLimits.MaximumWeeks ? $"Minimum weeks must be from 1 to {TrainingScheduleLimits.MaximumWeeks}."
+            : request.MaximumWeeklyHours is < 1 or > TrainingScheduleLimits.MaximumWeeklyHours ? $"The weekly limit must be from 1 to {TrainingScheduleLimits.MaximumWeeklyHours} hours, or empty for no limit."
             : null;
         if (problem is not null) return Outcome<CollegeProgramView>.Fail(AccountFailure.Invalid, problem);
+        if (request.MaximumWeeklyHours is { } weeklyLimit)
+        {
+            // MinimumWeeks is a floor. A schedule can go up to the listing limit to meet the required hours.
+            var possibleHours = TrainingScheduleLimits.MaximumWeeks * weeklyLimit;
+            if (request.RequiredHours > possibleHours)
+                return Outcome<CollegeProgramView>.Fail(AccountFailure.Invalid,
+                    $"A {weeklyLimit} h weekly limit allows at most {possibleHours} hours across {TrainingScheduleLimits.MaximumWeeks} weeks. Lower the required hours or raise the weekly limit.");
+        }
         if (!TryOriginal(request.RowVersion, out var original)) return Outcome<CollegeProgramView>.Fail(AccountFailure.Invalid, Changed);
         var college = await db.Organizations.FirstAsync(o => o.OrganizationId == collegeId && o.Kind == "College", ct);
         db.Entry(college).Property(o => o.RowVersion).OriginalValue = original;

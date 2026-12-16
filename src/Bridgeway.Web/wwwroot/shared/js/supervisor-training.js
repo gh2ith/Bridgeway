@@ -86,16 +86,25 @@
     }
   }
 
+  function attachment(file) {
+    const label = 'Attached · ' + file.fileName;
+    if (!file.fileId || file.storageState !== 'Available') return E('p', label + ' (download unavailable)');
+    const link = E('a', label);
+    link.href = '/api/training/files/' + encodeURIComponent(file.fileId);
+    link.download = file.fileName;
+    return A(E('p'), link);
+  }
+
   function taskView(task) {
     const body = A(E('details', null, 'cycle-section'), E('summary', task.title + ' · ' + (task.latestOutcome || 'Awaiting review')),
       task.instructions ? E('p', task.instructions) : null);
     if (task.dueDate) body.append(E('p', 'Due ' + date(task.dueDate)));
-    task.files.forEach(file => body.append(E('p', 'Attached · ' + file.fileName)));
+    task.files.forEach(file => body.append(attachment(file)));
     for (const submission of [...task.submissions].reverse()) {
       const entry = A(E('section'), E('h5', 'Submission ' + submission.versionNumber + ' · ' + date(submission.submittedAt)),
         submission.description ? E('p', submission.description) : null, safeLink(submission.workUrl),
         submission.outcome ? status(submission.outcome) : null, submission.feedback ? E('p', submission.feedback) : null);
-      submission.files.forEach(file => entry.append(E('p', 'Attached · ' + file.fileName)));
+      submission.files.forEach(file => entry.append(attachment(file)));
       body.append(entry);
     }
     return body;

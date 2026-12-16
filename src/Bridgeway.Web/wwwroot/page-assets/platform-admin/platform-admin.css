@@ -2,6 +2,11 @@
 #page-platform-admin .bw-masar-item.platform-partner-nav { margin-top:14px;border-top:1px solid var(--bw-border);border-radius:0 0 8px 8px;color:var(--bw-primary); }
 #page-platform-admin .platform-partner-nav i { color:inherit; }
 #page-platform-admin .platform-partner-nav.is-active { color:#fff; }
+.platform-placement-history { overflow-wrap: anywhere; }
+.platform-placement-history > h3 { margin: 0 0 12px; font-size: 1.1rem; }
+.platform-placement-records { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
+.platform-history-dialog .record-placement-facts { gap: 12px; }
+#platform-students td > .cycle-button { min-height: 44px; }
 /* The graph is a second view of the same records, not a live data feed. */
 .partnership-view-switch { display:flex;gap:4px;padding:4px;background:var(--bw-bg-alt);border:1px solid var(--bw-border);border-radius:10px; }
 .partnership-view-switch button { display:flex;align-items:center;gap:8px;min-height:36px;padding:7px 14px;border:0;border-radius:7px;background:transparent;color:var(--bw-text-secondary);font:500 13px var(--bw-font-body);cursor:pointer; }
@@ -225,3 +230,109 @@
 .partnership-link-text small { color: var(--bw-text-muted); font-size: 12px; }
 .partnership-link-text small:empty { display: none; }
 .partnership-link-empty { margin: 0; padding: 18px; border: 1px dashed var(--product-line, #e3e8ef); border-radius: 10px; color: var(--bw-text-secondary); font-size: 13px; text-align: center; }
+
+/* Space and type for large monitors and TVs. Keep the existing layout below 1800px. */
+@media (min-width: 1800px) {
+  body#page-platform-admin {
+    --platform-wide-body: clamp(.94rem, .55vw, 1.32rem);
+    --platform-wide-small: clamp(.85rem, .47vw, 1.15rem);
+    --platform-wide-heading: clamp(1.375rem, .78vw, 1.875rem);
+    --platform-wide-gap: clamp(.875rem, .66vw, 1.5rem);
+    --platform-wide-target: clamp(44px, 1.5vw, 58px);
+  }
+
+  /* Use the same content rail as the shared header, including its independent Support layout. */
+  body#page-platform-admin.portal-layout .bw-main-content > :is(.bw-tab-panel, .ws-board, .dashboard-insights) {
+    max-width: var(--bw-wide-content, clamp(1600px, 62.5vw, 2400px)) !important;
+    margin-inline: auto;
+  }
+  html body#page-platform-admin.dashboard-reference.is-ticket-page #platform-issues :is(.support-masthead, .support-hub) {
+    max-width: var(--bw-wide-content, clamp(1600px, 62.5vw, 2400px)) !important;
+  }
+  html body#page-platform-admin.dashboard-reference.is-ticket-page #platform-issues .support-hub[data-view="conversation"] {
+    max-width: clamp(70rem, 43vw, 106rem) !important;
+  }
+
+  /* Shared portal styles set fixed table, control, and chart type with !important. Override only Platform content. */
+  body#page-platform-admin.portal-layout .bw-tab-panel :is(.bw-table td, .platform-record-name, .company-search input, .cycle-field > :is(input,select), .cycle-button, .company-primary, .bw-tag-btn, .partnership-view-switch button, .support-masthead-lede, .support-ticket-top strong) {
+    font-size: var(--platform-wide-body) !important;
+  }
+  body#page-platform-admin.portal-layout .bw-tab-panel :is(.bw-table th, .platform-record-meta, .platform-status, .cycle-status, .cycle-field > span, [data-result-count], .cycle-muted, .portal-table-hint, .publication-result) {
+    font-size: var(--platform-wide-small) !important;
+  }
+  body#page-platform-admin.portal-layout .bw-tab-panel :is(.company-section-heading h2, .cycle-heading h2, .support-history-heading h2) {
+    font-size: var(--platform-wide-heading) !important;
+  }
+  body#page-platform-admin.portal-layout .bw-tab-panel :is(.cycle-button, .company-primary, .bw-tag-btn, .partnership-view-switch button, .cycle-field > :is(input, select), .company-search input) {
+    min-height: var(--platform-wide-target) !important;
+  }
+  body#page-platform-admin.portal-layout .bw-tab-panel .portal-more-menu > summary {
+    min-inline-size: var(--platform-wide-target);
+    min-block-size: var(--platform-wide-target);
+  }
+  body#page-platform-admin.portal-layout .platform-toolbar .company-search {
+    width: min(clamp(420px, 14vw, 540px), 100%);
+  }
+  body#page-platform-admin.portal-layout #platform-students .cycle-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+    align-items: end;
+    gap: var(--platform-wide-gap);
+  }
+
+  body#page-platform-admin.portal-layout .ws-board :is(.ws-row, .ws-primary > .ws-label, .ws-primary > .ws-caption),
+  body#page-platform-admin.portal-layout .dashboard-insights :is(.insight-completion-row > div:first-child, .insight-student-row > div:first-child, .insight-pipeline-row, .insight-summary-copy > span) {
+    font-size: var(--platform-wide-body) !important;
+  }
+  body#page-platform-admin.portal-layout .dashboard-insights :is(header p, .insight-legend, .insight-plot button, .insight-tooltip, .insight-status-legend > div, .insight-status-legend small, .insight-detail, .insight-switch button) {
+    font-size: var(--platform-wide-small) !important;
+  }
+  body#page-platform-admin.portal-layout .dashboard-insights :is(h2, h3) {
+    font-size: var(--platform-wide-heading) !important;
+  }
+  body#page-platform-admin.portal-layout .dashboard-insights .insight-pipeline-row {
+    grid-template-columns: minmax(7ch, auto) minmax(0, 1fr) minmax(3ch, auto);
+  }
+  body#page-platform-admin.portal-layout .dashboard-insights .insight-switch button { min-height: 44px !important; }
+
+  body#page-platform-admin .partnership-map {
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 12.5vw, 480px);
+  }
+  /* A two-node network needs less height. Larger networks keep their per-row space from the renderer. */
+  body#page-platform-admin #partnershipMapCanvas:not(:has(.network-node:nth-child(3))) {
+    height: clamp(320px, 33dvh, 620px) !important;
+  }
+  body#page-platform-admin .partnership-map :is(.network-node strong, .network-college-picker select, .network-detail-note, .network-detail-company) {
+    font-size: var(--platform-wide-body) !important;
+    overflow-wrap: anywhere;
+  }
+  body#page-platform-admin .partnership-map :is(.network-node small, .partnership-map-columns, .partnership-map-eyebrow, .network-college-picker, .network-map-hint) {
+    font-size: var(--platform-wide-small) !important;
+  }
+  body#page-platform-admin .partnership-map :is(.partnership-map-top h3, .partnership-map-detail h3) {
+    font-size: var(--platform-wide-heading) !important;
+  }
+  body#page-platform-admin .partnership-map .network-college-picker { max-width: clamp(360px, 13vw, 500px); }
+  body#page-platform-admin .partnership-map .network-college-picker select { min-height: var(--platform-wide-target); }
+  body#page-platform-admin .partnership-map .network-node { padding: min(var(--platform-wide-gap), 16px); }
+  body#page-platform-admin .partnership-map .network-node .platform-status { font-size: var(--platform-wide-small) !important; }
+
+  body#page-platform-admin.platform-rework .cycle-dialog:is(.platform-history-dialog, .managed-account-dialog) {
+    width: min(calc(100vw - 96px), clamp(900px, 34vw, 1320px)) !important;
+  }
+  body#page-platform-admin.platform-rework :is(.platform-history-dialog, .managed-account-dialog) > header h2 {
+    font-size: clamp(1.55rem, .9vw, 2.2rem) !important;
+  }
+  body#page-platform-admin.platform-rework .platform-history-dialog :is(.platform-placement-history > h3, .record-placement h4) {
+    font-size: var(--platform-wide-heading) !important;
+  }
+  body#page-platform-admin.platform-rework :is(.platform-history-dialog, .managed-account-dialog) :is(.record-placement-facts dd,.record-role,.cycle-button,.cycle-field > :is(input, select),.partnership-link-intro,.partnership-link-text strong) {
+    font-size: var(--platform-wide-body) !important;
+  }
+  body#page-platform-admin.platform-rework .platform-history-dialog :is(.record-placement-facts dt, .cycle-muted, .cycle-status) {
+    font-size: var(--platform-wide-small) !important;
+  }
+  body#page-platform-admin.platform-rework :is(.platform-history-dialog, .managed-account-dialog) :is(.cycle-button,.cycle-field > :is(input, select)) {
+    min-height: var(--platform-wide-target) !important;
+  }
+}

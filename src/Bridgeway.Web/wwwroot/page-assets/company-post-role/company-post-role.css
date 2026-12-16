@@ -250,3 +250,37 @@ body#page-company-post-role .ws-start .ws-form-identity > p {
 #internshipEditor .ie-college-note{font-size:12px;font-weight:400;color:var(--bw-text-muted,var(--bw-muted))}
 #internshipEditor .ie-college-empty{margin:4px 0 0;padding:12px 14px;border:1px dashed var(--bw-line);border-radius:8px;font-size:13px;font-weight:400}
 .platform-rework #internshipEditor .ie-field .ie-college-option input{min-height:0;padding:0}
+
+/* Keep a focused editor on large displays without leaving the text at desktop density. */
+@media (min-width:1800px) {
+  #page-company-post-role {
+    --company-editor-width: clamp(1120px, 40vw, 1520px);
+    --company-wide-copy: clamp(16px, .56vw, 22px);
+    --company-wide-meta: clamp(14px, .46vw, 18px);
+    --company-wide-control: clamp(48px, 1.5vw, 60px);
+  }
+  #page-company-post-role .bw-main-content > :is(.ws-start, #internshipEditor) {
+    max-width: var(--company-editor-width) !important;
+  }
+  #page-company-post-role #internshipEditor { --ie-content-width: 100%; }
+  #page-company-post-role .ws-start .ws-form-identity > p { font-size: var(--company-wide-meta); }
+  #page-company-post-role #internshipEditor h2 { font-size: clamp(25px, .85vw, 32px) !important; }
+  #page-company-post-role #internshipEditor :is(
+    .ie-section-head p, .ie-field, .ie-field label, .ie-field > span:first-child, legend,
+    .ie-modes > label, .ie-steps > button > span:last-child, .ie-college-name,
+    .ie-review .ie-review-section :is(p,li), .ie-summary dd, .training-schedule-editor .cycle-field > span
+  ) { font-size: var(--company-wide-copy); }
+  #page-company-post-role #internshipEditor :is(
+    .ie-back-link, .ie-section-head > small, .ie-hint, .ie-steps small, .ie-footer > span,
+    .ie-error, .ie-under, .ie-college-note, .ie-summary dt, .training-schedule-summary p
+  ) { font-size: var(--company-wide-meta) !important; }
+  #page-company-post-role #internshipEditor :is(.ie-field input:not([type="checkbox"]), .ie-field select, textarea, .training-schedule-editor input) {
+    font-size: var(--company-wide-copy) !important;
+    min-height: var(--company-wide-control);
+  }
+  #page-company-post-role #internshipEditor :is(.ie-btn, .ie-modes > label, .ie-college-option, .training-schedule-distribute) {
+    min-height: var(--company-wide-control) !important;
+  }
+  #page-company-post-role #internshipEditor .ie-btn { font-size: var(--company-wide-copy) !important; }
+  #page-company-post-role #internshipEditor .training-schedule-distribute { font-size: var(--company-wide-meta) !important; }
+}

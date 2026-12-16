@@ -510,3 +510,52 @@ body#page-company-dashboard.platform-rework .company-interview-schedule .cycle-i
 
 #companyAcceptedTableBody > tr > td:first-child :is(strong,small) { display:block; }
 #companyAcceptedTableBody > tr > td:first-child small { margin-top:4px;font-size:12px;color:var(--bw-text-secondary); }
+
+/* Wide workspaces keep the dashboard board, charts and detail views on one reading column. */
+@media (min-width:1800px) {
+  #page-company-dashboard {
+    --company-wide-copy: clamp(16px, .56vw, 22px);
+    --company-wide-meta: clamp(14px, .46vw, 18px);
+    --company-wide-control: clamp(46px, 1.5vw, 60px);
+  }
+  #page-company-dashboard .bw-main-content > :is(.ws-board, .dashboard-insights, .bw-tab-panel) {
+    max-width: var(--bw-wide-content, clamp(1600px, 62.5vw, 2400px)) !important;
+    margin-inline: auto !important;
+  }
+  body#page-company-dashboard.platform-rework .ws-board .ws-group h3 {
+    font-size: var(--company-wide-copy) !important;
+  }
+  body#page-company-dashboard.platform-rework .ws-board .ws-group .ws-row {
+    font-size: var(--company-wide-copy) !important;
+    min-height: clamp(58px, 1.85vw, 76px) !important;
+  }
+  #page-company-dashboard .ws-primary > :is(.ws-label, .ws-caption) {
+    font-size: var(--company-wide-copy) !important;
+  }
+  #page-company-dashboard .ws-primary-context .ws-primary > .ws-caption {
+    min-height: var(--company-wide-control);
+    padding-inline-start: calc(8.5em + 28px);
+  }
+  #page-company-dashboard .ws-primary-context > .ws-primary-create {
+    min-height: var(--company-wide-control);
+    font-size: var(--company-wide-copy);
+  }
+  #page-company-dashboard .dashboard-insights h3 { font-size: var(--company-wide-copy) !important; }
+  #page-company-dashboard .dashboard-insights :is(header p, .insight-legend, .insight-detail, .insight-switch button, .insight-pipeline-row, .insight-status-legend > div, .insight-status-legend small, .insight-completion-row > div:first-child, .insight-student-row > div:first-child) {
+    font-size: var(--company-wide-meta);
+  }
+  #page-company-dashboard .dashboard-insights .insight-pipeline-row {
+    grid-template-columns: 10ch minmax(0, 1fr) 3ch;
+  }
+  #page-company-dashboard .bw-tab-panel :is(.bw-table th, .bw-table td, .company-section-heading p, .spotlight-facts dd, .spotlight-body :is(p, li, dd), .company-student-button, .cycle-field) {
+    font-size: var(--company-wide-copy) !important;
+  }
+  #page-company-dashboard .bw-tab-panel :is(.spotlight-facts dt, .spotlight-body dt, .spotlight-footer p, .cycle-muted, .cycle-status, .bw-badge) {
+    font-size: var(--company-wide-meta) !important;
+  }
+  #page-company-dashboard .spotlight-body :is(p, li, dd) { max-width: 68ch; }
+  #page-company-dashboard .bw-tab-panel :is(.bw-tag-btn, .bw-btn-mini, .cycle-button, .company-primary, .bw-input, .cycle-field > input, .cycle-field > select) {
+    min-height: var(--company-wide-control) !important;
+    font-size: var(--company-wide-meta) !important;
+  }
+}

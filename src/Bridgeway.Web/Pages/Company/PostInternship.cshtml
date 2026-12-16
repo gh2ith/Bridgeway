@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="/shared/css/portal-layout.css?v=merged-1">
   <link rel="stylesheet" href="/shared/css/internal-platform.css?v=internal-2">
   <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1">
-  <link rel="stylesheet" href="/page-assets/company-post-role/company-post-role.css?v=college-program-2">
+  <link rel="stylesheet" href="/page-assets/company-post-role/company-post-role.css" asp-append-version="true">
 }
 <div class="bw-company-layout"><partial name="Sidebars/_company_post_role" model="Model" /><main class="bw-company-content bw-main-content"><header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Company</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials">C</span><span id="portalAccountName">@(User.FindFirst(Bridgeway.Web.Identity.BridgewayClaimsPrincipalFactory.FullNameClaim)?.Value ?? "Company")</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="/Company/Profile" data-portal-profile>Account profile</a><a href="/Account/Login" class="company-account-logout">Logout</a></nav></div></header>
 
@@ -79,7 +79,7 @@
 <script src="/shared/js/portal.js?v=shared-nav-1"></script>
 
   <script src="/shared/js/navigation.js?v=shared-nav-1"></script>
-  <script src="/page-assets/company-post-role/company-post-role.js?v=listings-api-1"></script>
+  <script src="/page-assets/company-post-role/company-post-role.js" asp-append-version="true"></script>
   <script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script><script src="/shared/js/enhancements.js?v=college-program-2"></script>
 
   <script src="/shared/js/interactions.js?v=local-1"></script>

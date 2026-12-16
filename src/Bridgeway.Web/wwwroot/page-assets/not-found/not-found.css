@@ -123,3 +123,14 @@ body.nf-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; 
   .nf-actions .nf-btn { flex: 1 1 auto; }
   .nf-art { margin-top: 40px; }
 }
+
+/* The standalone error page does not load the shared portal layout. */
+@media (min-width: 2560px) {
+  .nf-top, .nf-copy { max-width: 1800px; }
+  .nf-logo { font-size: clamp(24px, .85vw, 32px); }
+  .nf-copy h1 { font-size: clamp(78px, 3vw, 108px); }
+  .nf-lead { font-size: clamp(21px, .72vw, 27px); }
+  .nf-path, .nf-path code { font-size: clamp(16px, .48vw, 18px); }
+  .nf-btn { min-height: 64px; font-size: clamp(17px, .52vw, 20px); }
+  .nf-art { width: min(1850px, 100%); }
+}

@@ -393,6 +393,30 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         }).ToList());
     }
 
+    /// <summary>
+    /// Platform oversight for one student in the selected college. Do not use the general training-detail endpoint:
+    /// the register needs only placement outcomes and verified-hour totals, not reports, task work or evaluations.
+    /// </summary>
+    public async Task<Outcome<IReadOnlyList<PlacementHistoryItem>>> ListStudentPlacementHistoryAsync(
+        Guid actorId, Guid collegeId, Guid studentId, CancellationToken ct = default)
+    {
+        if (await ActorAsync(actorId, ct) is not { Role: "PlatformAdmin" })
+            return Outcome<IReadOnlyList<PlacementHistoryItem>>.Fail(AccountFailure.Forbidden, NotAllowed);
+        if (!await db.Students.AnyAsync(s => s.StudentId == studentId && s.CollegeId == collegeId, ct))
+            return Outcome<IReadOnlyList<PlacementHistoryItem>>.Fail(AccountFailure.NotFound, "Student not found in this college.");
+
+        var history = await (from placement in db.Placements.AsNoTracking()
+                             join company in db.Organizations on placement.CompanyId equals company.OrganizationId
+                             where placement.StudentId == studentId && placement.CollegeId == collegeId
+                             orderby placement.Status == "Active" descending, placement.StartDate descending, placement.CreatedAt descending, placement.PlacementId
+                             select new PlacementHistoryItem(
+                                 company.Name, placement.RoleTitle, placement.Status, placement.StartDate, placement.EndDate, placement.EndType,
+                                 placement.RequiredHours,
+                                 db.PlacementWeeks.Where(w => w.PlacementId == placement.PlacementId && w.Status == "Verified").Sum(w => w.VerifiedHours) ?? 0))
+            .ToListAsync(ct);
+        return Outcome<IReadOnlyList<PlacementHistoryItem>>.Ok(history);
+    }
+
     private IQueryable<Placement> ScopedPlacements(UserAccount actor) => actor.Role switch
     {
         "Student" => from p in db.Placements join s in db.Students on p.StudentId equals s.StudentId where s.UserId == actor.UserId select p,

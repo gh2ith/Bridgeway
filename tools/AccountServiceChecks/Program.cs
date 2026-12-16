@@ -1447,13 +1447,20 @@ try
         && IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminB, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 100, 8, null))), AccountFailure.NotFound) && IsP(await Pf(p => p.UpdateCollegeProgramAsync(platformAdmin, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 100, 8, null))), AccountFailure.NotFound));
     Check("program values outside their limits are rejected", IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 0, 8, null))), AccountFailure.Invalid) && IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 120, 53, null))), AccountFailure.Invalid)
         && IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 120, 8, 169))), AccountFailure.Invalid));
+    var impossibleProgram = await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 105, 12, 2)));
+    Check("college requirements above the maximum achievable training hours are rejected without changing the program",
+        IsP(impossibleProgram, AccountFailure.Invalid) && impossibleProgram.Message.Contains("at most 104 hours across 52 weeks", StringComparison.Ordinal)
+        && (await Pf(p => p.GetCollegeProgramAsync(adminA, collegeAId))).Value == program0, SayP(impossibleProgram));
     var tighter = await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 200, 8, 20)));
     Check("the college edits its program, with a weekly limit", tighter.Value is { RequiredHours: 200, MinimumWeeks: 8, MaximumWeeklyHours: 20 } && tighter.Value.UpdatedAt is not null, SayP(tighter));
     Check("an edit with an old version is a conflict", IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 150, 8, null))), AccountFailure.Conflict));
     Check("the new program blocks later applications that do not meet it, with the reason", (await App(a => a.ApplyAsync(pfUser, new ApplyRequest(listingOne, oneAnswer)))) is { Succeeded: false, Message: var why } && why.Contains("200"));
     Check("applications made earlier keep the program they were made under", (await App(a => a.GetAsync(pfUser, pfApp.Value!.ApplicationId))).Value is { RequiredHours: 120, MinimumWeeks: 8, MaximumWeeklyHours: null });
     Check("the program change is written to History with before and after", await WithDb(db => db.Histories.AnyAsync(h => h.EntityId == collegeAId && h.Action == "College program updated" && h.DetailsJson.Contains("200"))));
-    await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(tighter.Value!.RowVersion, 120, 8, null)));
+    var boundaryProgram = await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(tighter.Value!.RowVersion, 104, 12, 2)));
+    Check("college requirements exactly at the longest capped schedule's capacity are accepted, even with a shorter minimum duration",
+        boundaryProgram.Value is { RequiredHours: 104, MinimumWeeks: 12, MaximumWeeklyHours: 2 }, SayP(boundaryProgram));
+    await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(boundaryProgram.Value?.RowVersion ?? tighter.Value!.RowVersion, 120, 8, null)));
 
     // preferences and seen markers belong to each viewer
     Check("preferences start empty and merge what is saved", (await Pf(p => p.GetPreferencesAsync(pfUser))).Value.ToString() == "{}"
