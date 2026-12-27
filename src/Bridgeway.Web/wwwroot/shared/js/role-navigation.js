@@ -32,6 +32,8 @@
     ] },
     admin: { dashboard: '/College/Dashboard', items: [
       ['Overview', 'speedometer2', 'tab-overview'],
+      ['Early warning', 'heart-pulse', null, '/College/EarlyWarning'],
+      ['Analytics & reports', 'bar-chart-line', null, '/College/Analytics'],
       ['College users', 'people', 'tab-users'],
       ['Students', 'mortarboard', 'tab-students'],
       ['Supervisors', 'person-video3', 'tab-supervisors'],
@@ -46,6 +48,7 @@
     ] },
     supervisor: { dashboard: '/Supervisor/Dashboard', items: [
       ['Assigned students', 'people', 'tab-roster'],
+      ['Early warning', 'heart-pulse', null, '/Supervisor/EarlyWarning'],
       ['Weekly reports', 'calendar3', 'tab-reports'],
       ['Attendance', 'qr-code-scan', 'tab-attendance'],
       ['Zoom meetings', 'camera-video', 'tab-supervisor-meetings'],

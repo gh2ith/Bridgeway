@@ -304,3 +304,22 @@ body.platform-rework .opportunity-flip-controls .is-primary:hover { background:v
   body.platform-rework .opportunity-flip-controls button { min-height:48px;padding-inline:18px;font-size:13px!important; }
   body.platform-rework .opportunity-flip-navigation button:first-child,body.platform-rework .opportunity-flip-navigation button:last-child { width:48px; }
 }
+
+.opportunity-match-note {
+  color: var(--bw-text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+}
+.opportunity-match {
+  display: inline-block;
+  margin-block: 8px 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--bw-primary);
+  background: color-mix(in srgb, var(--bw-primary) 10%, transparent);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}

@@ -8,6 +8,8 @@ public sealed record ApplyRequest(Guid ListingId, IReadOnlyList<string> Answers)
 /// <summary>The company's decision on a pending application. A rejection may give a reason.</summary>
 public sealed record DecideRequest(string Decision, string? Reason);
 
+public sealed record OfferResponse(string Decision);
+
 public sealed record AnswerView(string Question, string Answer);
 
 /// <summary>An application with everything that was agreed at submission. Later edits to the listing or the college's program never change it.</summary>

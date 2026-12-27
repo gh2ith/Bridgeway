@@ -1,0 +1,50 @@
+@page "/verify/{serial?}"
+@model Bridgeway.Web.Pages.VerifyModel
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Certificate verification | Bridgeway</title>
+  <link rel="stylesheet" href="~/shared/css/verify.css" asp-append-version="true">
+</head>
+<body>
+  <main>
+    <a class="brand" href="~/"><img src="~/assets/bridgeway-support-cap.svg" width="40" alt="">Bridgeway</a>
+    <article>
+      @if (Model.Certificate is { } c)
+      {
+        <p class="status">✓ Certificate verified</p>
+        <h1>@c.StudentName</h1>
+        <p>Compare these details with the certificate you received.</p>
+        <dl>
+          <dt>College</dt><dd>@c.CollegeName</dd>
+          <dt>Host company</dt><dd>@c.CompanyName</dd>
+          <dt>Internship</dt><dd>@c.RoleTitle</dd>
+          <dt>Training dates</dt><dd>@c.StartDate.ToString("d MMM yyyy") – @c.EndDate.ToString("d MMM yyyy")</dd>
+          <dt>Verified hours</dt><dd>@c.VerifiedHours</dd>
+          <dt>Issued</dt><dd>@Model.IssuedAt.ToString("d MMM yyyy")</dd>
+          <dt>Serial number</dt><dd><code>@Model.Serial</code></dd>
+        </dl>
+        <a href="~/verify">Verify another certificate</a>
+      }
+      else
+      {
+        <h1>Verify a certificate</h1>
+        <p>Check an internship certificate against Bridgeway’s records.</p>
+        @if (Model.Error is not null)
+        {
+          <p class="error" role="alert">@Model.Error</p>
+        }
+        <form action="~/verify" method="get">
+          <label for="serial">Certificate serial number</label>
+          <input id="serial" name="serial" required autocomplete="off" spellcheck="false" placeholder="BW-…">
+          <button>Verify certificate</button>
+        </form>
+      }
+    </article>
+  </main>
+</body>
+</html>

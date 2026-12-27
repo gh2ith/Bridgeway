@@ -18,6 +18,8 @@ public static class ApplicationEndpoints
             Act(http, async actor => ApiResults.From(await applications.ApplyAsync(actor, body, ct))));
         api.MapGet("/applications/mine", (HttpContext http, ApplicationService applications, CancellationToken ct) =>
             Act(http, async actor => ApiResults.From(await applications.ListForStudentAsync(actor, ct))));
+        api.MapPut("/applications/{id:guid}/offer", (Guid id, HttpContext http, ApplicationService applications, OfferResponse body, CancellationToken ct) =>
+            Act(http, async actor => ApiResults.From(await applications.RespondToOfferAsync(actor, id, body, ct))));
         api.MapPut("/applications/{id:guid}/withdraw", (Guid id, HttpContext http, ApplicationService applications, CancellationToken ct) =>
             Act(http, async actor => ApiResults.From(await applications.WithdrawAsync(actor, id, ct))));
         api.MapGet("/applications/{id:guid}", (Guid id, HttpContext http, ApplicationService applications, CancellationToken ct) =>

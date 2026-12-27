@@ -1,11 +1,12 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Diagnostics;
 using Bridgeway.Web.Api;
+using Bridgeway.Web.Pages;
 using Bridgeway.Web.Data;
 using Bridgeway.Web.Identity;
 using Bridgeway.Web.Services.Accounts;
 using Microsoft.EntityFrameworkCore;
-using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Http.Timeouts;
 
 var builder = WebApplication.CreateBuilder(args);
 // Also support running build output without a launch profile before publishing.
@@ -15,6 +16,8 @@ builder.Services.AddRazorPages(options =>
     // Each portal folder is open only to its own role. The home page, sign-in, sign-out, the database
     // reference and static files stay public. There is no fallback policy: it would also block the
     // sign-in page's own files.
+    foreach (var route in NotFoundModel.Routes)
+        options.Conventions.AddPageRoute("/NotFound", route);
     options.Conventions.AuthorizeFolder("/Student", PortalPolicies.Student);
     options.Conventions.AuthorizeFolder("/Supervisor", PortalPolicies.Supervisor);
     options.Conventions.AuthorizeFolder("/Company", PortalPolicies.Company);
@@ -43,24 +46,36 @@ builder.Services.AddScoped<Bridgeway.Web.Services.Training.CompletionService>();
 builder.Services.AddScoped<Bridgeway.Web.Services.Training.AttendanceService>();
 builder.Services.AddScoped<Bridgeway.Web.Services.Dashboard.DashboardService>();
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
-builder.Services.AddHttpClient("BridgewayChat", client => client.Timeout = TimeSpan.FromSeconds(45));
+builder.Services.AddHttpClient("BridgewayChat", client => client.Timeout = Timeout.InfiniteTimeSpan);
 if (builder.Environment.IsDevelopment())
     builder.Services.AddHostedService<Bridgeway.Web.Services.Chat.LocalLlmLauncher>();
-builder.Services.AddRateLimiter(options =>
+builder.Services.AddHttpClient<Bridgeway.Web.Services.Training.EarlyWarningAdvisor>(client =>
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddPolicy("BridgewayChat", context => RateLimitPartition.GetFixedWindowLimiter(
-        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-        _ => new FixedWindowRateLimiterOptions { PermitLimit = 8, Window = TimeSpan.FromMinutes(1) }));
-});
+    client.Timeout = TimeSpan.FromSeconds(15);
+    client.MaxResponseContentBufferSize = 64 * 1024;
+}).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
+builder.Services.AddRequestLimits(builder.Configuration);
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
     app.UseHsts();
     app.UseHttpsRedirection();
 }
+
+app.UseExceptionHandler("/Error", createScopeForErrors: true);
+app.Use(async (context, next) =>
+{
+    var exception = context.Features.Get<IExceptionHandlerPathFeature>();
+    if (exception is not null && new PathString(exception.Path).StartsWithSegments("/api"))
+    {
+        var unavailable = NotFoundModel.DatabaseUnavailable(exception.Error);
+        await Results.Problem(statusCode: unavailable ? 503 : 500,
+            title: unavailable ? "Database unavailable" : "Internal server error").ExecuteAsync(context);
+        return;
+    }
+    await next(context);
+});
 
 // Page requests that end without content (a missing page, for example) show the Bridgeway status page.
 // API calls and form posts keep their plain status codes so scripts can read them.
@@ -76,15 +91,52 @@ app.Use((context, next) =>
     return next(context);
 });
 
+static bool IsRecoveryAsset(PathString path) =>
+    path == "/offline" || path == "/bridgeway-sw.js" ||
+    path.StartsWithSegments("/page-assets/not-found") ||
+    path.Value?.StartsWith("/assets/bridgeway-support-cap.", StringComparison.OrdinalIgnoreCase) == true;
+
 app.UseRouting();
-app.UseAuthentication();
+// Keep the recovery pages available even when SQL-backed authentication is down.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (app.Configuration.GetValue<bool>("Maintenance:Enabled") &&
+        context.Features.Get<IStatusCodeReExecuteFeature>() is null &&
+        context.Features.Get<IExceptionHandlerFeature>() is null &&
+        !IsRecoveryAsset(path))
+    {
+        context.Response.Headers.RetryAfter = "300";
+        context.Response.Headers.CacheControl = "no-store";
+        if (path.StartsWithSegments("/api"))
+            await Results.Problem(statusCode: 503, title: "Under maintenance").ExecuteAsync(context);
+        else
+        {
+            context.Items[NotFoundModel.StateKey] = "/maintenance";
+            context.Response.StatusCode = 503;
+        }
+        return;
+    }
+    await next(context);
+});
+app.UseWhen(context => context.Features.Get<IExceptionHandlerFeature>() is null &&
+    context.Features.Get<IStatusCodeReExecuteFeature>() is null &&
+    !IsRecoveryAsset(context.Request.Path),
+    branch =>
+    {
+        // Bound authentication work, then partition by the verified account before authorization.
+        branch.UseRequestTimeouts();
+        branch.UseAuthentication();
+        branch.UseRateLimiter();
+    });
+app.UseMiddleware<ActivityRecorder>();
 app.UseAuthorization();
-app.UseRateLimiter();
-app.MapStaticAssets();
+app.MapStaticAssets().DisableRateLimiting().DisableRequestTimeout();
 app.MapRazorPages().WithStaticAssets();
 app.MapAccountApi();
 app.MapListingApi();
 app.MapApplicationApi();
+app.MapNotificationApi();
 app.MapTrainingApi();
 app.MapCompletionApi();
 app.MapAttendanceApi();

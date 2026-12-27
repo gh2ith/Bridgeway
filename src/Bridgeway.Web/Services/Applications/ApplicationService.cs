@@ -8,11 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Bridgeway.Web.Services.Applications;
 
 /// <summary>
-/// Applications for internships. Applying creates a pending application and nothing more: it is not acceptance and it
-/// does not create a placement. Only the host company decides, and only on applications to its own listings. When a
-/// company accepts a student, that student's other pending applications close in the same transaction. Academic
-/// supervisors and colleges have no part in the hiring decision. Every method takes the acting account's id, which
-/// must come from the signed-in session.
+/// Companies issue offers. Only the student can accept one and close competing applications.
 /// </summary>
 public sealed class ApplicationService(BridgewayDbContext db, ListingService listings)
 {
@@ -59,6 +55,7 @@ public sealed class ApplicationService(BridgewayDbContext db, ListingService lis
         };
         db.Applications.Add(application);
         db.Histories.Add(Entry(actorId, application.ApplicationId, "Submitted", null, new { listingId = listing.ListingId, revision = listing.ContentRevision }));
+        await db.NotifyAdmins("CompanyAdmin", application.CompanyId, "tab-candidates", "New application", $"{application.ProfileName} applied for {application.ListingTitle}.", ct);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException ex) when (ex.GetBaseException() is Microsoft.Data.SqlClient.SqlException { Number: 2627 or 2601 })
         {
@@ -117,15 +114,10 @@ public sealed class ApplicationService(BridgewayDbContext db, ListingService lis
         return Outcome<IReadOnlyList<ApplicationView>>.Ok(await ViewsAsync(query, ct));
     }
 
-    /// <summary>
-    /// The host company accepts or rejects a pending application to one of its own listings. Accepting also closes the
-    /// student's other pending applications. This is the only hiring decision: it does not start training. A college
-    /// activates the placement afterwards, and that is not a second hiring decision.
-    /// </summary>
     public async Task<Outcome<ApplicationView>> DecideAsync(Guid actorId, Guid applicationId, DecideRequest request, CancellationToken ct = default)
     {
         if (await ActorAsync(actorId, ct) is not { Role: "CompanyAdmin", OrganizationId: { } companyId }) return Outcome<ApplicationView>.Fail(AccountFailure.Forbidden, "Only the host company can decide on an application.");
-        if (request.Decision is not ("Accepted" or "Rejected")) return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "Decision must be Accepted or Rejected.");
+        if (request.Decision is not ("Offered" or "Accepted" or "Rejected")) return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "Decision must be Offered or Rejected.");
         var reason = AccountService.CleanOrNull(request.Reason);
         if (reason is { Length: > 1000 }) return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "The reason must be 1000 characters or fewer.");
 
@@ -133,35 +125,76 @@ public sealed class ApplicationService(BridgewayDbContext db, ListingService lis
         if (application is null) return Outcome<ApplicationView>.Fail(AccountFailure.NotFound, "Application not found.");
         if (application.Status != "Pending") return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, $"This application is already {application.Status.ToLowerInvariant()}.");
 
-        await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        try
+        application.DecidedBy = actorId;
+        if (request.Decision == "Rejected")
         {
-            application.DecidedBy = actorId;
-            if (request.Decision == "Rejected")
-            {
-                application.Status = "Rejected"; application.ClosedAt = DateTime.UtcNow; application.ClosedReason = reason ?? "Rejected by the company";
-                db.Histories.Add(Entry(actorId, applicationId, "Rejected", reason, new { }));
-            }
-            else
-            {
-                // A student can hold one offer, and cannot accept while already in training.
-                if (await db.Placements.AnyAsync(p => p.StudentId == application.StudentId && p.Status == "Active", ct))
-                    return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "This student already has an active placement.");
-                if (await db.Applications.AnyAsync(a => a.StudentId == application.StudentId && a.Status == "Accepted" && a.ApplicationId != applicationId, ct))
-                    return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "This student has already accepted another internship.");
-
-                application.Status = "Accepted"; application.CompanyAcceptedAt = DateTime.UtcNow;
-                db.Histories.Add(Entry(actorId, applicationId, "Accepted", null, new { }));
-                var others = await db.Applications.Where(a => a.StudentId == application.StudentId && a.Status == "Pending" && a.ApplicationId != applicationId).ToListAsync(ct);
-                foreach (var other in others)
-                {
-                    other.Status = "Closed"; other.ClosedAt = DateTime.UtcNow; other.ClosedReason = "The student accepted another internship";
-                    db.Histories.Add(Entry(actorId, other.ApplicationId, "Closed", "The student accepted another internship", new { acceptedApplicationId = applicationId }));
-                }
-            }
-            await db.SaveChangesAsync(ct);
-            await transaction.CommitAsync(ct);
+            application.Status = "Rejected";
+            application.ClosedAt = DateTime.UtcNow;
+            application.ClosedReason = reason ?? "Rejected by the company";
+            db.Histories.Add(Entry(actorId, applicationId, "Rejected", reason, new { }));
+            await db.NotifyStudent(application.StudentId, "tab-applications", "Application declined", application.ListingTitle, ct);
         }
+        else
+        {
+            // Legacy clients send "Accepted". A company can only issue an offer.
+            if (await IsCommittedAsync(application.StudentId, ct))
+                return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "This student already has an accepted internship or active placement.");
+            application.Status = "Offered";
+            application.CompanyAcceptedAt = DateTime.UtcNow;
+            db.Histories.Add(Entry(actorId, applicationId, "Offered", null, new { }));
+            await db.NotifyStudent(application.StudentId, "tab-applications", "New internship offer", application.ListingTitle, ct);
+        }
+        return await SaveDecisionAsync(applicationId, ct);
+    }
+
+    private async Task<bool> IsCommittedAsync(Guid studentId, CancellationToken ct) =>
+        await db.Applications.AnyAsync(a => a.StudentId == studentId && a.Status == "Accepted", ct)
+        || await db.Placements.AnyAsync(p => p.StudentId == studentId && p.Status == "Active", ct);
+
+    public async Task<Outcome<ApplicationView>> RespondToOfferAsync(Guid actorId, Guid applicationId, OfferResponse request, CancellationToken ct = default)
+    {
+        if (await ActorAsync(actorId, ct) is not { Role: "Student" })
+            return Outcome<ApplicationView>.Fail(AccountFailure.Forbidden, NotAllowed);
+        if (request.Decision is not ("Accepted" or "Declined"))
+            return Outcome<ApplicationView>.Fail(AccountFailure.Invalid, "Choose Accepted or Declined.");
+
+        var application = await db.Applications.SingleOrDefaultAsync(a => a.ApplicationId == applicationId
+            && db.Students.Any(s => s.StudentId == a.StudentId && s.UserId == actorId), ct);
+        if (application is null) return Outcome<ApplicationView>.Fail(AccountFailure.NotFound, "Offer not found.");
+        if (application.Status != "Offered") return Outcome<ApplicationView>.Fail(AccountFailure.Conflict, Changed);
+
+        var now = DateTime.UtcNow;
+        if (request.Decision == "Declined")
+        {
+            application.ClosedAt = now;
+            application.ClosedReason = "Offer declined by the student";
+        }
+        else
+        {
+            if (await IsCommittedAsync(application.StudentId, ct))
+                return Outcome<ApplicationView>.Fail(AccountFailure.Conflict, "You already have an accepted internship or active placement.");
+            var others = await db.Applications.Where(a => a.StudentId == application.StudentId
+                && a.ApplicationId != applicationId && (a.Status == "Pending" || a.Status == "Offered")).ToListAsync(ct);
+            foreach (var other in others)
+            {
+                other.Status = "Closed";
+                other.ClosedAt = now;
+                other.ClosedReason = "The student accepted another internship";
+                db.Histories.Add(Entry(actorId, other.ApplicationId, "Closed", other.ClosedReason, new { acceptedApplicationId = applicationId }));
+            }
+        }
+        application.Status = request.Decision;
+        db.Histories.Add(Entry(actorId, applicationId, request.Decision, application.ClosedReason, new { }));
+        await db.NotifyAdmins("CompanyAdmin", application.CompanyId, "tab-candidates", $"Offer {request.Decision.ToLowerInvariant()}", $"{application.ProfileName} · {application.ListingTitle}", ct);
+        if (request.Decision == "Accepted")
+            await db.NotifyAdmins("CollegeAdmin", application.CollegeId, "tab-approved", "Placement ready to activate", $"{application.ProfileName} · {application.ListingTitle}", ct);
+        return await SaveDecisionAsync(applicationId, ct);
+    }
+
+    private async Task<Outcome<ApplicationView>> SaveDecisionAsync(Guid applicationId, CancellationToken ct)
+    {
+        // One EF transaction covers the response, all closures and their history entries.
+        try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { db.ChangeTracker.Clear(); return Outcome<ApplicationView>.Fail(AccountFailure.Conflict, Changed); }
         catch (DbUpdateException ex) when (ex.GetBaseException() is Microsoft.Data.SqlClient.SqlException { Number: 2627 or 2601 })
         {

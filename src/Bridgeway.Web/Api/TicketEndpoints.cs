@@ -24,7 +24,8 @@ public static class TicketEndpoints
             {
                 var result = await tickets.ExportAsync(a, status, ct);
                 return result.Succeeded ? Results.File(Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.Value!)).ToArray(), "text/csv; charset=utf-8", "bridgeway-tickets.csv") : ApiResults.From(result);
-            }));
+            }))
+            .RequireRateLimiting(RequestLimits.Report).WithRequestTimeout(RequestLimits.Report);
         api.MapGet("/tickets/{ticketId:guid}", (Guid ticketId, HttpContext http, TicketService tickets, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await tickets.GetAsync(a, ticketId, ct))));
         api.MapPost("/tickets/{ticketId:guid}/replies", (Guid ticketId, HttpContext http, TicketService tickets, TicketReplyRequest body, CancellationToken ct) =>

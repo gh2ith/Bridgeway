@@ -20,6 +20,8 @@ public sealed class BridgewayDbContext(DbContextOptions<BridgewayDbContext> opti
     public DbSet<AcademicAssignment> AcademicAssignments => Set<AcademicAssignment>();
     public DbSet<Partnership> Partnerships => Set<Partnership>();
     public DbSet<FileAsset> FileAssets => Set<FileAsset>();
+    public DbSet<AiDailyUsage> AiUsage => Set<AiDailyUsage>();
+    public DbSet<FailedChange> FailedChanges => Set<FailedChange>();
     public DbSet<History> Histories => Set<History>();
     public DbSet<Listing> Listings => Set<Listing>();
     public DbSet<CollegeAvailability> CollegeAvailabilities => Set<CollegeAvailability>();

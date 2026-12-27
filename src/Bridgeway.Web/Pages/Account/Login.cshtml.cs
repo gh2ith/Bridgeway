@@ -23,8 +23,7 @@ public sealed class LoginModel(
     private const string LockedOut = "Too many failed attempts. Try again in 15 minutes or contact your administrator.";
 
     /// <summary>
-    /// Someone who is already signed in goes straight to their own portal. This is also where a person
-    /// lands after opening a portal that is not theirs, so there is no separate access-denied page.
+    /// Someone who is already signed in goes straight to their own portal.
     /// </summary>
     public async Task<IActionResult> OnGetAsync()
     {

@@ -431,16 +431,16 @@
       new MutationObserver(sync).observe(empty,{attributes:true,attributeFilter:['hidden','style'],childList:true,characterData:true,subtree:true});sync();
     });
 
-    const applicationStatuses={Applied:'Application pending',Pending:'Application pending',Accepted:'Company accepted',Rejected:'Company rejected','Rejected by company':'Company rejected'};
+    const applicationStatuses={Applied:'Application pending',Pending:'Application pending',Offered:'Offer sent',Declined:'Offer declined',Accepted:'Offer accepted',Rejected:'Company rejected','Rejected by company':'Company rejected'};
     const normalizeStatuses=()=>document.querySelectorAll('[data-application-status] .bw-badge,#companyCandidatesTableBody .bw-badge,#companyAcceptedTableBody .bw-badge,#candidateTableBody .bw-badge').forEach(badge=>{
       const replacement=applicationStatuses[badge.textContent.trim()];if(replacement)badge.textContent=replacement;
       const status=badge.textContent.trim();
-      if(status==='Accepted · awaiting placement'){badge.title='Accepted by the host company. The student can choose this offer from Applications.';return;}
+      if(status==='Accepted · awaiting placement'){badge.title='The student accepted this offer.';return;}
       if(status==='Active intern'){badge.title='Training is active.';return;}
-      if(!['Application pending','Company accepted','Company rejected'].includes(status))return;
+      if(!['Application pending','Offer accepted','Company rejected'].includes(status))return;
       badge.classList.remove('bw-badge-blue','bw-badge-success','bw-badge-amber','bw-badge-danger');
-      badge.classList.add(status==='Application pending'?'bw-badge-amber':status==='Company accepted'?'bw-badge-success':'bw-badge-danger');
-      badge.title=status==='Application pending'?'The host company has not made a hiring decision.':status==='Company accepted'?'Accepted by the host company. The student can choose this offer from Applications.':'The host company declined this application.';
+      badge.classList.add(status==='Application pending'?'bw-badge-amber':status==='Offer accepted'?'bw-badge-success':'bw-badge-danger');
+      badge.title=status==='Application pending'?'The host company has not made a hiring decision.':status==='Offer accepted'?'The student accepted this offer.':'The host company declined this application.';
     });
     normalizeStatuses();syncSemanticColors();
     new MutationObserver(records=>{

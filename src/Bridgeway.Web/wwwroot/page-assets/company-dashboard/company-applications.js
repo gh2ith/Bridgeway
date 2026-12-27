@@ -146,8 +146,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function decide(decision) {
     const application = applications.find(item => item.applicationId === selectedId);
     if (application?.status !== 'Pending') return;
-    const accepting = decision === 'Accepted';
-    const label = accepting ? 'Accept applicant' : 'Reject applicant';
+    const accepting = decision === 'Offered';
+    const label = accepting ? 'Send offer' : 'Reject applicant';
     const form = E('form', null, 'cycle-form');
     const reason = C.field('Reason (optional)', '', 'textarea');
     reason.input.maxLength = 1000;
@@ -157,7 +157,7 @@ document.addEventListener('DOMContentLoaded', () => {
     save.type = 'submit';
     save.dataset.confirmation = 'custom';
     form.append(E('p', `${application.studentName} · ${application.listingTitle}`), E('p', accepting
-      ? 'Accepting this application automatically closes the student’s other pending applications.'
+      ? 'The student can accept or decline. Their other applications stay open until they accept an offer.'
       : 'Confirm that you want to reject this application.'), ...(accepting ? [] : [reason.wrap]), error, save);
     const dialog = C.dialog(label + '?', form);
     let available = true;
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         form.dataset.committed = 'true';
         dialog.close();
         await Promise.all([load(), C.interviews.load()]);
-        C.say(result?.message || (accepting ? 'Application accepted.' : 'Application rejected.'));
+        C.say(result?.message || (accepting ? 'Offer sent. Awaiting the student’s decision.' : 'Application rejected.'));
       } catch (problem) {
         error.textContent = problem.message;
         if (problem.status === 409 || problem.code === 'conflict') {
@@ -193,7 +193,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('closeSpotlight').addEventListener('click', () => close());
   panel.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
   field('Accept').dataset.confirmation = field('Reject').dataset.confirmation = 'custom';
-  field('Accept').addEventListener('click', () => decide('Accepted'));
+  field('Accept').addEventListener('click', () => decide('Offered'));
   field('Reject').addEventListener('click', () => decide('Rejected'));
   field('Meeting').addEventListener('click', () => {
     const application = applications.find(item => item.applicationId === selectedId);

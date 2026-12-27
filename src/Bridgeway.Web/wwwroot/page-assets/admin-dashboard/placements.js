@@ -25,7 +25,7 @@
     const filter = select('Placement status', [['', 'All statuses'], ['Active', 'Active training'], ['Completed', 'Completed'], ['Left', 'Ended early']], '');
     const controls = A(E('div', null, 'placements-toolbar'), search.wrap, filter.wrap);
     const pending = E('div', null, 'placements-table-wrap');
-    root.append(E('p', 'Activate training after company acceptance and manage your college’s placements.', 'placements-intro'),
+    root.append(E('p', 'Activate training after students accept their offers and manage your college’s placements.', 'placements-intro'),
       A(C.section('Awaiting training activation'), pending),
       summary, A(E('section', null, 'placements-panel'), controls, listState, table));
 

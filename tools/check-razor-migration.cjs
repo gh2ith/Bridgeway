@@ -17,20 +17,29 @@ test('every reference screen has a compiled Razor view and typed PageModel',()=>
   assert.ok(!fs.existsSync(path.join(web,'shared/data/users.json')),'legacy credential fixture must not be public');
 });
 
-// Portal pages need a signed-in account of the right role. Signed out, each one sends the visitor to sign-in.
 // The routes below stay public: the home page, sign-in and the database reference.
 const publicRoutes=new Set(['/','/Account/Login','/Reference/Database']);
 const portalRoutes=manifest.pages.filter(p=>!publicRoutes.has(p.route));
-// Sign-in redirects may carry the full address, so compare the path only.
-const redirectPath=response=>new URL(response.headers.get('location'),base).pathname;
+async function checkUnauthorized(route){
+  const response=await fetch(base+route,{redirect:'manual'});
+  assert.equal(response.status,401,route);
+  const html=await response.text();
+  assert.ok(html.includes('<h1>Sign in required</h1>'),route);
+  assert.ok(html.includes('href="/Account/Login">Sign in</a>'),route);
+}
 
-test('every portal route sends a signed-out visitor to sign-in, and public routes stay open',async()=>{
-  for(const p of portalRoutes){
-    const response=await fetch(base+p.route,{redirect:'manual'});
-    assert.equal(response.status,302,p.route);
-    assert.equal(redirectPath(response),'/Account/Login',p.route+' -> '+response.headers.get('location'));
-  }
+test('signed-out portal visitors see the 401 page and public routes stay open',async()=>{
+  await checkUnauthorized('/401');
+  await checkUnauthorized('/College/EarlyWarning');
+  await checkUnauthorized('/Supervisor/EarlyWarning');
+  for(const p of portalRoutes)await checkUnauthorized(p.route);
   for(const route of publicRoutes)assert.equal((await fetch(base+route)).status,200,route);
+});
+
+test('protected APIs keep a plain 401 for signed-out callers',async()=>{
+  const response=await fetch(base+'/api/notifications',{redirect:'manual'});
+  assert.equal(response.status,401);
+  assert.equal(await response.text(),'');
 });
 
 test('all public Razor routes and their local resources return nonempty content',async()=>{
@@ -59,9 +68,7 @@ test('legacy routes redirect to canonical Razor pages without discarding query s
 
 test('settings needs a signed-in account; its presentation role comes from that account, not the query string',async()=>{
   for(const role of ['student','company','supervisor','admin','platform_admin','unknown']){
-    const response=await fetch(base+'/Account/Settings?role='+role,{redirect:'manual'});
-    assert.equal(response.status,302,role);
-    assert.equal(redirectPath(response),'/Account/Login',role);
+    await checkUnauthorized('/Account/Settings?role='+role);
   }
 });
 
@@ -71,4 +78,20 @@ test('reference documents are packaged and the download endpoint is allowlisted'
     assert.equal(response.status,200,file);assert.ok((await response.text()).length>100);
   }
   for(const file of ['appsettings.json','users.json','Bridgeway.Web.dll'])assert.equal((await fetch(base+'/Reference/Files/'+file)).status,404);
+});
+
+test('error and recovery pages preserve HTTP status and offer a way out',async()=>{
+  const states = {
+    offline:503, maintenance:503, 'account-suspended':403, 'session-expired':401,
+    'database-unavailable':503, 'unexpected-error':500, Error:500
+  };
+  for(const code of [400,401,403,404,405,408,429,500,502,503,504])states[code]=code;
+  for(const [path,code] of Object.entries(states)){
+    const response=await fetch(base+'/'+path,{redirect:'manual'});
+    assert.equal(response.status,code,path);
+    const html=await response.text();
+    assert.ok(html.includes('class="nf-code">'+code+'</p>'),path);
+    assert.ok(html.includes('class="nf-actions"'),path);
+    assert.equal(html.includes('data-retry'),[408,429,502,503,504].includes(code),path);
+  }
 });

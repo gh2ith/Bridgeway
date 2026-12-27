@@ -38,7 +38,8 @@ public static class AccountEndpoints
         api.MapPost("/colleges/{collegeId:guid}/supervisors", (Guid collegeId, HttpContext http, AccountService accounts, CreateSupervisorRequest body, CancellationToken ct) =>
             Act(http, async actor => ApiResults.From(await accounts.CreateSupervisorAsync(actor, body with { CollegeId = collegeId }, ct))));
         api.MapPost("/colleges/{collegeId:guid}/students/import", (Guid collegeId, HttpContext http, AccountService accounts, ImportStudentsRequest body, CancellationToken ct) =>
-            Act(http, async actor => ApiResults.From(await accounts.ImportStudentsAsync(actor, collegeId, body, ct))));
+            Act(http, async actor => ApiResults.From(await accounts.ImportStudentsAsync(actor, collegeId, body, ct))))
+            .WithRequestTimeout(RequestLimits.Import);
         api.MapGet("/colleges/{collegeId:guid}/students", (Guid collegeId, HttpContext http, AccountManagementService manage, CancellationToken ct) =>
             Act(http, async actor => ApiResults.From(await manage.ListStudentsAsync(actor, collegeId, ct))));
         api.MapGet("/colleges/{collegeId:guid}/supervisors", (Guid collegeId, HttpContext http, AccountManagementService manage, CancellationToken ct) =>

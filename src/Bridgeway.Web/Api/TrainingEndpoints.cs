@@ -57,7 +57,8 @@ public static class TrainingEndpoints
             Act(http, async a => ApiResults.From(await training.RemoveTaskAsync(a, weekId, taskId, ct))));
         api.MapPost("/weeks/{weekId:guid}/tasks/{taskId:guid}/files", (Guid weekId, Guid taskId, HttpContext http, TrainingService training, FileInput body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.AttachTaskFileAsync(a, weekId, taskId, body, ct))))
-            .WithMetadata(new RequestSizeLimitAttribute(2 * 1024 * 1024));
+            .WithMetadata(new RequestSizeLimitAttribute(2 * 1024 * 1024))
+            .RequireRateLimiting(RequestLimits.Upload).WithRequestTimeout(RequestLimits.Upload);
         api.MapDelete("/weeks/{weekId:guid}/files/{fileId:guid}", (Guid weekId, Guid fileId, HttpContext http, TrainingService training, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.RemoveTaskFileAsync(a, weekId, fileId, ct))));
 
@@ -74,13 +75,15 @@ public static class TrainingEndpoints
         // student work and company review
         api.MapPost("/tasks/{taskId:guid}/submissions", (Guid taskId, HttpContext http, TrainingService training, SubmitTaskRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.SubmitTaskAsync(a, taskId, body, ct))))
-            .WithMetadata(new RequestSizeLimitAttribute(MaxUploadRequestBytes));
+            .WithMetadata(new RequestSizeLimitAttribute(MaxUploadRequestBytes))
+            .RequireRateLimiting(RequestLimits.Upload).WithRequestTimeout(RequestLimits.Upload);
         api.MapPut("/submissions/{submissionId:guid}/review", (Guid submissionId, HttpContext http, TrainingService training, ReviewTaskRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.ReviewTaskAsync(a, submissionId, body, ct))));
 
         // weekly report and supervisor verification
         api.MapPost("/weeks/{weekId:guid}/report", (Guid weekId, HttpContext http, TrainingService training, SubmitReportRequest body, CancellationToken ct) =>
-            Act(http, async a => ApiResults.From(await training.SubmitReportAsync(a, weekId, body, ct))));
+            Act(http, async a => ApiResults.From(await training.SubmitReportAsync(a, weekId, body, ct))))
+            .RequireRateLimiting(RequestLimits.Report).WithRequestTimeout(RequestLimits.Report);
         api.MapPut("/reports/{reportId:guid}/review", (Guid reportId, HttpContext http, TrainingService training, ReviewReportRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.ReviewReportAsync(a, reportId, body, ct))));
         api.MapGet("/supervisor/report-visibility", (HttpContext http, TrainingService training, CancellationToken ct) =>

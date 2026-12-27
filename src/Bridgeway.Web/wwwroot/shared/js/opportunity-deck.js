@@ -25,7 +25,7 @@
     const categoryField = A(E('label', null, 'opportunity-filter'), E('span', 'Category'), category);
     const sort = E('select');
     sort.id = 'opportunitySort';
-    [['title', 'A to Z'], ['deadline', 'Soonest']].forEach(([value, text]) => {
+    [['match', 'Best match'], ['title', 'A to Z'], ['deadline', 'Soonest']].forEach(([value, text]) => {
       const option = E('option', text);option.value = value;sort.append(option);
     });
     const sortField = A(E('label', null, 'opportunity-filter'), E('span', 'Sort by'), sort);
@@ -61,7 +61,13 @@
     const deckHint = E('p', 'Select the card to flip it. Use the arrows to browse.', 'gallery-hint');
     const announcement = E('p', '', 'gallery-announcement');announcement.setAttribute('role', 'status');announcement.setAttribute('aria-live', 'polite');
     deck.append(deckHeading, stage, deckControls, deckHint, announcement);deck.hidden = true;
-    catalog.append(tools, summary, grid, deck, empty, more);host.append(catalog);
+    const matchNote = E('p', '', 'opportunity-match-note');
+    const hasMatch = role => Number.isInteger(role.matchPercent);
+    const matchLabel = role => role.matchPercent + '% match';
+    function showMatch(parent, role) {
+      if (hasMatch(role)) parent.append(E('span', matchLabel(role), 'opportunity-match'));
+    }
+    catalog.append(tools, summary, matchNote, grid, deck, empty, more);host.append(catalog);
     let allRoles = [], visible = 12, deckRoles = [], deckCards = [], deckIndex = 0;
     let currentView = (() => {try{return localStorage.getItem('bridgeway:opportunity-view') === 'deck' ? 'deck' : 'list';}catch{return 'list';}})();
     const date = value => value && Number.isFinite(Date.parse(value)) ? C.date(value) : 'Not specified';
@@ -89,7 +95,7 @@
       card.flipped = forceFront ? false : !card.flipped;card.inner.classList.toggle('is-flipped', card.flipped);
       card.front.setAttribute('aria-hidden', String(card.flipped));card.back.setAttribute('aria-hidden', String(!card.flipped));
       flip.setAttribute('aria-pressed', String(card.flipped));flip.textContent = card.flipped ? 'Back to opportunity' : 'See the weekly plan';
-      card.node.setAttribute('aria-label', `${card.flipped ? 'Training plan for' : 'Opportunity'} ${card.listing.title}. Press Enter to ${card.flipped ? 'return to the opportunity' : 'see the weekly plan'}.`);
+      card.node.setAttribute('aria-label', `${card.flipped ? 'Training plan for' : 'Opportunity'} ${card.listing.title}. ${hasMatch(card.listing) ? matchLabel(card.listing) + '. ' : ''}Press Enter to ${card.flipped ? 'return to the opportunity' : 'see the weekly plan'}.`);
     }
     function chooseDeck(nextIndex) {
       if(!deckRoles.length)return;
@@ -100,7 +106,7 @@
       deckCards[deckIndex]?.node.setAttribute('aria-label', `Opportunity ${deckRoles[deckIndex].title}. Press Enter to see the weekly plan.`);paintDeck();
     }
     function makeDeckCard(listing, index) {
-      const node = E('article', null, 'gallery-card');node.setAttribute('role', 'button');node.setAttribute('aria-label', `Opportunity ${listing.title}. Select this card to view it.`);node.dataset.family = listing.category;
+      const node = E('article', null, 'gallery-card');node.setAttribute('role', 'button');node.setAttribute('aria-label', `Opportunity ${listing.title}. ${hasMatch(listing) ? matchLabel(listing) + '. ' : ''}Select this card to view it.`);node.dataset.family = listing.category;
       node.style.setProperty('--card-color', listing.category === 'cloud' ? '#086c72' : '#2052c4');
       const inner = E('div', null, 'gallery-card-inner'), front = E('div', null, 'gallery-card-front'), back = E('div', null, 'gallery-card-back');
       const companyName = listing.companyName, mark = E('span', companyName.split(' ').map(value => value[0]).slice(0, 2).join(''), 'gallery-company-mark');
@@ -109,7 +115,7 @@
       if(application)header.append(E('span', applicationLabel(application), 'gallery-card-application'));
       front.append(header);
       const art = E('div', null, 'gallery-art');art.setAttribute('aria-hidden', 'true');for(let n = 0; n < 4; n += 1)art.append(E('span'));art.append(E('i', null, listing.category === 'cloud' ? 'bi bi-cloud' : 'bi bi-code-slash'));
-      front.append(art, E('p', listing.categoryLabel || listing.category, 'gallery-family'), E('h2', listing.title), E('p', locationFor(listing), 'gallery-location'));
+      front.append(art, E('p', [listing.categoryLabel || listing.category, hasMatch(listing) && matchLabel(listing)].filter(Boolean).join(' · '), 'gallery-family'), E('h2', listing.title), E('p', locationFor(listing), 'gallery-location'));
       const tags = E('div', null, 'gallery-tags');listing.skills.slice(0, 3).forEach(skill => tags.append(E('span', skill)));front.append(tags, A(E('footer'), E('span', date(listing.applicationDeadline)), E('span', `${listing.capacity} ${Number(listing.capacity) === 1 ? 'place' : 'places'}`, 'role-seat-count')));
       back.append(E('h2', 'Weekly training plan'), E('small', `${listing.schedule.length} weeks · ${listing.totalHours} hours`));
       const weeks = E('ol');listing.schedule.forEach(week => weeks.append(E('li', `${week.title} · ${week.allocatedHours} h`)));back.append(weeks);back.setAttribute('aria-hidden', 'true');inner.append(front, back);node.append(inner);
@@ -136,7 +142,7 @@
       const dialog = C.dialog('Internship details', body);
       try {
         const listing = await loadListing(summary.listingId);
-        if (dialog.open) renderDetails(body, listing, dialog);
+        if (dialog.open) renderDetails(body, {...listing, matchPercent: summary.matchPercent}, dialog);
       } catch (failure) {
         feedback.textContent = failure.message;
       }
@@ -144,6 +150,7 @@
 
     function renderDetails(body, listing, dialog) {
       body.replaceChildren();
+      showMatch(body, listing);
       body.append(E('h3', listing.title), E('p', `${listing.companyName}, ${locationFor(listing)}`, 'gallery-detail-company'));
       const facts = E('dl', null, 'gallery-facts');
       [['Duration', `${listing.schedule.length} weeks`], ['Planned hours', `${listing.totalHours} hours`], ['Application deadline', date(listing.applicationDeadline)], ['Listed places', String(listing.capacity)]].forEach(([label, value]) => facts.append(A(E('div'), E('dt', label), E('dd', value))));
@@ -169,13 +176,18 @@
           && (!category.value || listing.category === category.value)
           && text.includes(query);
       });
-      filtered.sort((a, b) => sort.value === 'deadline' ? String(a.applicationDeadline || '9999').localeCompare(String(b.applicationDeadline || '9999')) || a.title.localeCompare(b.title) : a.title.localeCompare(b.title));
+      filtered.sort((a, b) => {
+        const order = sort.value === 'match' ? (b.matchPercent ?? -1) - (a.matchPercent ?? -1)
+          : sort.value === 'deadline' ? String(a.applicationDeadline || '9999').localeCompare(String(b.applicationDeadline || '9999')) : 0;
+        return order || a.title.localeCompare(b.title);
+      });
       grid.replaceChildren();
       filtered.slice(0, visible).forEach(listing => {
         const card = E('article', null, 'role-catalog-card');
         const application = applicationFor(listing);
         const heading = E('div', null, 'opportunity-card-heading');
         const identity = A(E('div'), E('h2', listing.title, 'opportunity-title'), E('p', listing.companyName, 'role-catalog-company'));
+        showMatch(identity, listing);
         heading.append(identity);
         if(application){
           const state = E('span', applicationLabel(application), 'opportunity-card-status');
@@ -222,6 +234,15 @@
     return {
       render(items) {
         allRoles = [...items];
+        const canMatch = allRoles.some(hasMatch);
+        const matchOption = sort.options[0];
+        if (!canMatch && sort.value === 'match') sort.value = 'title';
+        if (canMatch && matchOption.disabled) sort.value = 'match';
+        matchOption.disabled = !canMatch;
+        matchNote.hidden = allRoles.length === 0;
+        matchNote.textContent = canMatch
+          ? 'Match percentages estimate role fit using your saved skills and any indexed CV. They don’t predict acceptance.'
+          : 'Add skills or select a readable CV in your profile to get personalized matches.';
         setOptions(company, new Map(allRoles.map(listing => [listing.companyId, listing.companyName])));
         setOptions(category, new Map(allRoles.map(listing => [listing.category, listing.categoryLabel || listing.category])));
         renderCatalog();

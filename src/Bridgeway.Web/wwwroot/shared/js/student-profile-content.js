@@ -98,7 +98,7 @@
             <input type="file" id="studentCvFile" accept=".pdf,.doc,.docx" disabled aria-describedby="studentCvHelp studentCvStatus">
           </div>
           <div class="student-cv-file"><p id="studentCvStatus" role="status">Loading CV details…</p><button type="button" class="bw-tag-btn" id="removeStudentCv" data-confirmation="custom" hidden>Remove CV</button></div>
-          <p id="studentCvHelp" class="pf-help">AI matching is not connected yet. Bridgeway records the file name and size.</p>
+          <p id="studentCvHelp" class="pf-help">Bridgeway reads your CV to recommend internships. It saves file details and a matching index, then discards the document. Use selectable text.</p>
           <p id="studentCvFeedback" role="status"></p>
           <button type="button" id="retryStudentCv" class="bw-tag-btn" hidden>Retry CV selection</button>
         </div>

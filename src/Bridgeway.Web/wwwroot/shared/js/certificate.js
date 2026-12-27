@@ -63,7 +63,7 @@
     x.clip();
     x.translate(W / 2, H / 2);
     x.rotate(-Math.PI / 7);
-    x.fillStyle = 'rgba(23, 54, 93, 0.035)';
+    x.fillStyle = 'rgba(23, 54, 93, 0.058)';
     x.textAlign = 'center';
     x.font = '700 26px Arial, sans-serif';
     const text = `BRIDGEWAY  ·  ${serial}  ·  `;
@@ -77,7 +77,7 @@
     x.translate(W / 2, H / 2 + 20);
     x.rotate(-Math.PI / 7);
     x.textAlign = 'center';
-    x.fillStyle = 'rgba(23, 54, 93, 0.04)';
+    x.fillStyle = 'rgba(23, 54, 93, 0.085)';
     x.font = '800 190px Arial, sans-serif';
     x.fillText('BRIDGEWAY', 0, 60);
     x.restore();
@@ -115,6 +115,30 @@
     line(x, `${roleNamed ? '' : role + ' · '}Signed ${day(signature.signedAt)}`, cx, 895, 14, '400', boxW + 30, MUTED);
   }
 
+  function verificationUrl(certificate) {
+    return new URL('/verify/' + encodeURIComponent(certificate.serialNumber), location.origin).href;
+  }
+
+  // Draw whole pixels and a four-module white margin so the code survives PDF compression.
+  function verificationCode(x, certificate) {
+    const qr = window.qrcode(0, 'M');
+    qr.addData(verificationUrl(certificate));
+    qr.make();
+    const count = qr.getModuleCount();
+    const unit = Math.min(6, Math.floor(276 / (count + 8)));
+    const side = unit * (count + 8);
+    const start = 64;
+    x.fillStyle = '#fff';
+    x.fillRect(start, start, side, side);
+    x.fillStyle = NAVY;
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (qr.isDark(row, col)) x.fillRect(start + (col + 4) * unit, start + (row + 4) * unit, unit, unit);
+      }
+    }
+    line(x, 'Scan to verify', start + side / 2, start + side + 18, 17, '600', 200);
+  }
+
   /** Draws the certificate. Returns the canvas and a promise that settles once the signature images are drawn. */
   function render(certificate) {
     const canvas = document.createElement('canvas');
@@ -131,12 +155,13 @@
     x.textBaseline = 'alphabetic';
     background(x);
     watermark(x, certificate.serialNumber);
+    verificationCode(x, certificate);
 
     const signed = signatures.length > 0;
     line(x, 'BRIDGEWAY', 800, 118, 34, '700');
     line(x, 'CERTIFICATE OF INTERNSHIP COMPLETION', 800, 162, 20, '600', 1200, MUTED);
     line(x, 'This certifies that', 800, signed ? 242 : 300, 25, '400', 1340, MUTED);
-    line(x, certificate.studentName, 800, signed ? 312 : 380, 60, '700');
+    line(x, certificate.studentName, 800, signed ? 312 : 380, 60, '700', 890);
     line(x, `Student ID ${certificate.studentNumber || '—'}`, 800, signed ? 352 : 425, 21, '400', 1340, MUTED);
     line(x, `completed ${certificate.verifiedHours} verified training hours with`, 800, signed ? 412 : 495, 26);
     line(x, certificate.companyName, 800, signed ? 460 : 545, 34, '700');
@@ -231,8 +256,26 @@
       save.disabled = true;
       try { await download(certificate); } finally { save.disabled = false; }
     });
-    actions.append(larger, save);
-    section.append(preview, summary, actions);
+    const copy = el('button', 'Copy verification link', 'cycle-button');
+    copy.type = 'button';
+    const notice = el('p', 'Anyone with the link or QR code can see the student�s name and internship details.', 'bw-certificate-summary');
+    notice.setAttribute('role', 'status');
+    copy.addEventListener('click', async () => {
+      const url = verificationUrl(certificate);
+      try {
+        await navigator.clipboard.writeText(url);
+        notice.textContent = 'Link copied. Anyone with it can see the student�s name and internship details.';
+      } catch {
+        const field = el('input');
+        field.readOnly = true;
+        field.value = url;
+        field.setAttribute('aria-label', 'Verification link');
+        notice.replaceChildren('Copy this public verification link: ', field);
+        field.select();
+      }
+    });
+    actions.append(larger, copy, save);
+    section.append(preview, summary, actions, notice);
     return section;
   }
 

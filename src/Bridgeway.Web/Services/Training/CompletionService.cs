@@ -49,6 +49,7 @@ public sealed class CompletionService(BridgewayDbContext db)
         await SignAsync(evaluation, actor, signature, ct);
         db.Evaluations.Add(evaluation);
         db.Histories.Add(Entry(actorId, evaluation.EvaluationId, "Company evaluation submitted", null, new { placementId, version }));
+        await db.NotifySupervisor(placement.StudentId, "tab-endorsement", "Company evaluation ready", placement.RoleTitle, ct);
         await ResolveOpenReturnAsync(placementId, "Company", ct);
         await db.SaveChangesAsync(ct);
         return await GetAsync(actorId, placementId, ct);
@@ -82,6 +83,7 @@ public sealed class CompletionService(BridgewayDbContext db)
         await SignAsync(assessment, (await ActorAsync(actorId, ct))!, signature, ct);
         db.Evaluations.Add(assessment);
         db.Histories.Add(Entry(actorId, assessment.EvaluationId, "Academic assessment forwarded", null, new { placementId, version, evaluationId = latest.EvaluationId }));
+        await db.NotifyAdmins("CollegeAdmin", placement.CollegeId, "tab-completion", "Completion awaiting review", placement.RoleTitle, ct);
         await ResolveOpenReturnAsync(placementId, "Supervisor", ct);
         await db.SaveChangesAsync(ct);
         return await GetAsync(actorId, placementId, ct);
@@ -179,6 +181,7 @@ public sealed class CompletionService(BridgewayDbContext db)
             signatures
         });
         db.Histories.Add(Entry(actorId, placementId, "Completion confirmed", null, new { serial, verifiedHours = facts.VerifiedHours, signed = true }, "Placement"));
+        await db.NotifyStudent(placement.StudentId, "tab-progress", "Your certificate is ready", placement.RoleTitle, ct);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { db.ChangeTracker.Clear(); return Outcome<CompletionView>.Fail(AccountFailure.Conflict, "This placement was changed by someone else. Reload and try again."); }
         db.ChangeTracker.Clear();

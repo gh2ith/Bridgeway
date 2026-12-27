@@ -30,6 +30,9 @@ public sealed class BridgewaySignInManager(
     public override async Task<BridgewayUser?> ValidateSecurityStampAsync(ClaimsPrincipal? principal)
     {
         var user = await base.ValidateSecurityStampAsync(principal);
-        return user is not null && await CanSignInAsync(user) ? user : null;
+        if (user is null || !await base.CanSignInAsync(user)) return null;
+        var status = await db.UserAccounts.AsNoTracking().Where(a => a.UserId == user.Id).Select(a => a.Status).FirstOrDefaultAsync();
+        if (status == "Suspended") Context.Items[Pages.NotFoundModel.StateKey] = "/account-suspended";
+        return status == "Active" ? user : null;
     }
 }

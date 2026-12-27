@@ -56,6 +56,8 @@
       find('#studentCvStatus').textContent = file
         ? `${file.fileName} · ${file.byteSize.toLocaleString()} bytes`
         : 'No CV selected.';
+      if (file) find('#studentCvStatus').textContent += file.indexed
+        ? ' · Used for matching' : ' · Select this CV again to include it in matches.';
       removeCv.hidden = !file;
       window.BridgewayKinetic?.cvState(zone, file);
     }
@@ -144,17 +146,26 @@
       status.textContent = 'Saving profile…';
       const saved = await run(async () => {
         render(await api.put(endpoint, {...draft, rowVersion: profile.rowVersion}));
+        window.dispatchEvent(new Event('bridgeway:matching-changed'));
         status.textContent = 'Profile saved.';
       });
       if (saved) window.BridgewayUX?.remember(form);
     });
 
-    async function changeCv(metadata) {
+    async function changeCv(file) {
       if (busy || !profile || needsReload) return;
-      cvFeedback.textContent = metadata ? 'Saving CV selection…' : 'Removing CV…';
-      pendingCv = metadata;
+      cvFeedback.textContent = file ? 'Reading CV for matching…' : 'Removing CV…';
+      pendingCv = file;
       await run(async () => {
-        const record = metadata ? await api.put(cvEndpoint, metadata) : await api.request('DELETE', cvEndpoint);
+        const content = file && await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = () => reject(new Error('Could not read the CV. Please select it again.'));
+          reader.readAsDataURL(file);
+        });
+        const record = file ? await api.put(cvEndpoint, {
+          fileName: file.name, byteSize: file.size, mediaType: file.type, content
+        }) : await api.request('DELETE', cvEndpoint);
         pendingCv = null;
         if (JSON.stringify(values(record)) === JSON.stringify(values(profile))) {
           render(record, true);
@@ -164,15 +175,21 @@
           renderCv(record.cv);
           conflict();
         }
-        cvFeedback.textContent = metadata ? 'CV selection saved.' : 'CV removed.';
+        window.dispatchEvent(new Event('bridgeway:matching-changed'));
+        cvFeedback.textContent = file ? 'CV saved for internship matching.' : 'CV removed.';
       }, cvFeedback);
     }
 
     function selectCv(file) {
       if (!file || busy || !profile || needsReload) return;
-      const metadata = {fileName: file.name, byteSize: file.size, mediaType: file.type};
       cvInput.value = '';
-      changeCv(metadata);
+      if (!file.size || file.size > 5 * 1024 * 1024 || !/\.(pdf|docx?)$/i.test(file.name)) {
+        pendingCv = null;
+        controls();
+        cvFeedback.textContent = 'Choose a nonempty PDF, DOC or DOCX up to 5 MB.';
+        return;
+      }
+      changeCv(file);
     }
     cvInput.addEventListener('change', () => selectCv(cvInput.files[0]));
     window.BridgewayKinetic?.cvDrop(zone, cvInput, selectCv);
@@ -180,7 +197,7 @@
     removeCv.addEventListener('click', async () => {
       if (await window.BridgewayUX.confirmAction({
         title: 'Remove CV selection?',
-        message: 'This clears the CV file details from your profile.',
+        message: 'This removes your CV from internship matching. Your saved skills will still be used.',
         action: 'Remove CV'
       })) changeCv(null);
     });

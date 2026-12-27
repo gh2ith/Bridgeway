@@ -73,8 +73,10 @@ Check 'the student sees the interview on the combined page, organised by the com
 $ivr = Put $st "/api/meetings/$($iv.Json.meetingId)/response" @{ rowVersion = $line[0].rowVersion; response = 'Confirm'; alternativeStartsAt = $null; note = $null }
 Check 'the student confirms the interview' ((Ok $ivr) -and $ivr.Json.status -eq 'Confirmed') $ivr.Body
 Check 'a student cannot decide on an application' ((Put $st "/api/company/applications/$appId/decision" @{ decision = 'Accepted' }).Status -eq 403)
-$acc = Put $co "/api/company/applications/$appId/decision" @{ decision = 'Accepted'; reason = $null }
-Check 'the company accepts' (Ok $acc) $acc.Body
+$acc = Put $co "/api/company/applications/$appId/decision" @{ decision = 'Offered'; reason = $null }
+Check 'the company sends an offer' (Ok $acc) $acc.Body
+$chosen = Put $st "/api/applications/$appId/offer" @{ decision = 'Accepted' }
+Check 'the student accepts' (Ok $chosen) $chosen.Body
 Check 'a company cannot activate a placement' ((Post $co "/api/applications/$appId/activate").Status -eq 404)
 $pl = Post $ca "/api/applications/$appId/activate"
 Check 'the college activates the placement with 8 draft weeks' ((Ok $pl) -and $pl.Json.totalWeeks -eq 8 -and $pl.Json.agreedHours -eq 120) $pl.Body

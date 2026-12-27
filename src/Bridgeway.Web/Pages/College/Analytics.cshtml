@@ -1,0 +1,51 @@
+@page "/College/Analytics"
+@model Bridgeway.Web.Pages.College.AnalyticsModel
+@{ Layout = null; }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>University analytics | Bridgeway</title>
+  <link rel="icon" href="~/assets/bridgeway-support-cap.svg">
+  <link rel="stylesheet" href="~/shared/css/college-analytics.css" asp-append-version="true">
+</head>
+<body>
+  <header><div class="wrap"><strong><img src="~/assets/bridgeway-support-cap.svg" alt="">Bridgeway</strong>
+    <a asp-page="/College/Dashboard">&larr; College dashboard</a></div></header>
+  <main class="wrap">
+    <p id="college">@Model.College</p>
+    <div class="line">
+      <h1>University analytics</h1>
+      <button id="download" disabled>Download PDF &darr;</button>
+    </div>
+    <p id="notice" role="status">Reports include a Bridgeway watermark and your college name.</p>
+    <noscript>Enable JavaScript to view and download reports.</noscript>
+    <div class="filters">
+      <label>Placement start year<select id="year"><option value="">All years</option></select></label>
+      <label>Department<select id="department"><option value="">All departments</option></select></label>
+      <label>Compare by<select id="group"><option value="department">Department</option><option value="company">Host company</option></select></label>
+      <button id="reset">Reset filters</button>
+    </div>
+    <section id="metrics" aria-label="Placement totals" aria-live="polite"></section>
+    <section class="panel">
+      <h2>Placement outcomes</h2>
+      <div id="distribution" aria-hidden="true"></div>
+      <div id="legend"></div>
+      <p>Completion rate is the share of all selected placements that have been completed. A student may have multiple placements.</p>
+    </section>
+    <section class="panel">
+      <h2 id="comparison">Department comparison</h2>
+      <p id="empty" hidden>No placements match these filters. Try another year or department.</p>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="comparison">
+        <table aria-labelledby="comparison">
+          <thead><tr><th id="dimension">Department</th><th>Placements</th><th>Active</th><th>Completed</th><th>Ended early</th><th>Verified hours</th><th>Certificates</th><th>Completion rate</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="application/json" id="cohorts">@Json.Serialize(Model.Cohorts)</script>
+  <script src="~/shared/js/college-analytics.js" asp-append-version="true"></script>
+</body>
+</html>

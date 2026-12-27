@@ -277,7 +277,7 @@ public sealed class AttendanceService(BridgewayDbContext db)
 
     private static DateTime Truncate(DateTime value) => new(value.Ticks - value.Ticks % TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
 
-    private static DateOnly AmmanToday(DateTime utc)
+    internal static DateOnly AmmanToday(DateTime utc)
     {
         foreach (var id in new[] { "Jordan Standard Time", "Asia/Amman" })
         {

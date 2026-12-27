@@ -6,13 +6,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bridgeway.Web.Services.Accounts;
 
-public sealed record CvView(Guid FileId, string FileName, long ByteSize, DateTime SelectedAt);
+public sealed record CvView(Guid FileId, string FileName, long ByteSize, DateTime SelectedAt, bool Indexed = false);
 public sealed record StudentProfileView(
     Guid StudentId, string FullName, string Email, string? Phone, string StudentNumber, string Faculty, string Department, string StudyYear, decimal Gpa,
     string? DisplayName, string? ProfilePhone, string? Bio, IReadOnlyList<string> Skills, CvView? Cv, DateTime? ProfileUpdatedAt, string RowVersion);
 /// <summary>The details a student edits themselves. Their name, student ID, faculty and GPA are managed by the college.</summary>
 public sealed record UpdateStudentProfileRequest(string RowVersion, string? DisplayName, string? ProfilePhone, string? Bio, IReadOnlyList<string> Skills);
-public sealed record CvInput(string FileName, long ByteSize, string? MediaType);
+public sealed record CvInput(string FileName, long ByteSize, string? MediaType, byte[]? Content = null);
 
 public sealed record CompanyProfileView(Guid CompanyId, string Name, string ReferenceCode, string? City, string? Address, string? Phone, string? Website, string? Industry, string? About, string RowVersion);
 public sealed record UpdateCompanyProfileRequest(string RowVersion, string Name, string City, string Address, string Phone, string? Website, string? Industry, string? About);
@@ -24,14 +24,13 @@ public sealed record UpdateCollegeProgramRequest(string RowVersion, int Required
 public sealed record SeenBody(string Section, string Version);
 
 /// <summary>
-/// Profiles and personal settings. A student edits their own profile, skills and CV selection: the CV records only the file's
-/// name, type and size, with no contents and no analysis, and nothing here produces a match score. Skills are copied into an
-/// application when it is submitted. Preferences and the "unseen activity" markers belong to each viewer. A company edits its
+/// Students can supply a CV for private matching. Only metadata and term fingerprints are retained.
+/// Skills are copied into an application when it is submitted. Preferences and the "unseen activity" markers belong to each viewer. A company edits its
 /// own profile, and a college administrator edits the college's single training program, which affects only applications made
 /// afterwards: existing applications and placements keep the program they were made under. Every method takes the acting
 /// account's id from the signed-in session.
 /// </summary>
-public sealed class ProfileService(BridgewayDbContext db)
+public sealed class ProfileService(BridgewayDbContext db, IConfiguration? configuration = null)
 {
     private const string NotAllowed = "You do not have access to this.";
     private const string Changed = "This record was changed by someone else. Reload and try again.";
@@ -69,7 +68,7 @@ public sealed class ProfileService(BridgewayDbContext db)
         return await SaveStudentAsync(actorId, ct);
     }
 
-    /// <summary>Records the CV the student selects. Only its name, type and size are kept; it cannot be analysed and earlier selections stay as file rows.</summary>
+    /// <summary>Records the CV the student selects. Legacy clients may submit just the metadata.</summary>
     public async Task<Outcome<StudentProfileView>> SelectCvAsync(Guid actorId, CvInput cv, CancellationToken ct = default)
     {
         if (await ActorAsync(actorId, ct) is not { Role: "Student" }) return Outcome<StudentProfileView>.Fail(AccountFailure.Forbidden, NotAllowed);
@@ -79,8 +78,16 @@ public sealed class ProfileService(BridgewayDbContext db)
         var student = await db.Students.FirstAsync(s => s.UserId == actorId, ct);
         var media = name.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) ? "application/pdf" : name.EndsWith(".docx", StringComparison.OrdinalIgnoreCase) ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/msword";
         var file = new FileAsset { FileId = Guid.NewGuid(), OwnerId = actorId, Purpose = "Cv", FileName = name, MediaType = media, ByteSize = cv.ByteSize };
+        if (cv.Content is { } bytes)
+        {
+            if (bytes.Length != cv.ByteSize || await CvReader.ReadIndexAsync(name, bytes, file.FileId, configuration, ct) is not { } terms)
+                return Outcome<StudentProfileView>.Fail(AccountFailure.Invalid,
+                    "We could not read this CV. Choose an unlocked document with selectable text, up to 30 PDF pages.");
+            file.Content = terms;
+            file.StorageProvider = InternshipMatcher.Provider;
+        }
+        await RemoveCvIndexAsync(student.CvFileId, actorId, ct);
         db.FileAssets.Add(file);
-        await db.SaveChangesAsync(ct);
         student.CvFileId = file.FileId; student.ProfileUpdatedAt = DateTime.UtcNow;
         return await SaveStudentAsync(actorId, ct);
     }
@@ -89,8 +96,20 @@ public sealed class ProfileService(BridgewayDbContext db)
     {
         if (await ActorAsync(actorId, ct) is not { Role: "Student" }) return Outcome<StudentProfileView>.Fail(AccountFailure.Forbidden, NotAllowed);
         var student = await db.Students.FirstAsync(s => s.UserId == actorId, ct);
+        await RemoveCvIndexAsync(student.CvFileId, actorId, ct);
         student.CvFileId = null; student.ProfileUpdatedAt = DateTime.UtcNow;
         return await SaveStudentAsync(actorId, ct);
+    }
+
+    private async Task RemoveCvIndexAsync(Guid? id, Guid owner, CancellationToken ct)
+    {
+        if (id is null) return;
+        var previous = await db.FileAssets.SingleOrDefaultAsync(f => f.FileId == id && f.OwnerId == owner
+            && f.Purpose == "Cv" && f.StorageProvider == InternshipMatcher.Provider, ct);
+        if (previous is null) return;
+        previous.Content = null;
+        previous.StorageProvider = null;
+        previous.RemovedAt = DateTime.UtcNow;
     }
 
     // ---- company ----
@@ -224,7 +243,7 @@ public sealed class ProfileService(BridgewayDbContext db)
         if (row.s.CvFileId is { } fileId)
         {
             var f = await db.FileAssets.AsNoTracking().FirstAsync(x => x.FileId == fileId, ct);
-            cv = new CvView(f.FileId, f.FileName, f.ByteSize, f.CreatedAt);
+            cv = new CvView(f.FileId, f.FileName, f.ByteSize, f.CreatedAt, f.StorageProvider == InternshipMatcher.Provider);
         }
         return new StudentProfileView(row.s.StudentId, row.FullName, row.Email, row.Phone, row.s.StudentNumber, row.s.Faculty, row.s.Department, row.s.StudyYear, row.s.Gpa,
             row.s.DisplayName, row.s.ProfilePhone, row.s.Bio, JsonSerializer.Deserialize<List<string>>(row.s.SkillsJson) ?? [], cv, row.s.ProfileUpdatedAt, Convert.ToBase64String(row.s.RowVersion));

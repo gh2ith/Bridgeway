@@ -78,7 +78,7 @@
           notice.textContent = '';
           info.replaceChildren(A(E('section', null, 'journal-empty'), icon('journal-bookmark'),
             E('h2', 'My training'),
-            muted('No active placement yet. Your training starts after a company accepts your application and your college activates it.')));
+            muted('No active placement yet. Your training starts after you accept an offer and your college activates it.')));
         }
       } catch (error) {
         displayLoadError(error);
