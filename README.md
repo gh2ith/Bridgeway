@@ -2,6 +2,8 @@
 
 Bridgeway manages college internships from application through training and certification. It provides workspaces for students, host companies, academic supervisors, college administrators, and platform administrators.
 
+[**Download the presentation (ZIP)**](https://github.com/gh2ith/Bridgeway/raw/main/docs/presentation/Bridgeway-Presentation.zip) · [Presentation controls](#presentation) · [Run locally](#run-locally)
+
 ## What it covers
 
 - Companies publish internship listings for platform approval, review applications, and schedule interviews.
@@ -9,6 +11,20 @@ Bridgeway manages college internships from application through training and cert
 - Companies submit weekly training reports and final evaluations. Academic supervisors verify reported hours and submit a separate academic assessment.
 - College administrators manage training requirements, supervisor assignments, placements, and certificate issuance.
 - The platform includes QR attendance, academic meetings, and routed support tickets.
+
+## Presentation
+
+The original 13-scene presentation follows an internship from application to certification. Extract the ZIP and open `Bridgeway-Presentation.html` in a desktop browser. It runs offline without the application or database.
+
+| Key | Action |
+| --- | --- |
+| Right arrow or Space | Advance one step |
+| Left arrow | Go back one step |
+| O / Esc | Open or close the scene overview |
+| F | Toggle full screen |
+| N | Show or hide speaker notes |
+| M | Toggle sound |
+| B | Blank or restore the screen |
 
 ## Technology
 
