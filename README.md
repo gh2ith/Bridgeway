@@ -13,7 +13,7 @@ One shared record for the whole college internship, from the first listing to th
 
 ![.NET 10](https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white) ![Razor Pages](https://img.shields.io/badge/Razor_Pages-1D4ED8?style=for-the-badge) ![EF Core 10](https://img.shields.io/badge/EF_Core_10-6366F1?style=for-the-badge) ![SQL Server](https://img.shields.io/badge/SQL_Server-B91C1C?style=for-the-badge) ![Clerk](https://img.shields.io/badge/Clerk_sign--in-0F172A?style=for-the-badge)
 
-[**Read the documentation**](docs/graduation-project/Bridgeway-Project-Documentation.pdf) &nbsp;•&nbsp; [**Download the presentation**](https://github.com/gh2ith/bridge/raw/main/docs/graduation-project/Bridgeway-Presentation.zip) &nbsp;•&nbsp; [**Run it**](#run-it)
+[**Read the documentation**](docs/graduation-project/Bridgeway-Project-Documentation.pdf) &nbsp;•&nbsp; [**Download the presentation**](https://github.com/gh2ith/Bridgeway/raw/main/docs/presentation/Bridgeway-Presentation.zip) &nbsp;•&nbsp; [**Run it**](#run-it)
 
 </div>
 
@@ -21,16 +21,16 @@ One shared record for the whole college internship, from the first listing to th
 
 ## Why it exists
 
-A college must know that a student really completed the training. But the student, the company and the supervisor each hold a different piece of the proof, often in emails, spreadsheets and paper forms. Problems show up at the end, when they are hard to fix.
+When students submit work by email, companies track hours in spreadsheets and supervisors sign paper forms, a missing report can go unnoticed until graduation.
 
-Bridgeway keeps one record per internship. The company reports each week, the supervisor verifies its hours once, and the server checks the role and the current step before it saves anything.
+Bridgeway keeps the evidence in one internship record. Students submit their work, companies report each week, and academic supervisors verify the hours. Everyone can see what still needs attention.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/graduation-project/media/journey-dark.svg">
   <img src="docs/graduation-project/media/journey-light.svg" width="100%" alt="The journey in eight steps across a bridge: create listing, approve, apply, accept, train weekly, verify hours, sign off, certificate.">
 </picture>
 
-## Four rules hold it up
+## How an internship works
 
 These scenes come from the [project presentation](#documentation-and-presentation).
 
@@ -42,7 +42,7 @@ These scenes come from the [project presentation](#documentation-and-presentatio
   <img src="docs/graduation-project/media/1-company-decides.webp" width="100%" alt="Seven pending applications stand in a row. The company picks one, it turns to Accepted, and the others fall.">
 </picture>
 <h3>1. The company decides</h3>
-Students can apply to several internships. Only the host company accepts or rejects, and one yes closes the student's other pending applications.
+Students can apply to several internships. Only the host company accepts or rejects, and company acceptance closes the student's other pending applications.
 </td>
 <td width="50%" valign="top">
 <picture>
@@ -85,7 +85,7 @@ The company evaluates, the supervisor assesses, and the college confirms from a 
 
 Each college sets its own required hours and minimum weeks. The 8 weeks and 120 hours in the pictures are one example.
 
-## The real screens
+## Inside Bridgeway
 
 Taken from the running application, with invented names and test data.
 
@@ -118,14 +118,13 @@ The full diagrams (workflow, use cases, sequence and database) are in the [docum
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), SQL Server, and a free [Clerk](https://clerk.com/docs) development instance.
 
-> [!IMPORTANT]
-> The server code (API, database and sign-in) is on the [`backend-v3`](https://github.com/gh2ith/bridge/tree/backend-v3) branch. The `main` branch has the Razor interface and the documents.
+The `main` branch includes the Razor interface, API and database migrations.
 
 **1. Get the code**
 
 ```bash
-git clone -b backend-v3 https://github.com/gh2ith/bridge.git
-cd bridge
+git clone https://github.com/gh2ith/Bridgeway.git
+cd Bridgeway
 dotnet tool restore
 ```
 
@@ -133,6 +132,7 @@ dotnet tool restore
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:BridgewayApp" "Server=localhost;Database=Bridgeway;Trusted_Connection=True;TrustServerCertificate=True" --project src/Bridgeway.Web
+dotnet user-secrets set "Clerk:Origin" "http://localhost:8081" --project src/Bridgeway.Web
 dotnet user-secrets set "Clerk:Issuer" "<your Clerk Frontend API URL>" --project src/Bridgeway.Web
 dotnet user-secrets set "Clerk:PublishableKey" "<your publishable key>" --project src/Bridgeway.Web
 dotnet user-secrets set "Clerk:SecretKey" "<your secret key>" --project src/Bridgeway.Web
@@ -146,11 +146,11 @@ dotnet run --project tools/BootstrapPlatformAdmin
 dotnet run --project src/Bridgeway.Web --launch-profile Bridgeway
 ```
 
-Open **http://localhost:8081**. There is no public sign-up: administrators create every account.
+Open [Bridgeway locally](http://localhost:8081). Administrators create all accounts.
 
 ## Test results
 
-Checked on 25 December 2026 with temporary databases and invented accounts. These runs used the newest development version, which is not published here yet.
+These results are from a development build tested on 25 December 2026 with temporary databases and test accounts. They do not describe a fresh run against `main`.
 
 | Check | Passed | Failed | Note |
 | --- | ---: | ---: | --- |
@@ -165,8 +165,9 @@ Live sign-in, speed and heavy use were not part of these runs. Section 5 of the 
 
 | Status | Features |
 | --- | --- |
-| **On `backend-v3`** | Accounts, partnerships, listings, applications, interviews, weekly training, QR attendance, meetings, support tickets, evaluations and certificates |
-| **Built, not published here yet** | Drawn or typed signatures, CV matching, help chat, course catalog with test checkout |
+| **On `main`** | Accounts, partnerships, listings, applications, interviews, weekly training, QR attendance, meetings, support tickets, evaluations, signatures and certificates |
+| **Optional** | Bridgeway Help uses a separate local llama.cpp model server |
+| **Development build** | CV matching and course checkout with simulated payments |
 | **Next** | Update two packages with security warnings, repair the outdated tests, deploy, send workflow notifications |
 
 ## Documentation and presentation
@@ -175,10 +176,10 @@ Live sign-in, speed and heavy use were not part of these runs. Section 5 of the 
 | --- | --- |
 | [Project documentation (PDF)](docs/graduation-project/Bridgeway-Project-Documentation.pdf) | Requirements, design, diagrams, testing and user guide. Opens in GitHub. |
 | [Project documentation (Word)](docs/graduation-project/Bridgeway-Project-Documentation.docx) | The same document, editable |
-| [Presentation (ZIP)](https://github.com/gh2ith/bridge/raw/main/docs/graduation-project/Bridgeway-Presentation.zip) | The animated 3D deck in one HTML file. Unzip it and open it in a desktop browser. It works offline. |
+| [Presentation (ZIP)](https://github.com/gh2ith/Bridgeway/raw/main/docs/presentation/Bridgeway-Presentation.zip) | Extract the ZIP and open `Bridgeway-Presentation.html` in a desktop browser. The original 13-scene deck runs offline. |
 | [Workflow rules](AGENTS.md) | Who may do what, and when. Read this before you change any behavior. |
-| [Application guide](https://github.com/gh2ith/bridge/blob/backend-v3/src/Bridgeway.Web/README.md) | Routes, settings and sign-in setup, from the `backend-v3` branch |
-| [Static reference](docs/static-reference.md) | The original HTML version kept in `pages/`, `shared/` and `assets/` |
+| [Application guide](src/Bridgeway.Web/README.md) | Routes, configuration and Clerk sign-in |
+| [Project overview](MASTERPIECE.md) | Internship workflow and responsibilities for each role |
 
 <details>
 <summary><b>Presentation keys</b></summary>
