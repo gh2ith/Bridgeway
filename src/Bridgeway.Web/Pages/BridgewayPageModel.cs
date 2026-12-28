@@ -24,6 +24,7 @@ public abstract class BridgewayPageModel(string pageKey) : PageModel
         ["admin-register-student"] = new("admin-register-student", "Register New Student (Admin) | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-admin-register-student", "admin"),
         ["early-warning"] = new("early-warning", "Early warning | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-supervisor-dashboard", "supervisor"),
         ["supervisor-dashboard"] = new("supervisor-dashboard", "Academic Supervisor Portal | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-supervisor-dashboard", "supervisor"),
+        ["platform-activity"] = new("platform-activity", "Audit log | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-admin platform-rework", "page-platform-admin", "platform_admin"),
         ["platform-admin"] = new("platform-admin", "Platform Admin | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-admin platform-rework", "page-platform-admin", "platform_admin"),
         ["database-reference"] = new("database-reference", "Database reference | Bridgeway", "", "", ""),
         ["database-reference-v3"] = new("database-reference-v3", "Compact database reference | Bridgeway", "", "", ""),

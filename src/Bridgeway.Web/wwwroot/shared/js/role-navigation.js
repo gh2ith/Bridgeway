@@ -62,6 +62,7 @@
       ['Colleges', 'mortarboard', 'platform-colleges'],
       ['Issues', 'chat-left-text', 'platform-issues'],
       ['Partnerships', 'link-45deg', 'platform-partnerships'],
+      ['Audit log', 'clock-history', null, '/Platform/Activity'],
       ['Student register', 'people', 'platform-students'],
       ['Listing review', 'file-check', 'platform-publications']
     ] }

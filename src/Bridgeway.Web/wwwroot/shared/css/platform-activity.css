@@ -1,22 +1,84 @@
-body { margin: auto; max-width: 1200px; padding: 0 5vw 4rem; font: 15px/1.55 system-ui,sans-serif; color:#172640; background:#f5f8fd }
-header,nav { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:1.5rem 0 }
-header { border-bottom:1px solid #dce4ef }
-header strong { font-size:20px }
-header a { margin-left:auto }
-a { color:#1d4ed8; font-weight:600; text-underline-offset:4px }
-nav a { padding:10px 16px; border-radius:10px; text-decoration:none }
-nav a:hover { background:#dbeafe }
-nav [aria-current] { background:#2155ce; color:white }
-h1 { letter-spacing:-.04em; margin:0 }
-p { color:#506078; margin:.5rem 0 1.5rem }
-section { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:14px; margin-bottom:20px }
-section div,.scroll { background:white; border:1px solid #dce4ef; border-radius:16px }
-section div { padding:20px }
-section strong { display:block; font-size:26px; color:#1d4ed8 }
-.scroll { overflow:auto; margin-bottom:16px }
-table { border-collapse:collapse; width:100%; font-size:14px; font-variant-numeric:tabular-nums }
-th,td { text-align:left; padding:16px; border-bottom:1px solid #edf1f7; min-width:96px }
-th { color:#475976; background:#f0f5fc }
-code { overflow-wrap:anywhere; font-size:12px }
-span { color:#06634a; background:#dcfce7; padding:4px 9px; border-radius:12px; white-space:nowrap }
-.failed { background:#fee2e2; color:#991b1b }
+.platform-activity {
+  min-width: 0;
+  width: 100%;
+  color: var(--bw-text);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.platform-activity nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.platform-activity nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 16px;
+  color: var(--bw-text-secondary);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+}
+.platform-activity nav a:hover { background: var(--bw-bg-alt); }
+.platform-activity .activity-tabs { border-bottom: 1px solid var(--bw-border); }
+.platform-activity .activity-tabs a { border-radius: 8px 8px 0 0; }
+.platform-activity .activity-tabs [aria-current] {
+  color: var(--bw-primary);
+  box-shadow: inset 0 -3px var(--bw-primary);
+}
+.platform-activity p { margin: 16px 0 20px; color: var(--bw-text-secondary); }
+.activity-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.activity-totals div, .activity-scroll {
+  border: 1px solid var(--bw-border);
+  border-radius: 14px;
+  background: var(--bw-surface);
+}
+.activity-totals div { padding: 16px; color: var(--bw-text-secondary); overflow-wrap: anywhere; }
+.activity-totals strong { display: block; margin-top: 6px; font-size: 24px; color: var(--bw-text); }
+.activity-scroll { overflow-x: auto; margin-bottom: 16px; }
+.activity-scroll table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.activity-scroll :is(th,td) { text-align: start; padding: 14px 16px; min-width: 110px; }
+.activity-scroll th { background: var(--bw-bg-alt); color: var(--bw-text-secondary); white-space: nowrap; }
+.activity-scroll td { border-top: 1px solid var(--bw-border); overflow-wrap: anywhere; }
+.activity-scroll td:first-child { white-space: nowrap; }
+.activity-scroll code { font-size: 12px; }
+.activity-scroll td span {
+  white-space: nowrap;
+  color: var(--product-success);
+  background: var(--product-success-soft);
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-weight: 500;
+}
+.activity-scroll .failed { background: var(--product-danger-soft); color: var(--product-danger); }
+.platform-activity .activity-pages a { color: var(--bw-primary); border: 1px solid var(--bw-border); }
+.platform-activity :focus-visible { outline: 2px solid var(--bw-primary); outline-offset: 2px; }
+@media (max-width: 540px) {
+  .activity-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .activity-totals div { padding: 12px; }
+  .activity-totals strong { font-size: 20px; }
+}
+@media (max-width: 760px) {
+  .activity-scroll thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .activity-scroll :is(table, tbody, tr) { display: block; }
+  .activity-scroll tr { padding: 12px 14px; }
+  .activity-scroll tr + tr { border-top: 1px solid var(--bw-border); }
+  .activity-scroll td { display: block; padding: 5px 0; border: 0; white-space: normal; }
+  .activity-scroll td[data-label] {
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
+    white-space: normal;
+  }
+  .activity-scroll td[data-label]::before { content: attr(data-label); color: var(--bw-text-secondary); font-weight: 500; }
+  .activity-scroll td span { justify-self: start; }
+}

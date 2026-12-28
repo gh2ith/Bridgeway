@@ -1,64 +1,59 @@
 @page "/Platform/Activity"
 @model Bridgeway.Web.Pages.Platform.ActivityModel
 @{
-    Layout = null;
+    Layout = "_PlatformLayout";
     var title = Model.Ai ? "AI usage" : "Audit log";
+    ViewData["PageTitle"] = title + " | Bridgeway";
 }
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@title | Bridgeway</title>
-<link rel="stylesheet" href="~/shared/css/platform-activity.css" asp-append-version="true">
-</head>
-<body>
-<header><strong>Bridgeway</strong> / Platform Admin <a href="/Platform/Dashboard">Back to dashboard</a></header>
-<main>
-<nav><a href="/Platform/Activity" aria-current="@(!Model.Ai ? "page" : null)">Audit log</a>
-<a href="?ai=true" aria-current="@(Model.Ai ? "page" : null)">AI usage</a></nav>
-<h1>@title</h1>
-@if (Model.Ai)
-{
-    var total = Model.Days.Sum(d => d.Requests);
-    var month = Model.Days.Where(d => d.Day.Year == Model.Today.Year && d.Day.Month == Model.Today.Month);
-    <p>Daily chat totals in UTC. No conversations, messages or user identifiers are stored in these statistics.</p>
-    <section>
-        <div>All requests<strong>@total.ToString("N0")</strong></div>
-        <div>This month<strong>@month.Sum(d => d.Requests).ToString("N0")</strong></div>
-        <div>Today<strong>@Model.Days.Where(d => d.Day == Model.Today).Sum(d => d.Requests).ToString("N0")</strong></div>
-        <div>Average response<strong>@(total == 0 ? "—" : $"{Model.Days.Sum(d => d.DurationMs) / total:N0} ms")</strong></div>
-    </section>
-    <div class="scroll"><table>
-    <thead><tr><th>Day</th><th>Requests</th><th>Successful</th><th>Failed</th><th>Average time</th><th>Reported tokens</th></tr></thead>
-    <tbody>
-    @foreach (var day in Model.Days)
-    {
-        <tr><td>@day.Day.ToString("yyyy-MM-dd")</td><td>@day.Requests</td><td>@(day.Requests - day.Failures)</td>
-        <td>@day.Failures</td><td>@(day.DurationMs / Math.Max(day.Requests, 1)) ms</td>
-        <td>@(day.MeteredRequests == 0 ? "—" : $"{day.Tokens:N0} ({day.MeteredRequests} requests)")</td></tr>
-    }
-    @if (total == 0) { <tr><td colspan="6">No chat requests recorded yet.</td></tr> }
-    </tbody></table></div>
-    <p>Failures include rejected requests. Token totals include only requests with usage reported by the model.</p>
+@section PageStyles {
+    <link rel="stylesheet" href="~/shared/css/platform-activity.css" asp-append-version="true">
 }
-else
-{
-    <p>Recorded workflow events and failed changes submitted by signed-in users. Times are in UTC.</p>
-    <div class="scroll"><table>
-    <thead><tr><th>Time</th><th>Account</th><th>Action</th><th>Record ID</th><th>Result</th></tr></thead>
-    <tbody>
-    @foreach (var e in Model.Entries)
-    {
-        <tr><td>@e.At.ToString("yyyy-MM-dd HH:mm:ss")</td><td>@e.Actor</td><td>@e.Action</td><td><code>@(e.Target?.ToString() ?? "—")</code></td>
-        <td>@if (e.Status == 0) { <span>Success</span> } else { <span class="failed">Failed (@e.Status)</span> }</td></tr>
-    }
-    @if (Model.Entries.Count == 0) { <tr><td colspan="5">No events on this page.</td></tr> }
-    </tbody></table></div>
-    <nav>
-    @if (Model.Current > 1) { <a href="?p=@(Model.Current - 1)">Newer events</a> }
-    @if (Model.More) { <a href="?p=@(Model.Current + 1)">Older events</a> }
+<div class="company-page-heading"><h1>@title</h1></div>
+<div class="platform-activity">
+    <nav class="activity-tabs" aria-label="Activity views">
+        <a asp-page="/Platform/Activity" aria-current="@(!Model.Ai ? "page" : null)">Audit log</a>
+        <a asp-page="/Platform/Activity" asp-route-ai="true" aria-current="@(Model.Ai ? "page" : null)">AI usage</a>
     </nav>
-}
-</main>
-</body></html>
+    @if (Model.Ai)
+    {
+        var total = Model.Days.Sum(d => d.Requests);
+        var month = Model.Days.Where(d => d.Day.Year == Model.Today.Year && d.Day.Month == Model.Today.Month);
+        <p>Daily chat totals in UTC. No conversations, messages or user identifiers are stored in these statistics.</p>
+        <section class="activity-totals" aria-label="Chat request statistics">
+            <div>All requests<strong>@total.ToString("N0")</strong></div>
+            <div>This month<strong>@month.Sum(d => d.Requests).ToString("N0")</strong></div>
+            <div>Today<strong>@Model.Days.Where(d => d.Day == Model.Today).Sum(d => d.Requests).ToString("N0")</strong></div>
+            <div>Average response<strong>@(total == 0 ? "—" : $"{Model.Days.Sum(d => d.DurationMs) / total:N0} ms")</strong></div>
+        </section>
+        <div class="activity-scroll" role="region" aria-label="@title" tabindex="0"><table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Requests</th><th scope="col">Successful</th><th scope="col">Failed</th><th scope="col">Average time</th><th scope="col">Reported tokens</th></tr></thead>
+        <tbody>
+        @foreach (var day in Model.Days)
+        {
+            <tr><td data-label="Day">@day.Day.ToString("yyyy-MM-dd")</td><td data-label="Requests">@day.Requests</td><td data-label="Successful">@(day.Requests - day.Failures)</td>
+            <td data-label="Failed">@day.Failures</td><td data-label="Average time">@(day.DurationMs / Math.Max(day.Requests, 1)) ms</td>
+            <td data-label="Reported tokens">@(day.MeteredRequests == 0 ? "—" : $"{day.Tokens:N0} ({day.MeteredRequests} requests)")</td></tr>
+        }
+        @if (total == 0) { <tr><td colspan="6">No chat requests recorded yet.</td></tr> }
+        </tbody></table></div>
+        <p>Failures include rejected requests. Token totals include only requests with usage reported by the model.</p>
+    }
+    else
+    {
+        <p>Recorded workflow events and failed changes submitted by signed-in users. Times are in UTC.</p>
+        <div class="activity-scroll" role="region" aria-label="@title" tabindex="0"><table>
+        <thead><tr><th scope="col">Time</th><th scope="col">Account</th><th scope="col">Action</th><th scope="col">Record ID</th><th scope="col">Result</th></tr></thead>
+        <tbody>
+        @foreach (var e in Model.Entries)
+        {
+            <tr><td data-label="Time">@e.At.ToString("yyyy-MM-dd HH:mm:ss")</td><td data-label="Account">@e.Actor</td><td data-label="Action">@e.Action</td><td data-label="Record ID"><code>@(e.Target?.ToString() ?? "—")</code></td>
+            <td data-label="Result">@if (e.Status == 0) { <span>Success</span> } else { <span class="failed">Failed (@e.Status)</span> }</td></tr>
+        }
+        @if (Model.Entries.Count == 0) { <tr><td colspan="5">No events on this page.</td></tr> }
+        </tbody></table></div>
+        <nav class="activity-pages" aria-label="Audit log pages">
+        @if (Model.Current > 1) { <a href="?p=@(Model.Current - 1)">Newer events</a> }
+        @if (Model.More) { <a href="?p=@(Model.Current + 1)">Older events</a> }
+        </nav>
+    }
+</div>
