@@ -45,6 +45,7 @@ builder.Services.AddScoped<Bridgeway.Web.Services.Training.TrainingService>();
 builder.Services.AddScoped<Bridgeway.Web.Services.Training.CompletionService>();
 builder.Services.AddScoped<Bridgeway.Web.Services.Training.AttendanceService>();
 builder.Services.AddScoped<Bridgeway.Web.Services.Dashboard.DashboardService>();
+builder.Services.AddCourseCheckout(builder.Configuration);
 builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerificationToken");
 builder.Services.AddHttpClient("BridgewayChat", client => client.Timeout = Timeout.InfiniteTimeSpan);
 if (builder.Environment.IsDevelopment())
@@ -138,6 +139,8 @@ app.MapListingApi();
 app.MapApplicationApi();
 app.MapNotificationApi();
 app.MapTrainingApi();
+app.MapCourseApi();
+app.MapCourseCheckoutApi();
 app.MapCompletionApi();
 app.MapAttendanceApi();
 app.MapMeetingApi();
