@@ -1,0 +1,35 @@
+<div class="catalog-bar">
+  <div><h2>Course catalog</h2><p>Only published courses appear in the student portal.</p></div>
+  <button type="button" class="cycle-button is-primary" id="addCourse">+ Add course</button>
+</div>
+<p id="catalogNotice" role="status"></p>
+<div id="courseRows"></div>
+<dialog id="courseEditor" aria-labelledby="editorHeading">
+  <form>
+    <header><h2 id="editorHeading">Add course</h2><button type="button" data-cancel aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button></header>
+    <div class="catalog-fields platform-form-body">
+      <label><span>Course title</span><input name="title" required maxlength="160" autofocus></label>
+      <label><span>Category</span><input name="category" required maxlength="100"></label>
+      <label><span>Description</span><textarea name="description" required maxlength="4000" rows="3"></textarea></label>
+      <div class="catalog-pair">
+        <label><span>Price (JOD)</span><input name="price" type="number" min="0" step="0.001" placeholder="Not set"></label>
+        <label><span>Visibility</span><select name="status"><option>Draft</option><option>Published</option></select></label>
+      </div>
+      <small>Leave the price blank to show “Price pending”. Enter 0 for a free course.</small>
+      <h3>Course outline</h3>
+      <div id="courseTopics"></div>
+      <button class="cycle-button" type="button" id="addTopic">+ Add topic</button>
+    </div>
+    <p role="alert"></p>
+    <footer><button class="cycle-button" type="button" data-cancel>Cancel</button>
+      <button type="submit" class="cycle-button is-primary">Save course</button></footer>
+  </form>
+</dialog>
+<dialog id="removeCourse" aria-labelledby="deleteHeading">
+  <form>
+    <header><h2 id="deleteHeading">Delete course?</h2></header>
+    <p class="delete-message"></p><p role="alert"></p>
+    <footer><button type="button" class="cycle-button" data-cancel autofocus>Cancel</button>
+      <button type="submit" class="cycle-button">Delete course</button></footer>
+  </form>
+</dialog>

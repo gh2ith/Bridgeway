@@ -60,6 +60,7 @@
       ['Overview', 'grid', 'platform-overview'],
       ['Companies', 'buildings', 'platform-companies'],
       ['Colleges', 'mortarboard', 'platform-colleges'],
+      ['Courses', 'journal-bookmark', 'platform-courses'],
       ['Issues', 'chat-left-text', 'platform-issues'],
       ['Partnerships', 'link-45deg', 'platform-partnerships'],
       ['Audit log', 'clock-history', null, '/Platform/Activity'],

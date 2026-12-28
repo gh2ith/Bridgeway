@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'platform-companies':['Company accounts','Create accounts, maintain contact details, and manage company access.'],
     'platform-colleges':['College accounts','Manage college details and their administrator accounts.'],
     'platform-partnerships':['Partnerships','Connect colleges and companies for internship opportunities.'],
+    'platform-courses':['Courses','Manage course outlines, prices and student visibility.'],
     'platform-issues':['Support','Follow conversations and resolve requests across the platform.']
   };
   const orgName = id => organizations.find(org => org.id === id)?.name || 'Organization';
