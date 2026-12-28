@@ -2,6 +2,7 @@
 @model Bridgeway.Web.Pages.Platform.DashboardModel
 @{ Layout = "_Layout"; }
 @section Head {
+<link rel="stylesheet" href="/page-assets/platform-admin/courses.css" asp-append-version="true">
 <script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
 <script src="/shared/js/portal-theme-init.js"></script>
   
@@ -62,10 +63,12 @@
 <p class="platform-empty" data-empty="platform-partnerships" role="status" hidden>No matching records.</p>
 
 </div></section>
+<section class="bw-tab-panel" id="platform-courses"><partial name="_Courses" /></section>
 <section class="bw-tab-panel" id="platform-issues"></section></main></div>
 <!-- Company and college accounts use the shared administrator account editor. -->
 
 @section Scripts {
+<script defer src="/page-assets/platform-admin/courses.js" asp-append-version="true"></script>
 <script src="/shared/js/portal.js?v=shared-nav-1" asp-append-version="true"></script>
 
   <script src="/shared/js/navigation.js?v=shared-nav-1"></script><script src="/page-assets/platform-admin/platform-admin.js?v=partnership-links-1" asp-append-version="true"></script>  <script src="/shared/js/portal-navigation.js?v=compact-tools-2"></script><script src="/shared/js/account-security.js?v=2"></script><script src="/shared/js/enhancements.js" asp-append-version="true"></script>

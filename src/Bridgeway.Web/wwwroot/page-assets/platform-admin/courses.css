@@ -1,0 +1,46 @@
+#platform-courses { color:var(--bw-text); }
+#platform-courses :is(.catalog-bar,header,footer,.catalog-actions) { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+#platform-courses :is(p,small) { color:var(--bw-text-secondary); line-height:1.6; margin:4px 0; }
+#platform-courses :is(h2,h3) { margin:0; font-weight:600; letter-spacing:-.025em; overflow-wrap:anywhere; }
+#platform-courses h2 { font-size:22px; }
+#platform-courses h3 { font-size:17px; }
+#platform-courses button { cursor:pointer; min-height:40px; }
+#platform-courses button:disabled { opacity:.6; cursor:wait; }
+#courseRows { margin-top:20px; border-radius:16px; background:var(--bw-surface); }
+#courseRows article { display:grid; grid-template-columns:minmax(0,1fr) 108px minmax(120px,auto) auto; align-items:center; gap:20px; padding:24px; overflow-wrap:anywhere; }
+#courseRows article + article { border-top:1px solid var(--bw-border); }
+#courseRows article > span { justify-self:start; font-size:13px; font-weight:600; padding:5px 12px; background:var(--bw-bg-alt); border-radius:99px; }
+#courseRows article .catalog-Published { color:var(--bw-primary); background:color-mix(in srgb,var(--bw-primary) 9%,var(--bw-surface)); }
+#courseRows .catalog-actions .catalog-delete { color:var(--product-danger,#b42335); background:transparent; border-color:transparent; }
+#courseRows .catalog-actions .catalog-delete:hover { background:var(--product-danger-soft,#fff0f2); }
+#platform-courses dialog { margin:auto; padding:0; border:1px solid var(--bw-border); border-radius:18px; color:inherit; background:var(--bw-surface); width:min(620px,94vw); max-height:90dvh; overflow:auto; }
+#platform-courses dialog::backdrop { background:rgb(9 26 52 / .5); }
+#platform-courses dialog :is(header,footer) { padding:16px 24px; background:var(--bw-surface); position:sticky; z-index:2; }
+#platform-courses dialog header { top:0; border-bottom:1px solid var(--bw-border); }
+#platform-courses dialog header { flex-wrap:nowrap; }
+#platform-courses dialog header h2 { flex:1; }
+#platform-courses header button { display:grid; place-items:center; flex:0 0 44px; width:44px; height:44px; padding:0; background:none; color:var(--bw-text-secondary); border:0; border-radius:10px; font-size:18px; }
+#platform-courses header button:hover { background:var(--bw-bg-alt); color:var(--bw-text); }
+#platform-courses dialog footer { bottom:0; justify-content:end; border-top:1px solid var(--bw-border); }
+#platform-courses .catalog-fields { display:grid; gap:16px; padding:20px 24px; grid-template-columns:minmax(0,1fr); }
+#platform-courses label { display:grid; gap:6px; font-weight:500; font-size:14px; min-width:0; }
+#platform-courses :is(input,textarea,select) { width:100%; min-width:0; padding:11px; border:1px solid var(--bw-border); border-radius:8px; background:var(--bw-surface); color:inherit; font:inherit; box-sizing:border-box; }
+#platform-courses textarea { resize:vertical; }
+#platform-courses .catalog-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+#courseTopics fieldset { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:12px; border:none; background:var(--bw-bg-alt); border-radius:12px; margin:0 0 10px; min-width:0; }
+#courseTopics textarea { grid-column:1/-1; }
+#platform-courses :is(.delete-message,[role=alert]:not(:empty)) { padding:16px 24px; overflow-wrap:anywhere; }
+#platform-courses [role=alert] { color:var(--product-danger,#c33); }
+#platform-courses #removeCourse button[type=submit] { background:#b32828; color:white; }
+@media(max-width:960px) {
+  #courseRows article { grid-template-columns:1fr auto; gap:12px; padding:16px; }
+  #courseRows article > div { grid-column:1/-1; }
+  #courseRows .catalog-actions { justify-content:start; }
+}
+/* The delete question uses the same layout as every other confirmation. */
+#platform-courses dialog#removeCourse { width:min(480px,94vw); padding:28px; }
+#platform-courses #removeCourse :is(header,footer) { position:static; padding:0; border:0; background:none; }
+#platform-courses #removeCourse .delete-message { margin:12px 0 0; padding:0; }
+#platform-courses #removeCourse [role=alert]:not(:empty) { margin:12px 0 0; padding:0; }
+#platform-courses #removeCourse footer { justify-content:flex-end; margin-top:24px; }
+#platform-courses #removeCourse footer button[type=submit] { background:#b32828; border-color:#b32828; color:#fff; }
