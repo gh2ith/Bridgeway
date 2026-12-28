@@ -12,13 +12,12 @@ Only the currently assigned academic supervisor can create/manage requests for t
 
 Incoming changes use small sidebar activity dots. Opening the workspace clears that viewer's indicator; a later response or revision can show it again. There are no numeric navigation counts. Search, upcoming/history filters, conflict feedback, required-field validation and mobile layouts are included.
 
-## Local adapter and backend connection
+## Meeting records
 
-`supervisor-meetings-model.js` holds the pure meeting rules and `supervisor-meetings.js` renders the workflow. Records are stored at `BridgewayCycle.state.supervisorMeetings`, using the existing browser-local persistence and cross-tab freshness checks. Model mutations roll back if persistence fails. This does not provide authentication, server authorization, cross-device synchronization or Zoom availability checks. Conflict detection covers overlapping active Bridgeway academic requests only.
+[MeetingEndpoints.cs](../src/Bridgeway.Web/Api/MeetingEndpoints.cs) handles academic meeting requests and responses. The application stores meetings in SQL Server through [BridgewayDbContext](../src/Bridgeway.Web/Data/BridgewayDbContext.cs). Supervisors provide the Zoom link. Bridgeway does not create a room or send an invitation.
 
-The future backend should provide scoped request listing, creation, revision, student response, cancellation and completion endpoints. Derive actor, student ownership, college and current academic assignment from authenticated server records. Validate Zoom URLs, timestamps and overlap again server-side. Use version checks for concurrent edits and preserve an immutable audit history. If network methods replace the current synchronous local store, add pending/disabled states and await mutations before refreshing the cached view. Zoom API room creation, if added later, belongs on the server and must not expose account secrets to the frontend.
+## Historical frontend validation
 
-## Validation
 
 `node --test tools/check-supervisor-meetings.cjs` covers role/assignment scope, pre-placement requests, URL validation, future timestamps, overlap detection, response/revision history, cancellation, explicit completion, reassignment, persistence rollback, sidebar sources and unchanged training/application/attendance state.
 

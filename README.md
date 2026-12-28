@@ -60,7 +60,7 @@ The next week opens when the company submits the current report. A report cannot
   <img src="docs/graduation-project/media/3-hours-verified.webp" width="100%" alt="A stamp lands on a 15-hour weekly report. The student's verified total moves from 30 to 45 hours.">
 </picture>
 <h3>3. Only verified hours count</h3>
-Reported hours are a claim. They join the total once, when the assigned supervisor verifies the week. QR attendance is a separate record and never adds hours.
+Reported hours are a claim. They join the total once, when the assigned supervisor verifies the week. [QR attendance](docs/attendance-frontend.md) records presence separately and never changes verified hours. Students show a single-use code to the company or scan a shared code displayed by the company.
 </td>
 <td width="50%" valign="top">
 <picture>
@@ -148,7 +148,7 @@ dotnet run --project src/Bridgeway.Web --launch-profile Bridgeway
 
 Open [Bridgeway locally](http://localhost:8081). Administrators create all accounts.
 
-## Test results
+## Historical development test results
 
 These results are from a development build tested on 25 December 2026 with temporary databases and test accounts. They do not describe a fresh run against `main`.
 
@@ -167,7 +167,7 @@ Live sign-in, speed and heavy use were not part of these runs. Section 5 of the 
 | --- | --- |
 | **On `main`** | Accounts, partnerships, listings, applications, interviews, weekly training, QR attendance, meetings, support tickets, evaluations, signatures and certificates |
 | **Optional** | Bridgeway Help uses a separate local llama.cpp model server |
-| **Development build** | CV matching and course checkout with simulated payments |
+| **Development build only** | CV matching and course checkout with simulated payments |
 | **Next** | Update two packages with security warnings, repair the outdated tests, deploy, send workflow notifications |
 
 ## Documentation and presentation

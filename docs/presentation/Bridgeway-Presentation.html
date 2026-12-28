@@ -4961,7 +4961,7 @@ deck.scenes.push({id:'weeks',enter:'doors',anim:'flip',title:'Weekly work',color
 // ---------- 7. the attendance code ----------
 deck.scenes.push({id:'code',enter:'qr',anim:'type',title:'Attendance',color:'#10223d',
  beats:[{text:'This code lives\ntwo minutes.',pos:'tl',sub:'A photo of it is useless in three minutes.',note:'The company scans your code when you arrive. When you leave, you show a new one. Or the company shows one code, and every student scans it. A code stops working after two minutes, so a screenshot sent to a friend does not help. (Click the code to scan it. The clock is sped up.)'},
-  {text:'Being there\nis not\nthe work.',pos:'tl',sub:'Attendance is its own record.',note:'Twenty days present, and zero hours added. Hours come only from verified weekly reports. So who verifies them?'}],
+  {text:'Being there\nis not\nthe work.',pos:'tl',sub:'Only verified weeks add hours.',note:'A student shows a single-use code to the host company or scans a shared company code. Both expire after two minutes. The server records attendance separately. Who verifies the hours?'}],
  build(){const w=this.w=world({bg:'#f4f6fb',ki:3.2,sun:[-7,13,5],hemi:['#ffffff','#a9b7d6',1.25],span:13,fov:30});w.ao=.7;w.tilt=.35;w.bloom=0;w.vig=.12;const s=w.s;s.fog=new THREE.Fog('#f4f6fb',28,60);
   const fl=mesh(new THREE.PlaneGeometry(120,120),paper('#e9eef8'));fl.rotation.x=-Math.PI/2;s.add(fl);
   const n=this.n=QR.length;this.u=.36;const pl=box((n+3)*this.u,.3,(n+3)*this.u,'#ffffff',0,.15,0);this.g=group(pl);this.g.position.set(3.3,0,0);this.g.scale.setScalar(.95);s.add(this.g);

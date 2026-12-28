@@ -1,6 +1,10 @@
-# Installed Bridgeway database (85 tables)
+# Database setup for Bridgeway
 
-This directory documents the installed SQL Server 2025 database (compatibility level 170). The [database reference page](../docs/database/database.html) contains the separate 60-table revision and its SQL download. The Razor Pages application currently stores portal workflow records in the browser.
+Use the [application setup instructions](../README.md#run-it) to configure SQL Server and apply the [EF Core migrations](../src/Bridgeway.Web/Data/Migrations). The [database context](../src/Bridgeway.Web/Data/BridgewayDbContext.cs) maps portal records, including attendance and academic meetings. The SQL scripts below document earlier database designs. Use migrations for a new application database.
+
+## Historical installation (85 tables)
+
+This directory documents the installed SQL Server 2025 database (compatibility level 170). The [database reference page](../docs/database/database.html) contains the separate 60-table revision and its SQL download.
 
 ## Findings before schema generation
 
