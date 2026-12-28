@@ -1,0 +1,115 @@
+<section class="bw-tab-panel courses-page" id="tab-courses" aria-labelledby="courses-title">
+  <header class="courses-head">
+    <div>
+      <h2 id="courses-title">Build your career skills</h2>
+      <p id="coursesNote" role="status"></p>
+    </div>
+    <button type="button" class="courses-compare" id="coursesCompare" aria-haspopup="dialog" hidden><i class="bi bi-layout-three-columns" aria-hidden="true"></i> Compare courses</button>
+  </header>
+
+  <div class="courses-grid" id="coursesGrid"></div>
+
+  <!-- Cover art. A course uses the template that matches its slug, or cover-default. Layers marked cv-lift move on hover. -->
+  <template id="cover-cv">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="318" cy="70" r="150" fill="#fff" opacity=".07"/><circle cx="318" cy="70" r="92" fill="#fff" opacity=".07"/>
+      <g transform="translate(150 62) rotate(9 90 120)"><rect width="188" height="250" rx="12" fill="#a9c4fb"/></g>
+      <g class="cv-lift"><g transform="translate(106 44) rotate(-5 94 120)">
+        <rect width="188" height="250" rx="12" fill="#fff"/>
+        <circle cx="38" cy="40" r="18" fill="#16335d"/><circle cx="38" cy="35" r="6" fill="#fff"/><path d="M27 50c2-10 20-10 22 0" fill="#fff"/>
+        <rect x="68" y="28" width="86" height="10" rx="5" fill="#16335d"/><rect x="68" y="46" width="56" height="6" rx="3" fill="#b9c7de"/>
+        <rect x="20" y="80" width="52" height="7" rx="3.5" fill="#2563eb"/>
+        <rect x="20" y="98" width="148" height="6" rx="3" fill="#d5deec"/>
+        <rect x="16" y="111" width="124" height="16" rx="4" fill="#fbc75c"/><rect x="20" y="116" width="116" height="6" rx="3" fill="#16335d"/>
+        <rect x="20" y="134" width="134" height="6" rx="3" fill="#d5deec"/>
+        <rect x="20" y="160" width="68" height="7" rx="3.5" fill="#2563eb"/><rect x="20" y="178" width="148" height="6" rx="3" fill="#d5deec"/><rect x="20" y="194" width="118" height="6" rx="3" fill="#d5deec"/>
+      </g></g>
+      <g class="cv-float"><g transform="translate(262 118) rotate(38)"><path d="M0 0h20v84l-10 20L0 84Z" fill="#f5a623"/><path d="M0 0h20v14H0Z" fill="#16335d"/><path d="M0 84h20l-10 20Z" fill="#ffe7bd"/><path d="m6.500 97 3.500 7 3.500-7Z" fill="#16335d"/></g></g>
+    </svg>
+  </template>
+  <template id="cover-portfolio">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true" focusable="false">
+      <path d="M-20 210 150 40l90 90 60-60 130 130v80H-20Z" fill="#fff" opacity=".14"/>
+      <g transform="translate(88 40) rotate(5 130 90)"><rect width="262" height="210" rx="14" fill="#c46d10" opacity=".45"/></g>
+      <g class="cv-lift"><g transform="translate(66 58) rotate(-3 134 100)">
+        <rect width="268" height="230" rx="14" fill="#fff"/><path d="M0 14A14 14 0 0 1 14 0h240a14 14 0 0 1 14 14v16H0Z" fill="#16335d"/>
+        <circle cx="18" cy="15" r="4" fill="#f5a623"/><circle cx="32" cy="15" r="4" fill="#fff" opacity=".5"/><circle cx="46" cy="15" r="4" fill="#fff" opacity=".5"/>
+        <rect x="20" y="48" width="112" height="11" rx="5.500" fill="#16335d"/><rect x="20" y="67" width="74" height="6" rx="3" fill="#c5cfdf"/>
+        <rect x="20" y="90" width="136" height="112" rx="9" fill="#2563eb"/><circle cx="118" cy="120" r="13" fill="#fbc75c"/><path d="m20 186 42-50 34 38 18-18 42 40a9 9 0 0 1-9 6H29a9 9 0 0 1-9-9Z" fill="#16335d"/>
+        <rect x="168" y="90" width="80" height="50" rx="9" fill="#0f9384"/><path d="M190 115a18 18 0 0 1 36 0Z" fill="#fff"/>
+        <rect x="168" y="152" width="80" height="50" rx="9" fill="#e6ebf4"/><rect x="180" y="166" width="42" height="6" rx="3" fill="#16335d"/><rect x="180" y="180" width="54" height="6" rx="3" fill="#b9c7de"/>
+      </g></g>
+      <g class="cv-float"><path d="m300 166 9 52 14-16 21-2Z" fill="#16335d" stroke="#fff" stroke-width="5" stroke-linejoin="round"/></g>
+    </svg>
+  </template>
+  <template id="cover-linkedin">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true" focusable="false">
+      <g stroke="#fff" stroke-opacity=".32" stroke-width="2"><path d="M200 150 64 66M200 150 340 58M200 150 52 208M200 150 352 204"/></g>
+      <circle cx="200" cy="150" r="128" fill="#fff" opacity=".07"/>
+      <g class="cv-lift"><g transform="translate(112 62)">
+        <rect width="176" height="230" rx="16" fill="#fff"/><path d="M0 16A16 16 0 0 1 16 0h144a16 16 0 0 1 16 16v40H0Z" fill="#16335d"/>
+        <circle cx="88" cy="58" r="32" fill="#fff"/><circle cx="88" cy="58" r="26" fill="#fbc75c"/><circle cx="88" cy="51" r="9" fill="#16335d"/><path d="M71 74c3-17 31-17 34 0a26 26 0 0 1-34 0Z" fill="#16335d"/>
+        <rect x="44" y="104" width="88" height="10" rx="5" fill="#16335d"/><rect x="58" y="122" width="60" height="6" rx="3" fill="#b9c7de"/>
+        <rect x="42" y="144" width="92" height="26" rx="13" fill="#2563eb"/><path d="M80 157h16m-8-8v16" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      </g></g>
+      <g class="cv-float">
+        <circle cx="64" cy="66" r="24" fill="#fff"/><circle cx="64" cy="60" r="7" fill="#0c6f66"/><path d="M50 78c2-14 26-14 28 0Z" fill="#0c6f66"/>
+        <circle cx="352" cy="204" r="22" fill="#fff"/><circle cx="352" cy="199" r="6.500" fill="#0c6f66"/><path d="M339 215c2-13 24-13 26 0Z" fill="#0c6f66"/>
+        <path d="M304 32h64a12 12 0 0 1 12 12v28a12 12 0 0 1-12 12h-40l-16 14V84h-8a12 12 0 0 1-12-12V44a12 12 0 0 1 12-12Z" fill="#fbc75c"/><rect x="306" y="48" width="56" height="6" rx="3" fill="#16335d"/><rect x="306" y="62" width="36" height="6" rx="3" fill="#16335d"/>
+        <path d="M34 184h34a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10H54l-12 11v-11h-8a10 10 0 0 1-10-10v-18a10 10 0 0 1 10-10Z" fill="#fff"/><path d="m42 203 7 7 13-14" stroke="#0c6f66" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>
+  </template>
+  <template id="cover-default">
+    <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" fill="none" aria-hidden="true" focusable="false">
+      <circle cx="200" cy="150" r="150" fill="#fff" opacity=".06"/><circle cx="200" cy="150" r="98" fill="#fff" opacity=".07"/>
+      <g class="cv-lift"><path d="M60 100c52-22 104-16 140 12 36-28 88-34 140-12v126c-52-20-104-14-140 14-36-28-88-34-140-14Z" fill="#a9c4fb"/><path d="M72 84c48-18 96-12 128 16v128c-32-26-80-32-128-16Z" fill="#fff"/><path d="M328 84c-48-18-96-12-128 16v128c32-26 80-32 128-16Z" fill="#e9eff9"/>
+        <path d="M94 114c28-7 58-4 82 8M94 138c28-7 58-4 82 8M94 162c28-7 58-4 82 8" stroke="#b9c7de" stroke-width="6" stroke-linecap="round"/><path d="M224 122c24-12 54-15 82-8M224 146c24-12 54-15 82-8" stroke="#b9c7de" stroke-width="6" stroke-linecap="round"/></g>
+      <g class="cv-float"><path d="M262 60h34v92l-17-14-17 14Z" fill="#f5a623"/></g>
+    </svg>
+  </template>
+
+  <dialog class="course-dialog" id="courseDialog" aria-labelledby="courseTitle" aria-describedby="courseDescription">
+    <button type="button" class="course-close" data-course-close aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <div class="course-stage">
+      <div id="courseStage"></div>
+      <div class="course-poster">
+        <p class="course-kicker" id="courseKicker"></p>
+        <h2 id="courseTitle" tabindex="-1"></h2>
+      </div>
+    </div>
+    <div class="course-detail">
+      <div class="course-view" id="courseOutline">
+        <p class="course-lead" id="courseDescription"></p>
+        <h3 id="courseOutlineTitle">Course outline</h3>
+        <ol class="course-steps" id="courseSteps" role="list"></ol>
+      </div>
+      <section class="course-view" id="coursePayment" aria-labelledby="coursePaymentTitle" hidden>
+        <h3 id="coursePaymentTitle" tabindex="-1">Choose how to pay</h3>
+        <p class="course-lead">Log in to PayPal, or pay by card.</p>
+        <div class="course-pay" id="coursePay"></div>
+      </section>
+      <section class="course-view course-success" id="courseSuccess" aria-labelledby="courseSuccessTitle" hidden>
+        <i class="bi bi-check-lg" aria-hidden="true"></i>
+        <h3 id="courseSuccessTitle" tabindex="-1">Payment successful</h3>
+        <p class="course-lead" id="courseSuccessText"></p>
+        <dl>
+          <div><dt>Amount paid</dt><dd id="courseSuccessAmount"></dd></div>
+          <div><dt>Order number</dt><dd id="courseSuccessOrder"></dd></div>
+        </dl>
+      </section>
+      <footer class="course-foot">
+        <div><strong id="coursePrice"></strong><span id="courseStatus" role="status"></span></div>
+        <button type="button" id="courseBack" data-course-close>Back to courses</button>
+        <button type="button" id="courseToOutline" hidden>Back to outline</button>
+        <button type="button" class="course-enroll" id="courseEnroll" hidden>Enroll</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog class="course-dialog compare-dialog" id="compareDialog" aria-labelledby="compareTitle">
+    <button type="button" class="course-close" data-course-close aria-label="Close"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    <h2 id="compareTitle" tabindex="-1">Compare courses</h2>
+    <ul class="compare-grid" id="compareGrid" role="list"></ul>
+  </dialog>
+</section>

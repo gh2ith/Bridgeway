@@ -1,0 +1,12 @@
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+IF NOT EXISTS (SELECT 1 FROM learning.Course WHERE Slug=N'cv')
+    INSERT learning.Course (Slug, Title, Category, Description, LessonsJson, Price, Currency, Status, CreatedAt)
+    VALUES (N'cv', N'Build a stronger CV', N'CV & applications', N'Put your experience into words that matter. Create a clear, focused CV for your next opportunity.', N'[{"Title": "Structure your CV", "Description": "Choose a clear structure for your education, experience, and skills."}, {"Title": "Write stronger achievements", "Description": "Turn responsibilities and projects into specific, evidence-based achievements."}, {"Title": "Tailor it to a role", "Description": "Connect your experience to the requirements of a particular opportunity."}]', 0, 'XXX', 'Published', DATEADD(millisecond, 0, SYSUTCDATETIME()));
+IF NOT EXISTS (SELECT 1 FROM learning.Course WHERE Slug=N'portfolio')
+    INSERT learning.Course (Slug, Title, Category, Description, LessonsJson, Price, Currency, Status, CreatedAt)
+    VALUES (N'portfolio', N'Create your portfolio', N'Projects & presentation', N'Give your projects the presentation they deserve. Show your process, decisions, and the work behind them.', N'[{"Title": "Choose your best projects", "Description": "Select work that demonstrates your skills and explains your contribution."}, {"Title": "Tell the story behind your work", "Description": "Describe the problem, your process, key decisions, and what you learned."}, {"Title": "Design your portfolio", "Description": "Bring your case studies together in a focused, easy-to-navigate presentation."}]', 0, 'XXX', 'Published', DATEADD(millisecond, 1, SYSUTCDATETIME()));
+IF NOT EXISTS (SELECT 1 FROM learning.Course WHERE Slug=N'linkedin')
+    INSERT learning.Course (Slug, Title, Category, Description, LessonsJson, Price, Currency, Status, CreatedAt)
+    VALUES (N'linkedin', N'Grow on LinkedIn', N'Networking & visibility', N'Build a professional presence with purpose. Share useful ideas and start conversations that connect.', N'[{"Title": "Strengthen your profile", "Description": "Write a clear headline and introduction that reflect your professional interests."}, {"Title": "Create engaging posts", "Description": "Plan useful posts that share your learning, work, and perspective."}, {"Title": "Build meaningful connections", "Description": "Use thoughtful comments and conversations to build your professional network."}]', 0, 'XXX', 'Published', DATEADD(millisecond, 2, SYSUTCDATETIME()));
+COMMIT;
