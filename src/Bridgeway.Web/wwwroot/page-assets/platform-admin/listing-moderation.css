@@ -1,0 +1,98 @@
+body.platform-rework .cycle-dialog.listing-review-dialog {
+  --review-pad: clamp(16px, 4vw, 28px);
+  padding: 0;
+  overflow: hidden;
+}
+.listing-review-dialog[open] { display: flex; flex-direction: column; }
+body.platform-rework .listing-review-dialog > header,
+body.platform-rework .listing-review-dialog > .cycle-actions {
+  flex: none;
+  margin: 0;
+  padding: 14px var(--review-pad);
+}
+body.platform-rework .listing-review-dialog > header { align-items: center; gap: 10px; }
+body.platform-rework .listing-review-dialog > header h2 { font-size: 18px !important; }
+body.platform-rework .listing-review-dialog > .cycle-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  border-top: 1px solid var(--bw-border);
+}
+.listing-review-dialog .cycle-button { min-height: 44px; }
+.listing-review-dialog > .listing-review {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px var(--review-pad);
+}
+.listing-review-dialog :focus-visible { outline: 2px solid var(--bw-primary, #245bd7); outline-offset: 2px; }
+.listing-review-dialog > .listing-review:focus-visible { outline-offset: -3px; }
+
+.listing-review {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--bw-text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+.listing-review :is(p, dl, dd, ul, ol, h3, h4) { margin: 0; }
+.listing-review .review-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+body.platform-rework .listing-review h3 { margin-top: 12px; font-size: clamp(22px, 4vw, 28px) !important; line-height: 1.2; letter-spacing: -.025em; }
+.listing-review .review-company { margin-top: 4px; font-size: 16px; }
+.listing-review .review-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  padding: 16px;
+  margin-top: 20px;
+  border-radius: 12px;
+  background: var(--product-surface-subtle);
+}
+.listing-review dt { font-size: 13px; font-weight: 400; }
+.listing-review dd { font-weight: 600; }
+.listing-review section { margin-top: 22px; }
+body.platform-rework .listing-review h4 { font-size: 17px !important; margin-bottom: 6px; }
+.listing-review :is(p, li, dt, .review-meta) { color: var(--product-text-soft); }
+.listing-review section :is(p, li) { white-space: pre-wrap; }
+.listing-review :is(ul, ol) { padding-inline-start: 1.4em; }
+.listing-review section li + li { margin-top: 5px; }
+.listing-review .review-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.listing-review .review-skills li {
+  margin: 0;
+  background: var(--product-action-soft);
+  color: var(--product-action-hover);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.listing-review .review-weeks { padding: 0; }
+.listing-review .review-weeks li {
+  display: grid;
+  grid-template-columns: 5em 1fr auto;
+  gap: 4px 12px;
+  border-top: 1px solid var(--bw-border);
+  padding: 12px 0;
+  margin: 0;
+}
+.listing-review .review-weeks li span:last-child { font-variant-numeric: tabular-nums; }
+@media (max-width: 680px) {
+  .listing-review .review-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; }
+  .listing-review .review-weeks li { grid-template-columns: 1fr auto; }
+  .listing-review .review-weeks li span:first-of-type { grid-area: 2 / 1 / 3 / -1; }
+  .listing-review-dialog > .cycle-actions .cycle-button { flex: 1; }
+}
+@media (max-height: 400px) {
+  .listing-review-dialog[open] { display: block; overflow: auto; }
+}

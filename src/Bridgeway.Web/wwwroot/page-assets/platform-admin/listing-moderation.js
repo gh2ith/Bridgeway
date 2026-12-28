@@ -36,22 +36,42 @@ document.addEventListener('DOMContentLoaded', () => {
   let loadError = '';
 
   function listingDetails(listing) {
-    const content = C.section(listing.title, listing.companyName);
-    const facts = E('dl', null, 'listing-facts');
+    const content = E('article', null, 'listing-review');
+    const meta = A(E('div', null, 'review-meta'), C.status(listing.status),
+      E('span', 'Content revision ' + listing.contentRevision));
+    content.append(meta, E('h3', listing.title), E('p', listing.companyName, 'review-company'));
+
+    const facts = E('dl', null, 'review-facts');
     const values = [
-      ['Status', listing.status], ['Content revision', listing.contentRevision],
       ['Category', listing.categoryLabel || listing.category], ['Location', listing.city],
       ['Workplace', listing.workplaceMode], ['Capacity', listing.capacity],
       ['Deadline', listing.applicationDeadline ? C.date(listing.applicationDeadline) : '—'],
-      ['Planned hours', listing.totalHours], ['Schedule duration', listing.schedule.length + ' weeks']
+      ['Planned hours', listing.totalHours], ['Schedule duration', listing.schedule.length + (listing.schedule.length === 1 ? ' week' : ' weeks')]
     ];
     for (const [label, value] of values) facts.append(A(E('div'), E('dt', label), E('dd', value)));
     content.append(facts);
-    if (listing.decisionReason) content.append(E('h3', 'Latest decision reason'), E('p', listing.decisionReason));
-    content.append(E('h3', 'Description'), E('p', listing.description));
-    for (const [label, items] of [['Skills', listing.skills], ['Prerequisites', listing.prerequisites],
-      ['Application questions', listing.questions], ['Weekly schedule', listing.schedule.map(week => `Week ${week.weekNumber} · ${week.title} · ${week.allocatedHours} hours`)]]) {
-      if (items?.length) content.append(E('h3', label), A(E('ul'), ...items.map(item => E('li', item))));
+
+    function addSection(title, body) {
+      content.append(A(E('section'), E('h4', title), body));
+    }
+    if (listing.decisionReason) addSection('Latest decision reason', E('p', listing.decisionReason));
+    addSection('Description', E('p', listing.description));
+    const colleges = listing.colleges?.map(c => c.partnershipActive === false ? c.name + ' (partnership paused)' : c.name);
+    for (const [label, items, tag, style] of [
+      ['Skills', listing.skills, 'ul', 'review-skills'],
+      ['Prerequisites', listing.prerequisites, 'ul'],
+      ['Target colleges', colleges, 'ul'],
+      ['Application questions', listing.questions, 'ol']
+    ]) {
+      if (items?.length) addSection(label, A(E(tag, null, style), ...items.map(item => E('li', item))));
+    }
+    if (listing.schedule.length) {
+      const weeks = E('ol', null, 'review-weeks');
+      for (const week of listing.schedule) {
+        weeks.append(A(E('li'), E('strong', 'Week ' + week.weekNumber), E('span', week.title),
+          E('span', week.allocatedHours + (week.allocatedHours === 1 ? ' hour' : ' hours'))));
+      }
+      addSection('Weekly schedule', weeks);
     }
     return content;
   }
@@ -60,12 +80,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const content = listingDetails(listing);
     const actions = E('div', null, 'cycle-actions');
     const dialog = C.dialog('Listing details', content);
+    dialog.classList.add('listing-review-dialog');
+    content.tabIndex = 0;
+    content.setAttribute('aria-label', listing.title);
     for (const [decision, label] of transitions[listing.status] || []) {
       const button = B(label, () => { dialog.close(); moderate(listing, decision, label); }, decision === 'Published');
       button.dataset.confirmation = 'custom';
       actions.append(button);
     }
-    if (actions.childElementCount) content.append(actions);
+    if (actions.childElementCount) dialog.append(actions);
   }
 
   function moderate(listing, decision, label) {

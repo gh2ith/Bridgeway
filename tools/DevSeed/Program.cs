@@ -220,7 +220,7 @@ try
         var p = Must($"{who} week {index + 1}: plan", await Tr(t => t.GetAsync(companyAdmin, placement)));
         var week = p.Weeks[index];
         p = Must($"{who} week {index + 1}: objectives", await Tr(t => t.UpdateWeekPlanAsync(companyAdmin, week.WeekId, new UpdateWeekPlanRequest(week.AgreedTitle, objectives[index].Select(o => new WeekObjectiveInput(null, o)).ToList()))));
-        p = Must($"{who} week {index + 1}: task", await Tr(t => t.SaveTaskAsync(companyAdmin, week.WeekId, null, new SaveTaskRequest(tasks[index], "Follow the team guide and attach anything that helps the reviewer.", null))));
+        p = Must($"{who} week {index + 1}: task", await Tr(t => t.SaveTaskAsync(companyAdmin, week.WeekId, null, new SaveTaskRequest(tasks[index], "Follow the team guide and attach anything that helps the reviewer.", DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7), [new FileInput("task-brief.txt", "text/plain", 10, "Task brief"u8.ToArray())]))));
         var task = p.Weeks[index].Tasks.Last();
         if (!studentSubmits) return p;
         p = Must($"{who} week {index + 1}: student submits", await Tr(t => t.SubmitTaskAsync(student, task.TaskId, new SubmitTaskRequest($"{tasks[index]} is ready for review. Notes are in the description.", null, null))));
@@ -361,7 +361,7 @@ async Task<int> StartTrainingAsync(BridgewayDbContext db, string? email, int ver
         var week = Must($"Week {i + 1}: plan", await T(t => t.GetAsync(companyAdmin, placementId))).Weeks[i];
         Must($"Week {i + 1}: objectives", await T(t => t.UpdateWeekPlanAsync(companyAdmin, week.WeekId, new UpdateWeekPlanRequest(week.AgreedTitle,
             [new WeekObjectiveInput(null, "Complete the week's assigned task"), new WeekObjectiveInput(null, "Review progress with the mentor")]))));
-        var task = Must($"Week {i + 1}: task", await T(t => t.SaveTaskAsync(companyAdmin, week.WeekId, null, new SaveTaskRequest(week.AgreedTitle + " task", "Follow the team guide and note what you learned.", null)))).Weeks[i].Tasks.Last();
+        var task = Must($"Week {i + 1}: task", await T(t => t.SaveTaskAsync(companyAdmin, week.WeekId, null, new SaveTaskRequest(week.AgreedTitle + " task", "Follow the team guide and note what you learned.", DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7), [new FileInput("task-brief.txt", "text/plain", 10, "Task brief"u8.ToArray())])))).Weeks[i].Tasks.Last();
         var p = Must($"Week {i + 1}: student submits", await T(t => t.SubmitTaskAsync(student.UserId, task.TaskId, new SubmitTaskRequest("Done. My notes are in the description.", null, null))));
         if (last) break; // the current week: submitted, waiting for the company's review
         var submission = p.Weeks[i].Tasks.Single(x => x.TaskId == task.TaskId).Submissions.MaxBy(x => x.VersionNumber)!;
@@ -397,7 +397,7 @@ async Task<int> FinishTrainingAsync(BridgewayDbContext db, string? email)
             view = Must($"Week {n}: objectives", await T(t => t.UpdateWeekPlanAsync(companyAdmin, w.WeekId, new UpdateWeekPlanRequest(w.AgreedTitle,
                 [new WeekObjectiveInput(null, "Complete the week's assigned task"), new WeekObjectiveInput(null, "Review progress with the mentor")]))));
         if (Week(view, i).Tasks.Count == 0)
-            Must($"Week {n}: task", await T(t => t.SaveTaskAsync(companyAdmin, w.WeekId, null, new SaveTaskRequest(w.AgreedTitle + " task", "Follow the team guide and note what you learned.", null))));
+            Must($"Week {n}: task", await T(t => t.SaveTaskAsync(companyAdmin, w.WeekId, null, new SaveTaskRequest(w.AgreedTitle + " task", "Follow the team guide and note what you learned.", DateOnly.FromDateTime(DateTime.UtcNow).AddDays(7), [new FileInput("task-brief.txt", "text/plain", 10, "Task brief"u8.ToArray())]))));
         view = Must($"Week {n}: read", await T(t => t.GetAsync(companyAdmin, placementId)));
         foreach (var task in Week(view, i).Tasks.Where(x => x.LatestOutcome != "Completed"))
         {

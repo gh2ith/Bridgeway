@@ -91,6 +91,7 @@
 }
 .bw-chat[open] {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   animation: bw-chat-in .32s var(--c-ease) both;
   transform-origin: 100% 100%;
@@ -258,7 +259,7 @@
 
 @media (max-width: 560px) {
   .bw-chat-dock { inset: auto 16px max(16px, env(safe-area-inset-bottom)) auto; }
-  .bw-chat { inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px; width: auto; height: min(600px, calc(100dvh - 16px)); border-radius: 16px; }
+  .bw-chat { inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px; width: auto; max-width: none; height: min(600px, calc(100dvh - 16px)); border-radius: 16px; }
   .bw-chat-msg-body { max-width: 88%; }
 }
 @media (prefers-reduced-motion: reduce) {

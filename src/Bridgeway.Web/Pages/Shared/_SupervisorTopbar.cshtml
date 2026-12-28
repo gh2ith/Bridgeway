@@ -1,0 +1,5 @@
+@{
+    var name = User.FindFirst(Bridgeway.Web.Identity.BridgewayClaimsPrincipalFactory.FullNameClaim)?.Value ?? "Supervisor";
+    var initials = string.Concat(name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => word[0])).ToUpperInvariant();
+}
+<header class="company-topbar"><div class="company-breadcrumb">Workspace <span>/</span> <strong id="portalRoleLabel">Supervisor</strong></div><div class="company-account-wrap"><button type="button" class="company-account" id="portalAccountToggle" aria-expanded="false" aria-controls="portalAccountDropdown" aria-label="Account options"><span class="company-monogram" id="portalInitials">@initials</span><span id="portalAccountName">@name</span><i class="bi bi-chevron-down" aria-hidden="true"></i></button><nav class="company-account-dropdown" id="portalAccountDropdown" aria-label="Account options" hidden><a href="/Account/Settings?role=supervisor" data-portal-profile>Account profile</a><a href="/Account/Login" class="company-account-logout">Logout</a></nav></div></header>

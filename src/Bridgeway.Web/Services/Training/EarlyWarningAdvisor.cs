@@ -5,7 +5,10 @@ namespace Bridgeway.Web.Services.Training;
 
 public sealed class EarlyWarningAdvisor(HttpClient http, IConfiguration config, ILogger<EarlyWarningAdvisor> logger)
 {
-    private string? Key => config["Groq:ApiKey"] ?? config["GROQ_API_KEY"];
+    private string? Key => config["Groq:ApiKey"] ?? config["GROQ_API_KEY"] ?? SharedKey;
+    // The Vllm section can hold another provider's key, so reuse it only when it is set up for Groq.
+    private string? SharedKey => Uri.TryCreate(config["Vllm:BaseUrl"], UriKind.Absolute, out var url)
+        && url is { Scheme: "https", Host: "api.groq.com" } ? config["Vllm:ApiKey"] : null;
     public bool Configured => !string.IsNullOrWhiteSpace(Key);
 
     public async Task<string?> SuggestAsync(WarningSignals data, CancellationToken ct, bool isSupervisor = false)
@@ -21,7 +24,7 @@ public sealed class EarlyWarningAdvisor(HttpClient http, IConfiguration config, 
         using var request = new HttpRequestMessage(HttpMethod.Post, "https://api.groq.com/openai/v1/chat/completions");
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", Key);
         request.Content = JsonContent.Create(new {
-            model = config["Groq:Model"] ?? "llama-3.3-70b-versatile",
+            model = config["Groq:Model"] ?? "qwen/qwen3.8-27b",
             temperature = 0.2, max_completion_tokens = 240,
             messages = new[] {
                 new { role = "system", content = $"""

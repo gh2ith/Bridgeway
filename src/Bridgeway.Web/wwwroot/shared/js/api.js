@@ -43,12 +43,26 @@
     if (!file.size || file.size > 1024 * 1024) {
       return Promise.reject(new Error('A PDF must be larger than 0 bytes and at most 1 MB.'));
     }
+    return readFile(file, 'application/pdf');
+  }
+
+  // Company task files. The server checks the content again and decides the stored type.
+  const taskFileTypes = '.pdf,.docx,.xlsx,.pptx,.png,.jpg,.jpeg,.txt,.csv,.zip';
+  function taskFileProblem(file) {
+    if (!taskFileTypes.split(',').some(type => file.name.toLowerCase().endsWith(type))) return file.name + ' is not an accepted file type.';
+    if (!file.size) return file.name + ' is empty.';
+    if (file.size > 1024 * 1024) return file.name + ' is larger than 1 MB.';
+    return '';
+  }
+  const taskFileUpload = file => readFile(file, file.type || 'application/octet-stream');
+
+  function readFile(file, mediaType) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.addEventListener('error', () => reject(new Error('The PDF could not be read. Choose the file again.')));
+      reader.addEventListener('error', () => reject(new Error(file.name + ' could not be read. Choose the file again.')));
       reader.addEventListener('load', () => resolve({
         fileName: file.name,
-        mediaType: 'application/pdf',
+        mediaType,
         byteSize: file.size,
         content: reader.result.split(',', 2)[1]
       }));
@@ -70,6 +84,9 @@
     put: (url, body) => request('PUT', url, body ?? {}),
     patch: (url, body) => request('PATCH', url, body ?? {}),
     pdfUpload,
+    taskFileTypes,
+    taskFileProblem,
+    taskFileUpload,
     user
   };
 })();

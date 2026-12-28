@@ -859,16 +859,21 @@ try
     // tasks
     Check("a student cannot create a task", IsT(await Tr(t => t.SaveTaskAsync(studentUser, w1.WeekId, null, new SaveTaskRequest("Task", null, null))), AccountFailure.Forbidden));
     Check("a task needs a title", IsT(await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest(" ", null, null))), AccountFailure.Invalid));
-    var taskMade = await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("Write the setup guide", "Cover the tools.", DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5))));
+    FileInput[] taskFiles = [new("notes.txt", "text/plain", 5, "notes"u8.ToArray())];
+    var taskDue = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(5);
+    Check("a new task needs a due date and at least one file",
+        IsT(await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("No date", null, null, taskFiles))), AccountFailure.Invalid)
+        && IsT(await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("No file", null, taskDue))), AccountFailure.Invalid));
+    var taskMade = await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("Write the setup guide", "Cover the tools.", taskDue, taskFiles)));
     var task1 = taskMade.Value!.Weeks[0].Tasks[0];
     Check("the company creates a task in week 1", taskMade.Succeeded && task1 is { Title: "Write the setup guide", Revision: 1 } && task1.Submissions.Count == 0, SayT(taskMade));
-    var taskEdited = await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, task1.TaskId, new SaveTaskRequest("Write the setup guide", "Cover the tools and the VPN.", null)));
+    var taskEdited = await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, task1.TaskId, new SaveTaskRequest("Write the setup guide", "Cover the tools and the VPN.", taskDue)));
     Check("editing a task's instructions makes a new revision and keeps the old one in History", taskEdited.Value!.Weeks[0].Tasks[0] is { Revision: 2 } && await WithDb(db => db.Histories.AnyAsync(h => h.EntityId == task1.TaskId && h.Action == "Edited" && h.DetailsJson.Contains("Cover the tools.\"") )));
     var taskPdf = "%PDF-1.7\n% task resource\n%%EOF\n"u8.ToArray();
     var submissionPdf = "%PDF-1.7\n% student work\n%%EOF\n"u8.ToArray();
     var attached = await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("brief.pdf", "application/pdf", taskPdf.Length, taskPdf)));
-    var brief = attached.Value!.Weeks[0].Tasks[0].Files.Single();
-    Check("a PDF can be attached to a task, but only a PDF up to 1 MB", brief.StorageState == "Available"
+    var brief = attached.Value!.Weeks[0].Tasks[0].Files.Single(f => f.FileName == "brief.pdf");
+    Check("a file can be attached to a task, but not without content or over 1 MB", brief.StorageState == "Available"
         && IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("notes.docx", "application/msword", 2000))), AccountFailure.Invalid)
         && IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("big.pdf", "application/pdf", 2_000_000))), AccountFailure.Invalid));
     var taskDownload = await Tr(t => t.DownloadPdfAsync(studentUser, brief.FileId));
@@ -877,13 +882,17 @@ try
     Check("fake content and metadata-only uploads are rejected",
         IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("fake.pdf", "application/pdf", 4, "text"u8.ToArray()))), AccountFailure.Invalid)
         && IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("missing.pdf", "application/pdf", 10))), AccountFailure.Invalid));
+    Check("a program is refused and a Word file must have Word content",
+        IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("setup.exe", "application/pdf", taskPdf.Length, taskPdf))), AccountFailure.Invalid)
+        && IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("brief.docx", "application/pdf", taskPdf.Length, taskPdf))), AccountFailure.Invalid));
     Check("removing a task PDF leaves its record but blocks downloads",
         (await Tr(t => t.RemoveTaskFileAsync(companyAdmin, w1.WeekId, brief.FileId))).Succeeded
         && (await Tr(t => t.DownloadPdfAsync(studentUser, brief.FileId))).Failure == AccountFailure.NotFound
         && await WithDb(db => db.FileAssets.AnyAsync(f => f.FileId == brief.FileId && f.RemovedAt != null)));
-    var removable = (await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("Temporary task", null, null)))).Value!.Weeks[0].Tasks.First(t => t.Title == "Temporary task");
+    var removable = (await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("Temporary task", null, taskDue, taskFiles)))).Value!.Weeks[0].Tasks.First(t => t.Title == "Temporary task");
+    Check("the last file of a task cannot be removed", IsT(await Tr(t => t.RemoveTaskFileAsync(companyAdmin, w1.WeekId, removable.Files.Single().FileId)), AccountFailure.Invalid));
     Check("a task can be removed and it leaves the week", (await Tr(t => t.RemoveTaskAsync(companyAdmin, w1.WeekId, removable.TaskId))).Value!.Weeks[0].Tasks.All(t => t.Title != "Temporary task") && await WithDb(db => db.WorkTasks.AnyAsync(t => t.TaskId == removable.TaskId && t.RemovedAt != null)));
-    var week2Task = (await Tr(t => t.SaveTaskAsync(companyAdmin, w2.WeekId, null, new SaveTaskRequest("Week two task", null, null)))).Value!.Weeks[1].Tasks[0];
+    var week2Task = (await Tr(t => t.SaveTaskAsync(companyAdmin, w2.WeekId, null, new SaveTaskRequest("Week two task", null, taskDue, taskFiles)))).Value!.Weeks[1].Tasks[0];
     Check("tasks can be added to a week that is not open yet", week2Task.Title == "Week two task");
 
     // student work
@@ -927,7 +936,7 @@ try
     Check("submitting the report opens week 2 without waiting for verification", reported.Value!.Weeks[1].Unlocked && !reported.Value.Weeks[2].Unlocked);
     Check("a submitted week is read-only for plans, tasks, results, work and reviews",
         IsT(await Tr(t => t.UpdateWeekPlanAsync(companyAdmin, w1.WeekId, new UpdateWeekPlanRequest("Changed", [new(null, "x")]))), AccountFailure.Invalid)
-        && IsT(await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("Late task", null, null))), AccountFailure.Invalid)
+        && IsT(await Tr(t => t.SaveTaskAsync(companyAdmin, w1.WeekId, null, new SaveTaskRequest("Late task", null, taskDue, taskFiles))), AccountFailure.Invalid)
         && IsT(await Tr(t => t.SetObjectiveResultAsync(companyAdmin, w1.WeekId, objA, new SetObjectiveResultRequest(false, null))), AccountFailure.Invalid)
         && IsT(await Tr(t => t.SubmitTaskAsync(studentUser, task1.TaskId, new SubmitTaskRequest("Late", null, null))), AccountFailure.Invalid)
         && IsT(await Tr(t => t.AttachTaskFileAsync(companyAdmin, w1.WeekId, task1.TaskId, new FileInput("late.pdf", "application/pdf", 100))), AccountFailure.Invalid));
@@ -957,7 +966,7 @@ try
     var revisionAsked = await Tr(t => t.ReviewReportAsync(assignedSupUser, r2, new ReviewReportRequest("Revision requested", "Clarify the results")));
     Check("a revision request reopens the week and credits no hours", revisionAsked.Value!.Weeks[1].Status == "Revision" && revisionAsked.Value.VerifiedHours == 15 && revisionAsked.Value.Weeks[1].VerifiedHours is null, SayT(revisionAsked));
     Check("a revision request does not relock the later weeks", revisionAsked.Value!.Weeks[2].Unlocked);
-    Check("the revision-requested week accepts company work again", (await Tr(t => t.SaveTaskAsync(companyAdmin, w2.WeekId, null, new SaveTaskRequest("Fix the results", null, null)))).Succeeded);
+    Check("the revision-requested week accepts company work again", (await Tr(t => t.SaveTaskAsync(companyAdmin, w2.WeekId, null, new SaveTaskRequest("Fix the results", null, taskDue, taskFiles)))).Succeeded);
     var week2New = (await Tr(t => t.GetAsync(companyAdmin, pid))).Value!.Weeks[1].Tasks.First(t => t.Title == "Fix the results");
     Check("a new unreviewed task blocks resubmitting the report", IsT(await Tr(t => t.SubmitReportAsync(companyAdmin, w2.WeekId, new SubmitReportRequest("Retry"))), AccountFailure.Invalid));
     await Tr(t => t.SubmitTaskAsync(studentUser, week2New.TaskId, new SubmitTaskRequest("Results clarified", null, null)));

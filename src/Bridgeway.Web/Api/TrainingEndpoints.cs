@@ -10,7 +10,7 @@ namespace Bridgeway.Web.Api;
 /// </summary>
 public static class TrainingEndpoints
 {
-    // JSON encodes each PDF as base64, so allow room for five 1 MB files and the submission fields.
+    // JSON encodes each file as base64, so allow room for five 1 MB files and the other fields.
     private const long MaxUploadRequestBytes = 8 * 1024 * 1024;
 
     public static void MapTrainingApi(this IEndpointRouteBuilder app)
@@ -50,7 +50,9 @@ public static class TrainingEndpoints
         api.MapPut("/weeks/{weekId:guid}/objectives/{objectiveId:guid}", (Guid weekId, Guid objectiveId, HttpContext http, TrainingService training, SetObjectiveResultRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.SetObjectiveResultAsync(a, weekId, objectiveId, body, ct))));
         api.MapPost("/weeks/{weekId:guid}/tasks", (Guid weekId, HttpContext http, TrainingService training, SaveTaskRequest body, CancellationToken ct) =>
-            Act(http, async a => ApiResults.From(await training.SaveTaskAsync(a, weekId, null, body, ct))));
+            Act(http, async a => ApiResults.From(await training.SaveTaskAsync(a, weekId, null, body, ct))))
+            .WithMetadata(new RequestSizeLimitAttribute(MaxUploadRequestBytes))
+            .RequireRateLimiting(RequestLimits.Upload).WithRequestTimeout(RequestLimits.Upload);
         api.MapPut("/weeks/{weekId:guid}/tasks/{taskId:guid}", (Guid weekId, Guid taskId, HttpContext http, TrainingService training, SaveTaskRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await training.SaveTaskAsync(a, weekId, taskId, body, ct))));
         api.MapDelete("/weeks/{weekId:guid}/tasks/{taskId:guid}", (Guid weekId, Guid taskId, HttpContext http, TrainingService training, CancellationToken ct) =>
@@ -69,7 +71,7 @@ public static class TrainingEndpoints
                 if (download.Value is not { } file) return ApiResults.From(download);
                 http.Response.Headers.CacheControl = "private, no-store";
                 http.Response.Headers.XContentTypeOptions = "nosniff";
-                return Results.File(file.Content, "application/pdf", file.FileName);
+                return Results.File(file.Content, file.MediaType, file.FileName);
             }));
 
         // student work and company review

@@ -29,10 +29,38 @@
     const monitor = R.mountTab('tab-progress-monitor', 'Progress monitor', 'clipboard-check');
     const monitorRows = E('div');
     monitor.append(C.section('Progress monitor', 'View agreed weeks, verified hours, and submitted work.'), monitorRows);
-    const reports = picker('Report', $('supervisorReportDetail'), $('supervisorWeeklyReview'), openReport);
+    const reports = picker('Report', $('supervisorReportDetail'), $('supervisorWeeklyReview'), openReport, reportStanding);
     const evaluations = picker('Evaluation', document.querySelector('.evaluation-detail'), $('supervisorAssessment'), openAssessment);
 
-    function picker(kind, detail, mount, open) {
+    // What each student needs from the supervisor. Students with a waiting report come first.
+    function reportStanding(row) {
+      const placement = details.get(row.placementId);
+      const waiting = R.awaitingReview(placement).length;
+      const [order, state, label] = !placement ? [1]
+        : waiting ? [0, 'review', waiting + ' to review']
+        : placement.status !== 'Active' ? [2, 'open', R.standing(placement.status)]
+        : placement.weeks.some(week => week.status === 'Revision') ? [1, 'changes', 'Waiting for revision']
+        : [1, 'done', 'Nothing to review'];
+      return {order, note: A(E('span', null, 'review-meta'), label ? R.chip(state, label) : null,
+        E('span', row.verifiedWeeks + ' of ' + row.totalWeeks + ' weeks verified'))};
+    }
+
+    function renderReportPrompt() {
+      const known = loaded && !listError && !detailsError && placements.length && placements.every(row => details.has(row.placementId));
+      const waiting = placements.flatMap(row => R.awaitingReview(details.get(row.placementId)).map(week => ({row, week})));
+      const [heading, copy] = $('supervisorReportPrompt').querySelectorAll('h2, p');
+      $('supervisorReportPrompt').querySelector('button')?.remove();
+      heading.textContent = !known ? 'Select a student' : waiting.length
+        ? waiting.length + (waiting.length === 1 ? ' report is' : ' reports are') + ' waiting for your review' : 'No reports are waiting';
+      copy.textContent = known && waiting.length ? 'Read the company’s report, then verify the hours or ask for a revision.'
+        : 'Choose a student to see their weekly reports, training hours and submitted work.';
+      if (known && waiting.length) {
+        const {row, week} = waiting[0];
+        copy.after(B('Review ' + row.studentName + ' · Week ' + week.weekNumber, () => openReport(row.placementId), true));
+      }
+    }
+
+    function picker(kind, detail, mount, open, standing) {
       const search = $('supervisor' + kind + 'Search');
       const list = $('supervisor' + kind + 'Students');
       const label = $('supervisor' + kind + 'Count');
@@ -40,14 +68,19 @@
       const prompt = $('supervisor' + kind + 'Prompt');
       const view = {id: '', version: 0, mount, render};
       function render() {
-        const rows = placements.filter(row => R.matches(row, search.value));
-        list.replaceChildren(...rows.map(row => {
+        const rows = placements.filter(row => R.matches(row, search.value)).map(row => ({row, ...standing?.(row)}));
+        if (standing) rows.sort((a, b) => a.order - b.order);
+        const focused = list.contains(document.activeElement) && document.activeElement.dataset.placementId;
+        list.replaceChildren(...rows.map(({row, note}) => {
           const button = B('', () => open(row.placementId));
           button.className = 'evaluation-student-button';
           button.setAttribute('aria-pressed', String(row.placementId === view.id));
+          button.dataset.placementId = row.placementId;
           button.append(E('strong', row.studentName), E('span', row.roleTitle + ' · ' + row.companyName));
+          if (note) button.append(note);
           return button;
         }));
+        if (focused) list.querySelector('[data-placement-id="' + focused + '"]')?.focus({preventScroll: true});
         label.textContent = listError || (loaded ? rows.length + ' of ' + placements.length + ' placements' : 'Loading placements…');
         empty.hidden = !loaded || !!listError || !!rows.length;
         empty.textContent = placements.length ? 'No matching students.' : 'No assigned students have placements yet.';
@@ -102,6 +135,7 @@
       if (!placements.length) monitorRows.append(E('p', listError || (loaded ? 'No assigned placements.' : 'Loading placements…')));
       document.dispatchEvent(new Event('bridgeway:dashboard-refresh'));
       reports.render();
+      renderReportPrompt();
       evaluations.render();
     }
 
@@ -144,15 +178,23 @@
 
     function renderReport(placement, weekId) {
       // A request to end the placement early sits above the weekly view, which redraws itself when the week changes.
-      const weekly = E('div');
+      const weekly = E('div', null, 'weekly-review');
       const ending = window.BridgewayPlacementEnd?.banner(placement, {onChange: saved => renderReport(saved, weekId)});
       reports.mount.replaceChildren(...[ending, weekly].filter(Boolean));
-      R.weeklyView(weekly, placement, {weekId, onReview: reviewForm, drafts: reportDrafts});
+      R.reviewView(weekly, placement, {weekId, onReview: reviewForm, drafts: reportDrafts});
       return weekly;
 
       function reviewForm(root, week, report, drafts) {
         const form = E('form', null, 'cycle-form supervisor-review-footer');
-        const notes = field('Review notes (required for revisions)', drafts.get(report.reportId) || '', 'textarea');
+        const heading = E('h4', 'Review week ' + week.weekNumber);
+        heading.id = 'weeklyReviewHeading';
+        form.setAttribute('aria-labelledby', heading.id);
+        const intro = E('p', 'Verifying adds the agreed ' + week.allocatedHours + ' hours to the student’s total. A revision sends the report back to the company.', 'review-note');
+        const notes = field('Review notes', drafts.get(report.reportId) || '', 'textarea');
+        const hint = E('span', 'Required when requesting a revision.', 'cycle-muted');
+        hint.id = 'weeklyReviewHint';
+        notes.input.setAttribute('aria-describedby', hint.id);
+        notes.wrap.append(hint);
         notes.input.maxLength = 3000;
         notes.input.dataset.reportId = report.reportId;
         notes.input.addEventListener('input', () => drafts.set(report.reportId, notes.input.value));
@@ -162,7 +204,7 @@
         const revise = B('Request revision', () => save('Revision requested'));
         verify.dataset.confirmation = revise.dataset.confirmation = 'custom';
         form.addEventListener('submit', event => event.preventDefault());
-        form.append(notes.wrap, error, A(E('div', null, 'cycle-actions'), verify, revise));
+        form.append(heading, intro, notes.wrap, error, A(E('div', null, 'cycle-actions'), verify, revise));
         root.append(form);
 
         async function save(decision) {
@@ -376,7 +418,7 @@
       if (past) past.before(section); else root.append(section);
     }
 
-    window.BridgewayReportVisibility.mountSupervisor(C, api, $('tab-reports'));
+    window.BridgewayReportVisibility.mountSupervisor(C, api, document.querySelector('#tab-reports .evaluation-directory'));
     $('rosterSearchInput').addEventListener('input', render);
     if (location.hash === '#tab-progress-monitor') window.switchTab('tab-progress-monitor');
     render();

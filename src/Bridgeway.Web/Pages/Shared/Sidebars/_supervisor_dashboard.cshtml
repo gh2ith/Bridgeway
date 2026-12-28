@@ -42,7 +42,14 @@
           <button type="button" class="bw-masar-toggle" id="bwSidebarToggle" aria-label="Toggle Sidebar Menu">
             <i class="bi bi-list"></i>
           </button>
-        </div><div class="portal-role-label">Supervisor</div><nav class="bw-masar-nav"><button type="button" class="bw-masar-item bw-tab-btn is-active" data-tab="tab-roster">
+        </div><div class="portal-role-label">Supervisor</div>
+        @if (Model.Definition.Key == "early-warning")
+        {
+          <nav class="bw-masar-nav" aria-label="Supervisor views" data-role-navigation="supervisor" data-current="/Supervisor/EarlyWarning" data-current-aria></nav>
+        }
+        else
+        {
+<nav class="bw-masar-nav"><button type="button" class="bw-masar-item bw-tab-btn is-active" data-tab="tab-roster">
           <i class="bi bi-people" aria-hidden="true"></i><span>Assigned students</span>
           <span class="bw-tab-badge">2</span>
         </button>
@@ -53,4 +60,6 @@
         </button><button type="button" class="bw-masar-item bw-tab-btn" data-tab="tab-endorsement">
           <i class="bi bi-check2-square" aria-hidden="true"></i><span>Evaluations</span>
 
-        </button></nav></div><div class="bw-masar-bottom-group"><div class="bw-masar-divider"></div><div class="bw-masar-bottom"><a class="bw-masar-link" href="/Account/Settings?role=supervisor"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Account</span></a><button type="button" class="bw-masar-link bw-masar-btn-link" id="bwThemeToggle"><i class="bi bi-moon-stars" id="bwThemeIcon" aria-hidden="true"></i><span id="bwThemeText">Dark Mode</span></button><a class="bw-masar-link" href="/Account/Login"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span></a></div></div></aside>
+        </button></nav>
+        }
+</div><div class="bw-masar-bottom-group"><div class="bw-masar-divider"></div><div class="bw-masar-bottom"><a class="bw-masar-link" href="/Account/Settings?role=supervisor"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Account</span></a><button type="button" class="bw-masar-link bw-masar-btn-link" id="bwThemeToggle"><i class="bi bi-moon-stars" id="bwThemeIcon" aria-hidden="true"></i><span id="bwThemeText">Dark Mode</span></button><a class="bw-masar-link" href="/Account/Login"><i class="bi bi-box-arrow-right" aria-hidden="true"></i><span>Logout</span></a></div></div></aside>

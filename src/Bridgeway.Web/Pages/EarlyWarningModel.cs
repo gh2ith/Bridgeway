@@ -2,14 +2,13 @@ using System.Security.Claims;
 using Bridgeway.Web.Data;
 using Bridgeway.Web.Services.Training;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
 namespace Bridgeway.Web.Pages;
 
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting(Api.RequestLimits.EarlyWarningAi)]
-public sealed class EarlyWarningModel(BridgewayDbContext db, EarlyWarningAdvisor advisor) : PageModel
+public sealed class EarlyWarningModel(BridgewayDbContext db, EarlyWarningAdvisor advisor) : BridgewayPageModel("early-warning")
 {
     public string College { get; private set; } = "";
     public bool IsSupervisor => User.IsInRole("Supervisor");

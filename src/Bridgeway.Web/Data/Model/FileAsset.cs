@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Bridgeway.Web.Data.Model;
 
-/// <summary>File metadata for CVs and training PDFs. MetadataOnly rows have no server content.</summary>
+/// <summary>File metadata for CVs and training files. MetadataOnly rows have no server content.</summary>
 public sealed class FileAsset
 {
     public Guid FileId { get; set; }

@@ -110,20 +110,163 @@
     return body;
   }
 
-  function weeklyView(root, placement, {weekId, onReview, drafts} = {}) {
+  const icons = {
+    done: 'M5 12.5l4.5 4.5L19 7.5',
+    review: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+    changes: 'M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3',
+    open: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z',
+    locked: 'M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9h-13z',
+    more: 'M6 9l6 6 6-6'
+  };
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', icons[name]);
+    svg.append(path);
+    return svg;
+  }
+  const mark = state => A(E('span', null, 'review-mark'), icon(state));
+  const chip = (state, text) => {
+    const node = E('span', text, 'review-chip');
+    node.dataset.state = state;
+    return node;
+  };
+  const count = (total, word) => total + ' ' + word + (total === 1 ? '' : 's');
+
+  const weekLabels = {done: 'Verified', review: 'To review', changes: 'Revision', open: 'In progress', locked: 'Locked'};
+  function weekState(week) {
+    return {Verified: 'done', Submitted: 'review', Revision: 'changes'}[week.status] || (week.unlocked ? 'open' : 'locked');
+  }
+  const awaitingReview = placement => placement?.status === 'Active' ? placement.weeks.filter(week => week.status === 'Submitted') : [];
+
+  function weekProgress(placement) {
+    const bar = E('div', null, 'review-progress');
+    bar.setAttribute('aria-hidden', 'true');
+    for (const week of placement.weeks) {
+      const part = E('span');
+      part.dataset.state = weekState(week);
+      bar.append(part);
+    }
+    return bar;
+  }
+
+  function reportCard(report) {
+    const met = report.objectives.filter(item => item.isComplete).length;
+    const card = A(E('section', null, 'review-card'), A(E('header'),
+      A(E('div'), E('h4', 'Company report' + (report.submissionNumber > 1 ? ' · Version ' + report.submissionNumber : '')),
+        E('p', 'Submitted ' + date(report.submittedAt) + ' · ' + report.reportedHours + ' h reported', 'review-note')),
+      report.decision ? chip(report.decision === 'Verified' ? 'done' : 'changes', report.decision) : null),
+      E('h5', 'Company feedback'), E('p', report.companyFeedback || 'No company feedback entered.', 'review-text'));
+    if (report.objectives.length) {
+      card.append(E('h5', 'Objectives · ' + met + ' of ' + report.objectives.length + ' completed'),
+        A(E('ul', null, 'review-objectives'), ...report.objectives.map(item => {
+          const row = A(E('li'), mark(item.isComplete ? 'done' : 'open'), A(E('div'), E('strong', item.text),
+            E('span', item.isComplete ? 'Completed' : 'Not completed', 'review-note'),
+            item.evidence ? E('p', item.evidence, 'review-text review-evidence') : null));
+          row.dataset.state = item.isComplete ? 'done' : 'open';
+          return row;
+        })));
+    }
+    if (report.notes) card.append(E('h5', 'Your review notes'), E('p', report.notes, 'review-text'));
+    return card;
+  }
+
+  const taskLabels = {done: 'Completed', changes: 'Changes requested', review: 'Awaiting company review', open: 'No work submitted'};
+  function taskCard(task) {
+    const state = task.latestOutcome === 'Completed' ? 'done' : task.latestOutcome ? 'changes' : task.submissions.length ? 'review' : 'open';
+    const meta = A(E('span', null, 'review-meta'), chip(state, taskLabels[state]), task.dueDate ? E('span', 'Due ' + date(task.dueDate)) : null,
+      task.submissions.length ? E('span', count(task.submissions.length, 'submission')) : null,
+      task.files.length ? E('span', count(task.files.length, 'file')) : null);
+    const body = E('div', null, 'review-task-body');
+    if (task.instructions) body.append(E('h5', 'Instructions'), E('p', task.instructions, 'review-text'));
+    if (task.files.length) body.append(E('h5', 'Task files'), ...task.files.map(attachment));
+    for (const submission of [...task.submissions].reverse()) {
+      body.append(A(E('section', null, 'review-work'), E('h5', 'Student work · Version ' + submission.versionNumber + ' · ' + date(submission.submittedAt)),
+        submission.description ? E('p', submission.description, 'review-text') : null, safeLink(submission.workUrl),
+        ...submission.files.map(attachment),
+        submission.outcome ? E('p', 'Company review: ' + submission.outcome, 'review-outcome') : null,
+        submission.feedback ? E('p', submission.feedback, 'review-text') : null));
+    }
+    if (!body.childElementCount) body.append(E('p', 'No instructions, files or student work yet.', 'review-note'));
+    const card = A(E('details', null, 'review-task'),
+      A(E('summary'), mark(state), A(E('span', null, 'review-copy'), E('strong', task.title), meta), icon('more')), body);
+    card.dataset.state = state;
+    return card;
+  }
+
+  // The supervisor's review workspace: progress, weeks, the company's report, the work behind it, then the decision.
+  function reviewView(root, placement, options) {
+    const {weekId, onReview, drafts} = options;
+    const selected = placement.weeks.find(week => week.weekId === weekId) || awaitingReview(placement)[0] ||
+      placement.weeks.findLast(week => week.unlocked) || placement.weeks[0];
+    const details = A(E('details', null, 'review-facts'), A(E('summary'), E('span', 'Placement details'), icon('more')), placementFacts(placement));
+    root.replaceChildren(A(E('header', null, 'review-heading'),
+      A(E('div'), E('h2', placement.studentName), E('p', placement.roleTitle + ' · ' + placement.companyName, 'review-note')),
+      status(standing(placement.status)),
+      A(E('p', null, 'review-total'), E('strong', placement.verifiedHours + ' / ' + placement.requiredHours + ' h'),
+        E('span', 'verified · ' + placement.verifiedWeeks + ' of ' + placement.totalWeeks + ' weeks')),
+      weekProgress(placement)), details);
+    if (placement.endReason) root.append(E('p', placement.endReason, 'cycle-callout'));
+    if (!selected) {
+      root.append(E('p', 'No agreed weeks are recorded.'));
+      return;
+    }
+
+    const rail = E('div', null, 'cycle-weeks review-weeks');
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-label', 'Training weeks');
+    for (const week of placement.weeks) {
+      const state = weekState(week);
+      const button = A(B('', () => {
+        reviewView(root, placement, {...options, weekId: week.weekId});
+        root.querySelector('.review-weeks [aria-pressed="true"]')?.focus({preventScroll: true});
+      }), icon(state), E('span', 'Week ' + week.weekNumber), E('small', weekLabels[state]));
+      button.dataset.state = state;
+      button.setAttribute('aria-pressed', String(week === selected));
+      rail.append(button);
+    }
+
+    const state = weekState(selected);
+    root.append(rail, A(E('header', null, 'review-week'),
+      A(E('div'), E('h3', 'Week ' + selected.weekNumber + ' · ' + selected.workTitle), E('p', selected.allocatedHours + ' agreed hours', 'review-note')),
+      chip(state, weekLabels[state])));
+
+    const latest = selected.reports.at(-1);
+    if (latest) root.append(reportCard(latest));
+    else root.append(A(E('div', null, 'review-empty'), mark(state), E('p', selected.unlocked
+      ? 'The company has not submitted a report for this week yet.' : 'This week opens after the company submits the previous report.')));
+    if (selected.reports.length > 1) {
+      root.append(A(E('details', null, 'review-facts'), A(E('summary'), E('span', 'Earlier versions (' + (selected.reports.length - 1) + ')'), icon('more')),
+        ...selected.reports.slice(0, -1).reverse().map(reportCard)));
+    }
+    // A report already lists its objectives, so the plan is shown only while the company can still change it.
+    if (selected.objectives.length && (!latest || state === 'changes')) {
+      root.append(E('h4', 'Planned objectives'), A(E('ul', null, 'review-plan'), ...selected.objectives.map(item => E('li', item.text))));
+    }
+    root.append(E('h4', 'Tasks and submitted work' + (selected.tasks.length ? ' · ' + selected.tasks.length : '')));
+    if (selected.tasks.length) root.append(...selected.tasks.map(taskCard));
+    else root.append(E('p', 'No tasks recorded for this week.', 'review-note'));
+    if (placement.status === 'Active' && state === 'review' && latest && !latest.decision) onReview(root, selected, latest, drafts);
+  }
+
+  function weeklyView(root, placement, {weekId} = {}) {
     const selected = placement.weeks.find(week => week.weekId === weekId) ||
       placement.weeks.find(week => week.status === 'Submitted') || placement.weeks[0];
-    root.replaceChildren(placementHeading(placement), placementFacts(placement));
+    root.replaceChildren(placementHeading(placement));
+    root.append(placementFacts(placement));
     if (placement.endReason) root.append(E('p', placement.endReason, 'cycle-callout'));
     if (!selected) {
       root.append(E('p', 'No agreed weeks are recorded.'));
       return;
     }
     const rail = E('div', null, 'cycle-weeks');
+    rail.setAttribute('role', 'group');
     rail.setAttribute('aria-label', 'Training weeks');
     for (const week of placement.weeks) {
       const button = B('', () => {
-        weeklyView(root, placement, {weekId: week.weekId, onReview, drafts});
+        weeklyView(root, placement, {weekId: week.weekId});
         root.querySelector('[aria-pressed="true"]')?.focus();
       });
       button.setAttribute('aria-pressed', String(week === selected));
@@ -142,9 +285,6 @@
     root.append(E('h4', 'Weekly plan objectives'), objectives(selected.objectives, false), E('h4', 'Tasks and submitted work'));
     if (!selected.tasks.length) root.append(E('p', 'No tasks recorded for this week.', 'cycle-muted'));
     root.append(...selected.tasks.map(taskView));
-    if (onReview && placement.status === 'Active' && selected.status === 'Submitted' && latest && !latest.decision) {
-      onReview(root, selected, latest, drafts);
-    }
   }
 
   const scoreLabels = {
@@ -277,7 +417,7 @@
   }
 
   window.BridgewayTrainingReview = {
-    placementPath, date, standing, errorText, facts, matches, mountTab, placementHeading, placementFacts, weeklyView,
+    placementPath, date, standing, errorText, facts, matches, mountTab, placementHeading, placementFacts, weeklyView, reviewView, awaitingReview, chip,
     evaluationView, academicView, academicLabels, checklistView, confirmAction, showPlacement
   };
 })();

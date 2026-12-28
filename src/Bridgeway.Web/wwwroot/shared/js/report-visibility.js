@@ -25,7 +25,6 @@
       ['', 'Choose visibility'], ['visible', 'Show reports'], ['restricted', 'Hide report details']
     ], '');
     policy.input.id = 'supervisorReportVisibility';
-    policy.input.required = true;
     const save = E('button', 'Apply visibility', 'cycle-button is-primary');
     save.type = 'submit';
     save.disabled = policy.input.disabled = true;
@@ -33,9 +32,9 @@
     message.setAttribute('role', 'status');
     const error = E('p', '', 'cycle-form-error');
     error.setAttribute('role', 'alert');
-    const form = A(E('form', null, 'cycle-form'), policy.wrap, save, message, error);
-    const scope = E('p', 'This policy applies to all your assigned students and all weeks. Students can always see their plans and verified totals.', 'cycle-muted');
-    panel.prepend(A(E('section', null, 'cycle-section'), E('h2', 'Report visibility'), scope, form));
+    const form = A(E('form', null, 'cycle-form'), message, policy.wrap, save, error);
+    const scope = E('p', 'Applies to all your students and every week. Plans and verified totals always stay visible.', 'cycle-muted');
+    panel.append(A(E('section', null, 'report-visibility'), E('h2', 'What students can see'), form, scope));
     api.get('/api/supervisor/report-visibility').then(current => {
       policy.input.value = current.restricted ? 'restricted' : 'visible';
       message.textContent = current.restricted ? 'Report details are currently hidden from students.' : 'Weekly reports are currently visible to students.';
@@ -47,7 +46,11 @@
     });
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (save.disabled || !policy.input.value) return;
+      if (save.disabled) return;
+      if (!policy.input.value) {
+        error.textContent = 'Choose what students can see.';
+        return;
+      }
       const restricted = policy.input.value === 'restricted';
       save.disabled = policy.input.disabled = true;
       error.textContent = '';

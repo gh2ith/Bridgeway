@@ -57,6 +57,7 @@
        pinned=false;hovering=false;keyboardFocus=false;holdUntil=0;clearTimeout(holdTimer);writePreference(pinKey,false);writePreference(holdKey,0);
      }else{holdUntil=Date.now()+sidebarDelay;writePreference(holdKey,holdUntil);scheduleCollapse();}
      renderNavigation();
+     if(small.matches&&!mobileOpen)mobile.focus();
    });
    pin.addEventListener('click',()=>{
      pinned=!pinned;hovering=false;holdUntil=pinned?0:Date.now()+sidebarDelay;
@@ -71,7 +72,7 @@
      holdUntil=Date.now()+sidebarDelay;writePreference(holdKey,holdUntil);renderNavigation();scheduleCollapse();
    },true);
    sidebar.addEventListener('keydown',event=>{
-     if(event.key==='Escape'&&small.matches&&mobileOpen){mobileOpen=false;renderNavigation();toggle.focus();event.preventDefault();return;}
+     if(event.key==='Escape'&&small.matches&&mobileOpen){mobileOpen=false;renderNavigation();mobile.focus();event.preventDefault();return;}
      if(event.key==='Escape'&&!small.matches&&!pinned){
        holdUntil=0;hovering=false;keyboardFocus=false;clearTimeout(holdTimer);writePreference(holdKey,0);
        keyboardInput=false;sidebar.querySelector('.bw-masar-item')?.focus();renderNavigation();event.preventDefault();

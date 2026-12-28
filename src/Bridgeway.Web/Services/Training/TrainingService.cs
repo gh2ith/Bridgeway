@@ -20,6 +20,22 @@ public sealed partial class TrainingService(BridgewayDbContext db)
     private const string NotAllowed = "You do not have access to this.";
     private const string Changed = "This record was changed by someone else. Reload and try again.";
     private const int MaxPdfBytes = 1_048_576;
+    private const int MaxTaskFiles = 5;
+
+    // What a company may attach to a task. Programs, web pages, SVG and macro-enabled Office files are left out on purpose.
+    private static readonly Dictionary<string, (string MediaType, byte[] Signature)> TaskFileTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        [".pdf"] = ("application/pdf", "%PDF-"u8.ToArray()),
+        [".docx"] = ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", [0x50, 0x4B, 0x03, 0x04]),
+        [".xlsx"] = ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", [0x50, 0x4B, 0x03, 0x04]),
+        [".pptx"] = ("application/vnd.openxmlformats-officedocument.presentationml.presentation", [0x50, 0x4B, 0x03, 0x04]),
+        [".zip"] = ("application/zip", [0x50, 0x4B, 0x03, 0x04]),
+        [".png"] = ("image/png", [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]),
+        [".jpg"] = ("image/jpeg", [0xFF, 0xD8, 0xFF]),
+        [".jpeg"] = ("image/jpeg", [0xFF, 0xD8, 0xFF]),
+        [".txt"] = ("text/plain", []),
+        [".csv"] = ("text/csv", [])
+    };
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
     // =====================================================================================
@@ -147,7 +163,7 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         return await SaveThenAsync(actorId, week.PlacementId, ct);
     }
 
-    /// <summary>Creates a task (no <paramref name="taskId"/>) or rewrites its instructions. Instructions stay editable under the report locks.</summary>
+    /// <summary>Creates a task (no <paramref name="taskId"/>) with at least one file, or rewrites its instructions. A due date is always required. Instructions stay editable under the report locks.</summary>
     public async Task<Outcome<PlacementView>> SaveTaskAsync(Guid actorId, Guid weekId, Guid? taskId, SaveTaskRequest request, CancellationToken ct = default)
     {
         var ctx = await WeekAsync(actorId, weekId, "CompanyAdmin", ct);
@@ -156,13 +172,19 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         if (!PlanEditable(week)) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "This week is submitted or verified, so its tasks are read-only.");
         var title = AccountService.Clean(request.Title);
         var instructions = AccountService.CleanOrNull(request.Instructions);
-        var problem = AccountService.Text(title, "Task title", 120) ?? (instructions is { Length: > 2000 } ? "Instructions must be 2000 characters or fewer." : null);
+        var problem = AccountService.Text(title, "Task title", 120) ?? (instructions is { Length: > 2000 } ? "Instructions must be 2000 characters or fewer." : null)
+            ?? (request.DueDate is null ? "Choose a due date." : null);
         if (problem is not null) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, problem);
 
         if (taskId is null)
         {
+            var files = request.Files ?? [];
+            if (files.Count == 0) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "Attach at least one file.");
+            if (files.Count > MaxTaskFiles) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, $"Attach up to {MaxTaskFiles} files.");
+            foreach (var f in files) if (ValidateTaskFile(f) is { } invalid) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, invalid);
             var task = new WorkTask { TaskId = Guid.NewGuid(), WeekId = weekId, Title = title, Instructions = instructions, DueDate = request.DueDate, CreatedBy = actorId };
             db.WorkTasks.Add(task);
+            db.FileAssets.AddRange(files.Select(f => StoreFile(actorId, f, task.TaskId, null)));
             db.Histories.Add(Entry(actorId, "Task", task.TaskId, "Created", null, new { weekId }));
         }
         else
@@ -188,16 +210,16 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         return await SaveThenAsync(actorId, ctx.Week!.PlacementId, ct);
     }
 
-    /// <summary>Stores a PDF the company attached to a task.</summary>
+    /// <summary>Stores a file the company attached to a task.</summary>
     public async Task<Outcome<PlacementView>> AttachTaskFileAsync(Guid actorId, Guid weekId, Guid taskId, FileInput file, CancellationToken ct = default)
     {
         var ctx = await WeekAsync(actorId, weekId, "CompanyAdmin", ct);
         if (ctx.Denied is not null) return ctx.Denied;
         if (!PlanEditable(ctx.Week!)) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "This week is submitted or verified, so its tasks are read-only.");
         if (!await db.WorkTasks.AnyAsync(t => t.TaskId == taskId && t.WeekId == weekId && t.RemovedAt == null, ct)) return Outcome<PlacementView>.Fail(AccountFailure.NotFound, "Task not found in this week.");
-        var problem = ValidatePdf(file);
+        var problem = ValidateTaskFile(file);
         if (problem is not null) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, problem);
-        db.FileAssets.Add(StorePdf(actorId, file, taskId, null));
+        db.FileAssets.Add(StoreFile(actorId, file, taskId, null));
         return await SaveThenAsync(actorId, ctx.Week!.PlacementId, ct);
     }
 
@@ -208,6 +230,8 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         if (!PlanEditable(ctx.Week!)) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "This week is submitted or verified, so its tasks are read-only.");
         var file = await (from f in db.FileAssets join t in db.WorkTasks on f.TaskId equals t.TaskId where f.FileId == fileId && t.WeekId == weekId && f.RemovedAt == null select f).FirstOrDefaultAsync(ct);
         if (file is null) return Outcome<PlacementView>.Fail(AccountFailure.NotFound, "File not found.");
+        if (!await db.FileAssets.AnyAsync(f => f.TaskId == file.TaskId && f.FileId != fileId && f.RemovedAt == null, ct))
+            return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "A task needs at least one file. Attach the replacement first.");
         file.RemovedAt = DateTime.UtcNow;
         return await SaveThenAsync(actorId, ctx.Week!.PlacementId, ct);
     }
@@ -238,7 +262,7 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         var version = (await db.TaskSubmissions.Where(s => s.TaskId == taskId).MaxAsync(s => (int?)s.VersionNumber, ct) ?? 0) + 1;
         var submission = new TaskSubmission { SubmissionId = Guid.NewGuid(), TaskId = taskId, VersionNumber = version, TaskRevision = task.Revision, Description = description, WorkUrl = url, SubmittedBy = actorId };
         db.TaskSubmissions.Add(submission);
-        db.FileAssets.AddRange(files.Select(file => StorePdf(actorId, file, null, submission.SubmissionId)));
+        db.FileAssets.AddRange(files.Select(file => StoreFile(actorId, file, null, submission.SubmissionId)));
         db.Histories.Add(Entry(actorId, "Task", taskId, "Work submitted", null, new { version, files = files.Count }));
         try { return await SaveThenAsync(actorId, week.PlacementId, ct); }
         catch (DbUpdateException ex) when (ex.GetBaseException() is Microsoft.Data.SqlClient.SqlException { Number: 2627 or 2601 })
@@ -438,22 +462,22 @@ public sealed partial class TrainingService(BridgewayDbContext db)
     public async Task<Outcome<PdfDownload>> DownloadPdfAsync(Guid actorId, Guid fileId, CancellationToken ct = default)
     {
         var actor = await ActorAsync(actorId, ct);
-        if (actor is null) return Outcome<PdfDownload>.Fail(AccountFailure.NotFound, "PDF unavailable.");
+        if (actor is null) return Outcome<PdfDownload>.Fail(AccountFailure.NotFound, "File unavailable.");
 
         var files = db.FileAssets.AsNoTracking().Where(f => f.FileId == fileId && f.RemovedAt == null
             && f.StorageState == "Available" && f.Content != null);
-        var taskFiles = files.Where(f => f.Purpose == "TaskAttachment").Select(f => new { f.TaskId, f.FileName, f.Content });
+        var taskFiles = files.Where(f => f.Purpose == "TaskAttachment").Select(f => new { f.TaskId, f.FileName, f.Content, f.MediaType });
         var submissionFiles = from file in files
                               join submission in db.TaskSubmissions on file.SubmissionId equals submission.SubmissionId
                               where file.Purpose == "Submission"
-                              select new { TaskId = (Guid?)submission.TaskId, file.FileName, file.Content };
+                              select new { TaskId = (Guid?)submission.TaskId, file.FileName, file.Content, file.MediaType };
         var download = await (from file in taskFiles.Concat(submissionFiles)
                               join task in db.WorkTasks on file.TaskId equals task.TaskId
                               join week in db.PlacementWeeks on task.WeekId equals week.WeekId
                               where task.RemovedAt == null && ScopedPlacements(actor).Any(p => p.PlacementId == week.PlacementId)
-                              select new PdfDownload(file.FileName, file.Content!)).FirstOrDefaultAsync(ct);
+                              select new PdfDownload(file.FileName, file.Content!, file.MediaType)).FirstOrDefaultAsync(ct);
         return download is null
-            ? Outcome<PdfDownload>.Fail(AccountFailure.NotFound, "PDF unavailable.")
+            ? Outcome<PdfDownload>.Fail(AccountFailure.NotFound, "File unavailable.")
             : Outcome<PdfDownload>.Ok(download);
     }
 
@@ -584,14 +608,28 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         return null;
     }
 
-    private static FileAsset StorePdf(Guid actorId, FileInput file, Guid? taskId, Guid? submissionId)
+    /// <summary>The name decides the type and the content must match it; the type the browser claims is ignored.</summary>
+    private static string? ValidateTaskFile(FileInput f)
+    {
+        var name = AccountService.Clean(f.FileName);
+        if (name.Length is 0 or > 255 || !TaskFileTypes.TryGetValue(Path.GetExtension(name), out var type))
+            return "Attach a PDF, Word, Excel, PowerPoint, PNG, JPG, TXT, CSV or ZIP file.";
+        if (f.ByteSize is <= 0 or > MaxPdfBytes || f.Content is { Length: > MaxPdfBytes })
+            return "Each file must be larger than 0 bytes and at most 1 MB.";
+        if (f.Content is null || f.Content.Length != f.ByteSize || !f.Content.AsSpan().StartsWith(type.Signature)
+            || (type.Signature.Length == 0 && f.Content.Contains((byte)0)))
+            return $"The content of {name} does not match its file type.";
+        return null;
+    }
+
+    private static FileAsset StoreFile(Guid actorId, FileInput file, Guid? taskId, Guid? submissionId)
     {
         var id = Guid.NewGuid();
         return new FileAsset
         {
             FileId = id, OwnerId = actorId, Purpose = taskId.HasValue ? "TaskAttachment" : "Submission",
             TaskId = taskId, SubmissionId = submissionId, FileName = AccountService.Clean(file.FileName),
-            MediaType = "application/pdf", ByteSize = file.ByteSize, Content = file.Content,
+            MediaType = TaskFileTypes[Path.GetExtension(AccountService.Clean(file.FileName))].MediaType, ByteSize = file.ByteSize, Content = file.Content,
             StorageState = "Available", StorageProvider = "SqlServer", StorageKey = id.ToString("D"),
             Sha256 = SHA256.HashData(file.Content!)
         };

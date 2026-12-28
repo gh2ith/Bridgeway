@@ -61,10 +61,6 @@
   margin-block-end: 12px;
 }
 
-.cycle-company-training details.weekly-task-row {
-  display: block;
-}
-
 .company-training-history {
   overflow-wrap: anywhere;
 }
@@ -111,4 +107,373 @@
 #tab-progress-monitor .company-search {
   max-width: 26rem;
   margin-bottom: 16px;
+}
+
+/* Expanded company tasks use text labels instead of the shared icon controls. */
+#companyWeeklyTraining .weekly-task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+#companyWeeklyTraining .weekly-task-actions > .cycle-button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 14px;
+  white-space: nowrap;
+  border-color: var(--bw-border);
+  background: var(--bw-surface);
+}
+#companyWeeklyTraining .weekly-task-actions > .cycle-button:last-child {
+  color: var(--bw-danger);
+}
+#companyWeeklyTraining .weekly-task-actions > .cycle-button:hover {
+  border-color: currentColor;
+}
+@media (max-width: 480px) {
+  #companyWeeklyTraining .weekly-task-actions > .cycle-button {
+    flex: 1 0 auto;
+  }
+}
+
+/* Size the weekly workspace to the space left beside the student directory. */
+#companyWeeklyTraining {
+  container-type: inline-size;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --week-pad: clamp(14px, 2.5cqi, 22px);
+}
+#page-company-dashboard #companyWeeklyTraining {
+  & .cycle-heading, & .company-report-heading { flex-wrap: wrap; gap: 12px; }
+  & .cycle-heading > div { min-width: 0; }
+  & > .cycle-heading { padding: var(--week-pad); }
+  & > .cycle-heading:first-child h2 { font-size: 22px !important; margin: 0; }
+  & > .cycle-weeks {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 5px 4px 12px;
+    margin-bottom: 8px;
+  }
+  & > .cycle-weeks button {
+    flex: 1 0 120px;
+    max-width: 180px;
+    display: grid;
+    place-content: center;
+    gap: 3px;
+    padding: 8px;
+    min-height: 62px;
+    white-space: normal;
+  }
+  & > .cycle-weeks small { font-size: 12px; color: inherit; }
+  & > .cycle-weeks [aria-pressed=true] {
+    border: 2px solid var(--bw-primary) !important;
+    background: var(--bw-primary-light) !important;
+    color: var(--bw-primary) !important;
+  }
+  & .weekly-task-actions .cycle-button:last-child { color: var(--product-danger, var(--bw-danger)); }
+  & > .cycle-weeks + header { border: 0; background: transparent; padding: 8px 0; }
+  & > .cycle-weeks + header h3 { font-size: 20px !important; }
+  & .company-week-layout { grid-template-columns: minmax(0, 1fr) minmax(300px, 36%); gap: 20px; }
+  & .company-week-main { grid-template-columns: minmax(0, 1fr); }
+  & :is(.company-week-objectives, .weekly-tasks, .company-week-report) {
+    min-width: 0;
+    padding: var(--week-pad);
+    margin: 0;
+    border: 1px solid var(--bw-border);
+    border-radius: 12px;
+    background: var(--bw-surface);
+  }
+  & h3 { font-size: 17px !important; margin: 0; }
+  & h4 { font-size: 15px !important; margin: 0 0 6px; }
+  & :is(p, li, summary, textarea) { font-size: 14px; line-height: 1.6; }
+  & :is(.weekly-task-instructions, .cycle-evidence) { white-space: pre-wrap; }
+  & summary { padding: 12px 0; min-height: 44px; font-weight: 600; }
+  & summary .cycle-status { white-space: normal; }
+  & .company-week-report { position: static; border-top: 3px solid var(--bw-primary); gap: 14px; }
+  & .company-week-report textarea { width: 100%; min-height: 144px; }
+  & .company-training-fields { margin: 0; }
+  & .company-week-report button { width: 100%; }
+  & .cycle-button { min-height: 44px; white-space: normal; }
+  & :focus-visible { outline: 2px solid var(--bw-primary); outline-offset: 2px; }
+  @container (max-width: 760px) {
+    & .company-week-layout { grid-template-columns: minmax(0, 1fr); }
+  }
+}
+
+/* A checkbox field is one row; the text-input sizing above it must not apply. */
+body.company-workspace.platform-rework .cycle-field:has(> input[type=checkbox]) {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+body.company-workspace.platform-rework .cycle-field:has(> input[type=checkbox]) > span { margin: 0; }
+body.company-workspace.platform-rework .cycle-field > input[type=checkbox] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--bw-primary);
+}
+
+/* Weekly objectives and tasks: one item pattern, coloured by state. */
+#page-company-dashboard #companyWeeklyTraining {
+  & .company-week-main { container-type: inline-size; }
+  & .week-list-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+  }
+  & .week-list-heading p { margin: 2px 0 0; font-size: 13px; color: var(--bw-text-secondary); }
+  & .week-list-heading.is-finished p { color: var(--portal-positive-ink); font-weight: 600; }
+  & .week-progress { grid-column: 1 / -1; display: flex; gap: 4px; }
+  & .week-progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--bw-border); }
+  & .week-progress .is-done { background: var(--bw-primary); }
+  & .is-finished .week-progress .is-done { background: var(--portal-positive-ink); }
+  & .week-empty {
+    margin: 14px 0 0;
+    padding: 18px;
+    border: 1px dashed var(--bw-border);
+    border-radius: 10px;
+    color: var(--bw-text-secondary);
+  }
+  & .week-list { list-style: none; display: grid; gap: 10px; margin: 16px 0 0; padding: 0; }
+  & .week-item {
+    --tone: var(--bw-text-secondary);
+    --tone-bg: var(--bw-bg-alt);
+    min-width: 0;
+    margin: 0;
+    border: 1px solid var(--bw-border);
+    border-radius: 12px;
+    background: var(--bw-surface);
+    transition: border-color .18s, background-color .18s;
+  }
+  & .week-item[data-state=review] { --tone: var(--bw-primary); --tone-bg: var(--bw-primary-light); border-color: var(--bw-primary); }
+  & .week-item[data-state=changes] { --tone: var(--portal-pending-ink); --tone-bg: var(--portal-pending-bg); }
+  & .week-item[data-state=done] { --tone: var(--portal-positive-ink); --tone-bg: var(--portal-positive-bg); }
+  & .week-item svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & .week-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--tone-bg);
+    color: var(--tone);
+  }
+  & .week-copy { flex: 1; min-width: 0; display: grid; gap: 5px; text-align: start; }
+  & .week-copy strong { font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--bw-text); }
+  & .week-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    color: var(--bw-text-secondary);
+  }
+  & .week-chip { padding: 2px 8px; border-radius: 6px; background: var(--tone-bg); color: var(--tone); font-weight: 600; }
+  & .is-late { color: var(--product-danger, var(--bw-danger)); font-weight: 600; }
+
+  & .objective-item { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; }
+  & .objective-item .week-copy { padding-top: 7px; }
+  & .objective-item[data-state=done] { background: color-mix(in srgb, var(--portal-positive-bg) 45%, var(--bw-surface)); }
+  & .objective-item .week-mark { border-radius: 50%; }
+  & .objective-item[data-state=done] .week-mark { background: var(--portal-positive-ink); color: var(--bw-surface); }
+  & .objective-toggle {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  & .objective-toggle .week-mark { transition: transform .18s, background-color .18s, color .18s; }
+  & .objective-item[data-state=open] .objective-toggle .week-mark { box-shadow: inset 0 0 0 2px var(--bw-text-muted); background: var(--bw-surface); }
+  & .objective-item[data-state=open] .objective-toggle svg { display: none; }
+  & .objective-toggle:hover .week-mark { transform: scale(1.06); }
+  & .objective-item[data-state=open] .objective-toggle:hover .week-mark { box-shadow: inset 0 0 0 2px var(--bw-primary); background: var(--bw-primary-light); }
+  & .objective-toggle:active .week-mark { transform: scale(.92); }
+  & .objective-toggle:disabled { opacity: .55; cursor: progress; }
+  & .objective-item .objective-evidence {
+    margin: 2px 0 0;
+    padding-inline-start: 12px;
+    border-inline-start: 2px solid var(--tone);
+    color: var(--bw-text-secondary);
+    white-space: pre-wrap;
+  }
+  & .objective-item > .cycle-button { flex: none; padding: 8px 12px; border-color: transparent; background: transparent; color: var(--bw-primary); font-size: 13px; }
+  & .objective-item > .cycle-button:hover { background: var(--bw-primary-light); }
+
+  & .task-card { display: flex; flex-wrap: wrap; align-items: center; overflow: hidden; }
+  & .task-card:hover { border-color: var(--tone); }
+  & .task-toggle {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 0;
+    border-radius: 11px;
+    background: transparent;
+    color: var(--bw-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  & .task-toggle:focus-visible { outline-offset: -3px; }
+  & .task-toggle > svg { flex: none; color: var(--bw-text-secondary); transition: transform .2s; }
+  & .task-toggle[aria-expanded=true] > svg { transform: rotate(180deg); }
+  & .task-card[data-state=done] .task-toggle strong { font-weight: 500; }
+  & .task-review { flex: none; margin-inline-end: 14px; }
+  & .task-add {
+    --tone: var(--bw-primary);
+    --tone-bg: var(--bw-primary-light);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border: 1.5px dashed var(--bw-text-muted);
+    border-radius: 12px;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    transition: border-color .18s, background-color .18s;
+  }
+  & .task-add strong { color: var(--bw-primary); }
+  & .task-add svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    transition: transform .25s;
+  }
+  & .task-add .week-mark { transition: background-color .18s, color .18s; }
+  & .task-add:hover { border-color: var(--bw-primary); background: var(--bw-primary-light); }
+  & .task-add:hover .week-mark { background: var(--bw-primary); color: var(--bw-surface); }
+  & .task-add:hover svg { transform: rotate(90deg); }
+  & .task-add:active { transform: scale(.99); }
+  & .task-body { flex: 1 0 100%; min-width: 0; padding: 14px; border-top: 1px solid var(--bw-border); }
+  & .task-body[hidden] { display: none; }
+  & .task-body > p { margin: 0; }
+  & .task-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--bw-border); }
+  & .task-section > header, & .task-file { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  & .task-section h4 { margin: 0; }
+  & .task-section p { margin: 4px 0 0; }
+  & .task-body .weekly-task-actions { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--bw-border); }
+
+  @container (max-width: 460px) {
+    & .task-toggle { flex-basis: 100%; align-items: flex-start; }
+    & .task-review { flex: 1; margin: 0 14px 14px; }
+    & .objective-item { flex-wrap: wrap; row-gap: 0; }
+    & .objective-item .week-copy { flex-basis: calc(100% - 60px); }
+    & .objective-item > .cycle-button { margin-inline-start: 36px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .is-fresh .week-mark { animation: objective-done .42s cubic-bezier(.2, .9, .3, 1.3); }
+    & .is-fresh .week-mark path { stroke-dasharray: 24; animation: objective-tick .36s .08s ease-out both; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & :is(.week-item, .week-mark, .task-add, .task-add svg, .task-toggle > svg) { transition: none; }
+  }
+}
+@keyframes objective-done { from { transform: scale(.6); } }
+@keyframes objective-tick { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* The student's work also appears inside the review window. */
+body.company-workspace .task-work { display: grid; gap: 6px; justify-items: start; overflow-wrap: anywhere; }
+body.company-workspace .task-work p { margin: 0; white-space: pre-wrap; }
+body.company-workspace .task-feedback { width: 100%; margin-top: 4px; padding: 10px 14px; border-radius: 8px; background: var(--bw-bg-alt); }
+body.company-workspace .task-feedback strong { font-size: 13px; }
+.company-training-fields > .task-work { padding: 14px; border: 1px solid var(--bw-border); border-radius: 10px; }
+
+/* File picker in the task windows. */
+body.company-workspace .file-picker { display: grid; gap: 8px; min-width: 0; }
+body.company-workspace .file-picker > label { font-size: 13px; font-weight: 500; color: var(--bw-text); }
+body.company-workspace .file-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1.5px dashed var(--bw-text-muted);
+  border-radius: 12px;
+  transition: border-color .18s, background-color .18s;
+}
+body.company-workspace .file-drop > div { display: grid; gap: 3px; min-width: 0; }
+body.company-workspace .file-drop strong { font-size: 14px; color: var(--bw-primary); }
+body.company-workspace .file-drop span { font-size: 13px; line-height: 1.5; color: var(--bw-text-secondary); }
+body.company-workspace .file-drop svg {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--bw-primary-light);
+  color: var(--bw-primary);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+body.company-workspace .file-drop > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+body.company-workspace .file-drop:is(:hover, .is-over) { border-color: var(--bw-primary); background: var(--bw-primary-light); }
+body.company-workspace .file-drop:focus-within { outline: 2px solid var(--bw-primary); outline-offset: 2px; }
+body.company-workspace .file-chosen { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+body.company-workspace .file-chosen:empty, body.company-workspace .file-picker .cycle-form-error:empty { display: none; }
+body.company-workspace .file-chosen li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  border: 1px solid var(--bw-border);
+  border-radius: 10px;
+}
+body.company-workspace .file-chosen li > span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+body.company-workspace .file-chosen strong { font-size: 14px; font-weight: 500; }
+body.company-workspace .file-chosen small { font-size: 12px; color: var(--bw-text-secondary); }
+body.company-workspace .file-chosen button { flex: none; min-height: 44px; }
+/* Removing one file is a small action; keep the red block for removing the whole task. */
+body#page-company-dashboard :is(.file-chosen li, .task-file) > button.cycle-button {
+  padding: 8px 12px;
+  border-color: transparent !important;
+  background: transparent !important;
+  font-size: 13px;
+}
+body#page-company-dashboard :is(.file-chosen li, .task-file) > button.cycle-button:hover { border-color: currentColor !important; }
+body#page-company-dashboard .task-file {
+  margin-top: 8px;
+  padding: 4px 4px 4px 14px;
+  min-height: 52px;
+  border: 1px solid var(--bw-border);
+  border-radius: 10px;
 }

@@ -2,7 +2,7 @@
 
 ## Task submissions
 
-Companies assign weekly tasks with a title, instructions, and optional due date. Students submit a description, HTTP(S) work link, and/or PDF. Company PDFs are task resources; student PDFs are deliverables. PDFs are validated and limited to 1 MB each in browser-local storage.
+Companies assign weekly tasks with a title, a due date, at least one file, and optional instructions. A task file can be a PDF, Word, Excel, PowerPoint, PNG, JPG, TXT, CSV, or ZIP file, up to five files of 1 MB each. A task always keeps at least one file. Students submit a description, HTTP(S) work link, and/or PDF. Company files are task resources; student PDFs are deliverables. The server checks each file's type, content, and 1 MB size limit, and stores it in the database.
 
 The task lifecycle is Assigned → Submitted → Changes requested → Resubmitted → Completed. Companies review pending submissions, give feedback, and request revisions or mark work completed. Revision requests require feedback. Versions retain their submitted text, links, PDF references, and review history. Submitted PDFs cannot be removed from their historical submissions. Ended placements are read-only. Overdue is a separate deadline indicator.
 

@@ -86,11 +86,15 @@ if ($StopAfter -eq 'activation') { Write-Host "Stopped after activation (setup o
 # ---- weekly work ----
 $plan = Put $co "/api/weeks/$($weeks[0].weekId)/plan" @{ title = 'Onboarding'; objectives = @(@{ objectiveId = $null; text = 'Set up tools' }) }
 Check 'the company plans week 1' ((Ok $plan) -and $plan.Json.weeks[0].planRevision -eq 2) $plan.Body
-$task = Post $co "/api/weeks/$($weeks[0].weekId)/tasks" @{ title = 'Setup guide'; instructions = 'Write it.'; dueDate = $null }
+$due = (Get-Date).AddDays(7).ToString('yyyy-MM-dd')
+$brief = @(@{ fileName = 'brief.txt'; mediaType = 'text/plain'; byteSize = 5; content = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes('brief')) })
+Check 'a task needs a due date' ((Post $co "/api/weeks/$($weeks[0].weekId)/tasks" @{ title = 'No date'; files = $brief }).Status -eq 400)
+Check 'a task needs a file' ((Post $co "/api/weeks/$($weeks[0].weekId)/tasks" @{ title = 'No file'; dueDate = $due }).Status -eq 400)
+$task = Post $co "/api/weeks/$($weeks[0].weekId)/tasks" @{ title = 'Setup guide'; instructions = 'Write it.'; dueDate = $due; files = $brief }
 Check 'the company creates a task' ((Ok $task) -and $task.Json.weeks[0].tasks.Count -eq 1) $task.Body
 $taskId = $task.Json.weeks[0].tasks[0].taskId
 Check 'week 2 is locked for the student' ((Post $st "/api/tasks/$($task.Json.weeks[0].tasks[0].taskId)/submissions" @{ description = 'x' }).Status -eq 200)
-$week2Task = Post $co "/api/weeks/$($weeks[1].weekId)/tasks" @{ title = 'Week two'; instructions = $null; dueDate = $null }
+$week2Task = Post $co "/api/weeks/$($weeks[1].weekId)/tasks" @{ title = 'Week two'; instructions = $null; dueDate = $due; files = $brief }
 Check 'a task can be added to a week that is not open yet' (Ok $week2Task)
 Check 'but the student cannot submit work for it yet' ((Post $st "/api/tasks/$($week2Task.Json.weeks[1].tasks[0].taskId)/submissions" @{ description = 'early' }).Status -eq 400)
 $sub = (Get- $co "/api/placements/$plId").Json.weeks[0].tasks[0].submissions[0]

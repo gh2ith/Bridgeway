@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const hours = record => record.verifiedHours + ' / ' + record.requiredHours + ' h verified';
   const weeks = record => record.verifiedWeeks + ' / ' + record.totalWeeks + ' weeks verified';
   let placements = [], selectedId, record, weekId, taskId, saving = false, listError = '', loading = true;
-  let listVersion = 0, detailVersion = 0, activeOnly = false;
+  let listVersion = 0, detailVersion = 0, activeOnly = false, justCompleted;
 
   function matches(item, searchId) {
     return (item.studentName + ' ' + item.roleTitle).toLowerCase().includes(byId(searchId).value.trim().toLowerCase());
@@ -273,35 +273,153 @@ document.addEventListener('DOMContentLoaded', () => {
     }), planOpen);
   }
 
+  const icons = {
+    done: 'M5 12.5l4.5 4.5L19 7.5',
+    review: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z',
+    changes: 'M9 14L4 9l5-5M4 9h10a5.5 5.5 0 0 1 0 11h-3',
+    open: 'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14Z',
+    more: 'M6 9l6 6 6-6',
+    add: 'M12 5v14M5 12h14'
+  };
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', icons[name]);
+    svg.append(path);
+    return svg;
+  }
+  const mark = state => A(E('span', null, 'week-mark'), icon(state));
+
+  // The heading, count and one segment per item are shared by objectives and tasks.
+  function weekHeading(title, done, total) {
+    const bar = E('div', null, 'week-progress');
+    bar.setAttribute('aria-hidden', 'true');
+    for (let index = 0; index < total; index++) bar.append(E('span', null, index < done ? 'is-done' : ''));
+    const finished = total > 0 && done === total;
+    return A(E('header', null, 'week-list-heading' + (finished ? ' is-finished' : '')),
+      A(E('div'), E('h3', title), total ? E('p', finished ? (total === 1 ? 'Completed' : 'All ' + total + ' completed') : done + ' of ' + total + ' completed') : null),
+      total ? bar : null);
+  }
+
+  function editObjective(objective, url) {
+    const complete = field('Completed', '', 'checkbox');
+    complete.input.checked = objective.isComplete;
+    const evidence = field('Evidence (optional)', objective.evidence || '', 'textarea');
+    evidence.input.maxLength = 500;
+    edit('Record objective result', 'Save result', [E('p', objective.text), complete.wrap, evidence.wrap],
+      () => api.put(url, { isComplete: complete.input.checked, evidence: evidence.input.value || null }), workOpen);
+  }
+
   function objectives(week, url) {
-    const panel = A(E('section', null, 'company-week-objectives'), E('h3', 'Weekly objectives'));
-    if (!week.objectives.length) panel.append(muted('No objectives planned for this week.'));
+    const done = week.objectives.filter(objective => objective.isComplete).length;
+    const panel = A(E('section', null, 'company-week-objectives'), weekHeading('Weekly objectives', done, week.objectives.length));
+    if (!week.objectives.length) panel.append(E('p', planOpen()
+      ? 'No objectives yet. Use “Edit weekly plan” to add what the student should achieve.'
+      : 'No objectives were planned for this week.', 'week-empty'));
+    const error = errorLine();
+    const list = E('ul', null, 'week-list');
     week.objectives.forEach(objective => {
-      const item = A(E('div', null, 'cycle-objective'), E('strong', objective.text));
-      if (week.unlocked) item.append(status(objective.isComplete ? 'Completed' : 'Not completed'));
-      if (objective.evidence) item.append(E('p', objective.evidence, 'cycle-evidence'));
-      if (workOpen()) item.append(B('Record result', () => {
-        const complete = field('Completed', '', 'checkbox');
-        complete.input.checked = objective.isComplete;
-        const evidence = field('Evidence (optional)', objective.evidence || '', 'textarea');
-        evidence.input.maxLength = 500;
-        edit('Record objective result', 'Save result', [E('p', objective.text), complete.wrap, evidence.wrap],
-          () => api.put(url + '/objectives/' + objective.objectiveId, { isComplete: complete.input.checked, evidence: evidence.input.value || null }), workOpen);
-      }));
-      panel.append(item);
+      const objectiveUrl = url + '/objectives/' + objective.objectiveId;
+      const state = objective.isComplete ? 'done' : 'open';
+      const item = E('li', null, 'week-item objective-item');
+      item.dataset.state = state;
+      if (justCompleted === objective.objectiveId) item.classList.add('is-fresh');
+      let control = mark(state);
+      if (workOpen()) {
+        control = A(B('', async () => {
+          const isComplete = !objective.isComplete;
+          justCompleted = isComplete ? objective.objectiveId : undefined;
+          await write(control, error, () => api.put(objectiveUrl, { isComplete, evidence: objective.evidence || null }), undefined, () => {
+            renderWeek();
+            say(error.textContent);
+          });
+          justCompleted = undefined;
+          detail.querySelector('[data-objective-toggle="' + objective.objectiveId + '"]')?.focus();
+        }), mark(state));
+        control.className = 'objective-toggle';
+        control.dataset.objectiveToggle = objective.objectiveId;
+        control.setAttribute('aria-pressed', String(objective.isComplete));
+        control.setAttribute('aria-label', 'Completed: ' + objective.text);
+        control.title = objective.isComplete ? 'Mark as not completed' : 'Mark as completed';
+      }
+      const copy = A(E('div', null, 'week-copy'), E('strong', objective.text));
+      if (week.unlocked && !workOpen()) copy.append(E('span', objective.isComplete ? 'Completed' : 'Not completed', 'week-meta'));
+      if (objective.evidence) copy.append(E('p', objective.evidence, 'objective-evidence'));
+      item.append(control, copy);
+      if (workOpen()) {
+        const evidence = B(objective.evidence ? 'Edit evidence' : 'Add evidence', () => editObjective(objective, objectiveUrl));
+        evidence.setAttribute('aria-label', evidence.textContent + ' for ' + objective.text);
+        item.append(evidence);
+      }
+      list.append(item);
     });
+    if (week.objectives.length) panel.append(list, error);
     return panel;
+  }
+
+  const fileSize = bytes => bytes < 1024 ? bytes + ' bytes' : bytes < 1024 * 1024 ? Math.round(bytes / 1024) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
+
+  // The real file input covers the drop area, so clicking, dropping, the keyboard and required-field checks all stay native.
+  function filePicker(max) {
+    const id = 'taskFiles-' + crypto.randomUUID();
+    const label = A(E('label'), E('span', max > 1 ? 'Files' : 'File'));
+    label.htmlFor = id;
+    const input = E('input');
+    Object.assign(input, { type: 'file', id, multiple: max > 1, accept: api.taskFileTypes, required: true });
+    const hint = E('span', 'PDF, Word, Excel, PowerPoint, PNG, JPG, TXT, CSV or ZIP · ' + (max > 1 ? 'Up to ' + max + ' files, 1 MB each' : 'Up to 1 MB'));
+    hint.id = id + '-hint';
+    input.setAttribute('aria-describedby', hint.id);
+    const zone = A(E('div', null, 'file-drop'), icon('add'), A(E('div'), E('strong', max > 1 ? 'Choose files or drop them here' : 'Choose a file or drop it here'), hint), input);
+    const list = E('ul', null, 'file-chosen');
+    const error = errorLine();
+    let files = [];
+    function show() {
+      const chosen = new DataTransfer();
+      files.forEach(file => chosen.items.add(file));
+      input.files = chosen.files;
+      list.replaceChildren(...files.map(file => {
+        const drop = B('Remove', () => {
+          files = files.filter(item => item !== file);
+          error.replaceChildren();
+          show();
+          input.focus();
+        });
+        drop.setAttribute('aria-label', 'Remove ' + file.name);
+        return A(E('li'), A(E('span'), E('strong', file.name), E('small', fileSize(file.size))), drop);
+      }));
+      input.dispatchEvent(new Event('input', { bubbles: true })); // refreshes the form's error summary
+    }
+    input.addEventListener('change', () => {
+      const problems = [];
+      for (const file of input.files) {
+        const problem = api.taskFileProblem(file);
+        if (problem) problems.push(problem);
+        else if (max === 1) files = [file];
+        else if (files.some(item => item.name === file.name && item.size === file.size)) continue;
+        else if (files.length >= max) problems.push(file.name + ' was not added. The limit is ' + max + ' files.');
+        else files.push(file);
+      }
+      error.textContent = problems.join(' ');
+      show();
+    });
+    ['dragenter', 'dragover'].forEach(name => input.addEventListener(name, () => zone.classList.add('is-over')));
+    ['dragleave', 'drop'].forEach(name => input.addEventListener(name, () => zone.classList.remove('is-over')));
+    return { wrap: A(E('div', null, 'file-picker'), label, zone, list, error), upload: () => Promise.all(files.map(api.taskFileUpload)) };
   }
 
   function editTask(url, task) {
     const title = field('Task title', task?.title || '');
     const instructions = field('Instructions (optional)', task?.instructions || '', 'textarea');
-    const due = field('Due date (optional)', task?.dueDate || '', 'date');
+    const due = field('Due date', task?.dueDate || '', 'date');
     Object.assign(title.input, { required: true, maxLength: 120 });
     instructions.input.maxLength = 2000;
-    edit(task ? 'Edit task' : 'Add task', 'Save task', [title.wrap, instructions.wrap, due.wrap], () => {
-      const body = { title: title.input.value, instructions: instructions.input.value || null, dueDate: due.input.value || null };
-      return task ? api.put(url + '/' + task.taskId, body) : api.post(url, body);
+    due.input.required = true;
+    const files = task ? null : filePicker(5);
+    edit(task ? 'Edit task' : 'Add task', 'Save task', [title.wrap, instructions.wrap, due.wrap, ...(files ? [files.wrap] : [])], async () => {
+      const body = { title: title.input.value, instructions: instructions.input.value || null, dueDate: due.input.value };
+      return task ? api.put(url + '/' + task.taskId, body) : api.post(url, { ...body, files: await files.upload() });
     }, planOpen);
   }
 
@@ -317,7 +435,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return button;
   }
 
-  const fileText = file => file.fileName + ' (' + file.byteSize.toLocaleString() + ' bytes)';
+  const fileText = file => file.fileName + ' (' + fileSize(file.byteSize) + ')';
   function fileEntry(file) {
     const text = fileText(file);
     return file.storageState === 'Available'
@@ -326,20 +444,35 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function attachments(task, taskUrl, weekUrl, error) {
-    const panel = A(E('section', null, 'weekly-task-attachments'), E('h4', 'Task PDFs'));
+    const heading = A(E('header'), E('h4', 'Task files'));
+    const panel = A(E('section', null, 'task-section'), heading);
+    if (planOpen()) heading.append(B('Attach file', () => {
+      const file = filePicker(1);
+      edit('Attach task file', 'Attach file', [file.wrap],
+        async () => api.post(taskUrl + '/files', (await file.upload())[0]), planOpen);
+    }));
     task.files.forEach(file => {
-      const row = A(E('div', null, 'cycle-actions'), fileEntry(file));
-      if (planOpen()) row.append(remove('Remove PDF', 'Remove ' + file.fileName + ' from this task?', weekUrl + '/files/' + file.fileId, error));
+      const row = A(E('div', null, 'task-file'), fileEntry(file));
+      // A task keeps at least one file, so the last one can only be replaced.
+      if (planOpen() && task.files.length > 1) row.append(remove('Remove file', 'Remove ' + file.fileName + ' from this task?', weekUrl + '/files/' + file.fileId, error));
       panel.append(row);
     });
-    if (!task.files.length) panel.append(muted('No PDFs attached.'));
-    if (planOpen()) panel.append(B('Attach PDF', () => {
-      const pdf = field('PDF file', '', 'file');
-      Object.assign(pdf.input, { accept: '.pdf,application/pdf', required: true });
-      edit('Attach task PDF', 'Attach PDF', [pdf.wrap, muted('Choose a PDF up to 1 MB.')],
-        async () => api.post(taskUrl + '/files', await api.pdfUpload(pdf.input.files[0])), planOpen);
-    }));
+    if (!task.files.length) panel.append(muted('No files attached.'));
     return panel;
+  }
+
+  function submittedWork(submission) {
+    const work = A(E('div', null, 'task-work'),
+      muted('Version ' + submission.versionNumber + ' · Submitted ' + day(submission.submittedAt) + ' · Task revision ' + submission.taskRevision));
+    if (submission.description) work.append(E('p', submission.description, 'weekly-task-instructions'));
+    if (submission.workUrl) {
+      if (/^https?:\/\//i.test(submission.workUrl)) work.append(Object.assign(E('a', 'Open work link'),
+        { href: submission.workUrl, target: '_blank', rel: 'noopener noreferrer' }));
+      else work.append(E('p', submission.workUrl));
+    }
+    submission.files.forEach(file => work.append(A(E('p'), fileEntry(file))));
+    if (submission.feedback) work.append(A(E('div', null, 'task-feedback'), E('strong', 'Company feedback'), E('p', submission.feedback)));
+    return work;
   }
 
   function review(task, submission) {
@@ -347,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const feedback = field('Feedback', '', 'textarea');
     feedback.input.maxLength = 3000;
     outcome.input.addEventListener('change', () => { feedback.input.required = outcome.input.value === 'Changes requested'; });
-    edit('Review student submission', 'Save review', [outcome.wrap, feedback.wrap],
+    edit('Review student submission', 'Save review', [E('h3', task.title), submittedWork(submission), outcome.wrap, feedback.wrap],
       () => api.put('/api/submissions/' + submission.submissionId + '/review', { outcome: outcome.input.value, feedback: feedback.input.value || null }),
       () => {
         const latest = currentWeek()?.tasks.find(item => item.taskId === task.taskId)?.submissions.at(-1);
@@ -356,51 +489,87 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function submissions(task) {
-    const panel = A(E('section', null, 'weekly-task-submission'), E('h4', 'Student submissions'));
-    if (!task.submissions.length) panel.append(muted('No work submitted yet.'));
-    [...task.submissions].reverse().forEach((submission, index) => {
-      const entry = E('details', null, 'company-training-history');
-      entry.open = index === 0;
-      entry.append(E('summary', 'Version ' + submission.versionNumber + ' · ' + (submission.outcome || 'Awaiting review')),
-        muted('Submitted ' + day(submission.submittedAt) + ' · Task revision ' + submission.taskRevision));
-      if (submission.description) entry.append(E('p', submission.description, 'weekly-task-instructions'));
-      if (submission.workUrl) {
-        if (/^https?:\/\//i.test(submission.workUrl)) entry.append(Object.assign(E('a', 'Open work link'),
-          { href: submission.workUrl, target: '_blank', rel: 'noopener noreferrer' }));
-        else entry.append(E('p', submission.workUrl));
-      }
-      submission.files.forEach(file => entry.append(A(E('p'), fileEntry(file))));
-      if (submission.feedback) entry.append(E('p', submission.feedback, 'cycle-evidence'));
-      if (workOpen() && index === 0 && !submission.outcome) entry.append(B('Review submission', () => review(task, submission), true));
-      panel.append(entry);
-    });
+    const panel = A(E('section', null, 'task-section'), E('h4', 'Student work'));
+    const [latest, ...earlier] = [...task.submissions].reverse();
+    panel.append(latest ? submittedWork(latest) : muted('No work submitted yet.'));
+    earlier.forEach(submission => panel.append(A(E('details', null, 'company-training-history'),
+      E('summary', 'Version ' + submission.versionNumber + ' · ' + (submission.outcome || 'Not reviewed')), submittedWork(submission))));
     return panel;
   }
 
+  const taskStates = {
+    review: { label: 'Awaiting review', order: 0 },
+    changes: { label: 'Changes requested', order: 1 },
+    open: { label: 'Assigned', order: 2 },
+    done: { label: 'Completed', order: 3 }
+  };
+  function taskState(task) {
+    if (task.latestOutcome === 'Completed') return 'done';
+    if (task.latestOutcome) return 'changes';
+    return task.submissions.length ? 'review' : 'open';
+  }
+
+  function taskCard(task, week, url) {
+    const taskUrl = url + '/tasks/' + task.taskId;
+    const state = taskState(task);
+    const latest = task.submissions.at(-1);
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Amman' });
+    const late = week.unlocked && task.dueDate && task.dueDate < today && (state === 'open' || state === 'changes');
+    const card = E('li', null, 'week-item task-card');
+    card.dataset.state = state;
+
+    const meta = A(E('span', null, 'week-meta'), E('span', taskStates[state].label, 'week-chip'));
+    if (task.dueDate) meta.append(E('span', (late ? 'Overdue · ' : '') + 'Due ' + day(task.dueDate), late ? 'is-late' : ''));
+    if (latest) meta.append(E('span', 'Version ' + latest.versionNumber + ' submitted ' + day(latest.submittedAt)));
+    if (task.files.length) meta.append(E('span', task.files.length + (task.files.length === 1 ? ' file' : ' files')));
+
+    const body = E('div', null, 'task-body');
+    body.id = 'companyTask-' + task.taskId;
+    const toggle = A(B('', () => {
+      const open = body.hidden;
+      body.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      if (open) taskId = task.taskId;
+      else if (taskId === task.taskId) taskId = undefined;
+    }), mark(state), A(E('span', null, 'week-copy'), E('strong', task.title), meta), icon('more'));
+    toggle.className = 'task-toggle';
+    toggle.setAttribute('aria-controls', body.id);
+    body.hidden = taskId !== task.taskId;
+    toggle.setAttribute('aria-expanded', String(!body.hidden));
+    card.append(toggle);
+
+    if (workOpen() && latest && !latest.outcome) {
+      const button = B('Review work', () => review(task, latest), true);
+      button.classList.add('task-review');
+      button.setAttribute('aria-label', 'Review work for ' + task.title);
+      card.append(button);
+    }
+
+    const error = errorLine();
+    body.append(E('p', task.instructions || 'No instructions added.', task.instructions ? 'weekly-task-instructions' : 'cycle-muted'),
+      submissions(task), attachments(task, taskUrl, url, error));
+    if (planOpen()) body.append(A(E('div', null, 'cycle-actions weekly-task-actions'), B('Edit task', () => editTask(url + '/tasks', task)),
+      remove('Remove task', 'Remove “' + task.title + '” from this week?', taskUrl, error)));
+    body.append(error);
+    card.append(body);
+    return card;
+  }
+
   function tasks(week, url) {
-    const heading = A(E('header', null, 'cycle-heading weekly-tasks-heading'), E('h3', 'Assigned tasks'));
-    const panel = A(E('section', null, 'weekly-tasks'), heading);
-    if (planOpen()) heading.append(B('Add task', () => editTask(url + '/tasks'), true));
-    if (!week.tasks.length) panel.append(muted('No tasks assigned for this week.'));
-    week.tasks.forEach(task => {
-      const taskUrl = url + '/tasks/' + task.taskId;
-      const entry = E('details', null, 'weekly-task-row company-training-history');
-      entry.open = taskId === task.taskId;
-      entry.addEventListener('toggle', () => {
-        if (!entry.isConnected) return;
-        if (entry.open) taskId = task.taskId;
-        else if (taskId === task.taskId) taskId = undefined;
-      });
-      const state = task.latestOutcome || (task.submissions.length ? 'Awaiting review' : 'Assigned');
-      entry.append(A(E('summary'), E('strong', task.title), status(state)));
-      if (task.instructions) entry.append(E('p', task.instructions, 'weekly-task-instructions'));
-      if (task.dueDate) entry.append(muted('Due ' + day(task.dueDate)));
-      const error = errorLine();
-      if (planOpen()) entry.append(A(E('div', null, 'cycle-actions weekly-task-actions'), B('Edit task', () => editTask(url + '/tasks', task)),
-        remove('Remove task', 'Remove “' + task.title + '” from this week?', taskUrl, error)));
-      entry.append(attachments(task, taskUrl, url, error), submissions(task), error);
-      panel.append(entry);
-    });
+    const done = week.tasks.filter(task => taskState(task) === 'done').length;
+    const panel = A(E('section', null, 'weekly-tasks'), weekHeading('Assigned tasks', done, week.tasks.length));
+    // Work waiting for the company comes first; completed work moves to the end.
+    if (week.tasks.length) panel.append(A(E('ul', null, 'week-list'), ...[...week.tasks]
+      .sort((a, b) => taskStates[taskState(a)].order - taskStates[taskState(b)].order)
+      .map(task => taskCard(task, week, url))));
+    else if (!planOpen()) panel.append(E('p', 'No tasks were assigned for this week.', 'week-empty'));
+    if (planOpen()) {
+      const add = A(B('', () => editTask(url + '/tasks')), mark('add'), A(E('span', null, 'week-copy'),
+        E('strong', week.tasks.length ? 'Add task' : 'Add the first task'),
+        week.tasks.length ? null : E('span', 'Give the student something to work on this week.', 'week-meta')));
+      add.className = 'task-add';
+      panel.append(add);
+    }
     return panel;
   }
 
@@ -413,8 +582,13 @@ document.addEventListener('DOMContentLoaded', () => {
       Object.assign(feedback.input, { maxLength: 3000, required: true, readOnly: !workOpen() });
       feedback.input.addEventListener('input', () => drafts.set(week.weekId, feedback.input.value));
       const pending = week.tasks.filter(task => task.latestOutcome !== 'Completed').length;
-      if (pending && workOpen()) panel.append(E('p', pending + ' active ' + (pending === 1 ? 'task needs' : 'tasks need') +
-        ' a latest company review of Completed before you can submit this report.', 'company-report-task-gate'));
+      if (pending && workOpen()) {
+        const gate = E('p', pending + ' active ' + (pending === 1 ? 'task needs' : 'tasks need') +
+          ' a latest company review of Completed before you can submit this report.', 'company-report-task-gate');
+        gate.id = 'weeklyTaskGate';
+        feedback.input.setAttribute('aria-describedby', gate.id);
+        panel.append(gate);
+      }
       if (!workOpen()) panel.append(muted('This week is read-only. You can still copy your draft feedback.'));
       panel.append(formFor(week.status === 'Revision' ? 'Resubmit report' : 'Submit report', [feedback.wrap], () => {
         drafts.set(week.weekId, feedback.input.value);
@@ -462,6 +636,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     weekId = week.weekId;
     const rail = E('div', null, 'cycle-weeks');
+    rail.setAttribute('role', 'group');
     rail.setAttribute('aria-label', 'Training weeks');
     record.weeks.forEach(item => {
       const button = A(B('', () => {
@@ -479,6 +654,10 @@ document.addEventListener('DOMContentLoaded', () => {
       muted(week.allocatedHours + ' allocated hours · Plan revision ' + week.planRevision)));
     if (planOpen()) header.append(B('Edit weekly plan', () => editPlan(week, url)));
     detail.append(rail, header);
+    if (rail.scrollWidth > rail.clientWidth) {
+      const active = rail.querySelector('[aria-pressed=true]');
+      rail.scrollLeft = active.getBoundingClientRect().left - rail.getBoundingClientRect().left - (rail.clientWidth - active.offsetWidth) / 2;
+    }
     if (!week.unlocked) detail.append(E('p', 'Work opens after Week ' + (week.weekNumber - 1) + ' is submitted.' +
       (planOpen() ? ' You can still edit the plan and tasks.' : ''), 'cycle-callout'));
     detail.append(A(E('div', null, 'company-week-layout'),

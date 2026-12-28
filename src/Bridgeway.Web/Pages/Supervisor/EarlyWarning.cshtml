@@ -1,4 +1,41 @@
 @page "/Supervisor/EarlyWarning"
 @model Bridgeway.Web.Pages.EarlyWarningModel
-@{ Layout = null; }
-<partial name="_EarlyWarning" model="Model" />
+@{ Layout = "_Layout"; }
+@section Head {
+  <script src="/shared/js/role-navigation.js" asp-append-version="true"></script>
+  <script src="/shared/js/portal-theme-init.js"></script>
+  <partial name="_SupervisorStyles" />
+  <link rel="stylesheet" href="/shared/css/portal-layout.css" asp-append-version="true">
+  <link rel="stylesheet" href="/page-assets/supervisor-dashboard/supervisor-polish.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/internal-platform.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/workspace-tools.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/responsive.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/workspace-header.css" asp-append-version="true">
+  <link rel="stylesheet" href="/page-assets/supervisor-dashboard/early-warning.css" asp-append-version="true">
+}
+<div class="bw-company-layout">
+  <partial name="Sidebars/_supervisor_dashboard" model="Model" />
+  <main class="bw-company-content bw-main-content">
+    <partial name="_SupervisorTopbar" />
+    <div class="bw-page-header supervisor-page-heading">
+      <h1 class="bw-title">Early warning</h1>
+    </div>
+    <div class="warning-workspace">
+      <div class="line">
+        <strong>@Model.College</strong>
+        <span class="date">@Model.Today.ToString("dd MMM yyyy") · Amman</span>
+      </div>
+      <p>Assigned students are listed by follow-up priority. Open a row to review the signals and next steps.</p>
+      <partial name="_WarningCases" model="Model" />
+    </div>
+  </main>
+</div>
+@section Scripts {
+  <script src="/shared/js/portal.js" asp-append-version="true"></script>
+  <script src="/shared/js/navigation.js" asp-append-version="true"></script>
+  <script src="/shared/js/portal-navigation.js" asp-append-version="true"></script>
+  <script src="/shared/js/enhancements.js" asp-append-version="true"></script>
+  <script src="/shared/js/portal-usability.js" asp-append-version="true"></script>
+  <script src="/shared/js/workspace-tools.js" asp-append-version="true"></script>
+  <script src="/shared/js/early-warning.js" asp-append-version="true"></script>
+}

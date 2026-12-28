@@ -22,6 +22,7 @@ public abstract class BridgewayPageModel(string pageKey) : PageModel
         ["company-candidates"] = new("company-candidates", "Company Candidate Applications | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-company-candidates", "company"),
         ["admin-dashboard"] = new("admin-dashboard", "College Admin Portal | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-admin-dashboard", "admin"),
         ["admin-register-student"] = new("admin-register-student", "Register New Student (Admin) | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-admin-register-student", "admin"),
+        ["early-warning"] = new("early-warning", "Early warning | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-supervisor-dashboard", "supervisor"),
         ["supervisor-dashboard"] = new("supervisor-dashboard", "Academic Supervisor Portal | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-supervisor-dashboard", "supervisor"),
         ["platform-admin"] = new("platform-admin", "Platform Admin | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-admin platform-rework", "page-platform-admin", "platform_admin"),
         ["database-reference"] = new("database-reference", "Database reference | Bridgeway", "", "", ""),
@@ -34,8 +35,8 @@ public abstract class BridgewayPageModel(string pageKey) : PageModel
     {
         get
         {
-            if (pageKey != "account-settings") return Definition.Role;
-            // Settings is shared by every role, so its presentation role comes from the signed-in account.
+            if (pageKey is not ("account-settings" or "early-warning")) return Definition.Role;
+            // These pages are shared across roles, so its presentation role comes from the signed-in account.
             return SignInRoutes.PresentationRole(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value) ?? "student";
         }
     }
