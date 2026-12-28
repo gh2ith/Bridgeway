@@ -54,6 +54,8 @@ $iso = { param($days) (Get-Date).ToUniversalTime().AddDays($days).ToString("yyyy
 # ---- listing, moderation, discovery ----
 $schedule = 1..8 | ForEach-Object { @{ weekNumber = $_; title = "Week $_"; allocatedHours = 15 } }
 $listing = @{ title = 'Flow Intern'; category = 'software'; categoryLabel = 'Software'; city = 'Amman'; workplaceMode = 'Hybrid'; description = 'Build things.'; capacity = 3; applicationDeadline = (Get-Date).AddDays(30).ToString('yyyy-MM-dd'); skills = @('C#'); prerequisites = @(); questions = @('Why this role?'); schedule = $schedule }
+$listing.collegeIds = @($ca.Org)
+Post $pa '/api/partnerships' @{ organizationId = $co.Org; partnerIds = @($ca.Org) } | Out-Null
 $l = Post $co '/api/listings' $listing
 Check 'company creates a listing (Pending review)' ((Ok $l) -and $l.Json.status -eq 'Pending review' -and $l.Json.totalHours -eq 120) $l.Body
 $listingId = $l.Json.listingId
@@ -96,7 +98,16 @@ Check 'but the student cannot submit work for it yet' ((Post $st "/api/tasks/$($
 $sub = (Get- $co "/api/placements/$plId").Json.weeks[0].tasks[0].submissions[0]
 Check 'the student submitted work' ($null -ne $sub -and $sub.versionNumber -eq 1)
 Check 'the week cannot be reported before the task is Completed' ((Post $co "/api/weeks/$($weeks[0].weekId)/report" @{ feedback = 'ok' }).Status -eq 400)
+$workPath = "/api/tasks/$taskId/submissions"
+Check 'pending work cannot be replaced' ((Post $st $workPath @{ description = 'Duplicate' }).Status -eq 400)
+Check 'company requests changes' ((Put $co "/api/submissions/$($sub.submissionId)/review" @{ outcome = 'Changes requested'; feedback = 'Add examples' }).Status -eq 200)
+$revision = Post $st $workPath @{ description = 'Added examples' }
+$sub = $revision.Json.weeks[0].tasks[0].submissions[-1]
+Check 'one revision is accepted' ((Ok $revision) -and $sub.versionNumber -eq 2)
+Check 'the old request does not authorize a third version' ((Post $st $workPath @{ description = 'Duplicate' }).Status -eq 400)
 Check 'the company completes the task review' ((Put $co "/api/submissions/$($sub.submissionId)/review" @{ outcome = 'Completed'; feedback = 'Good' }).Status -eq 200)
+Check 'completed work cannot be replaced' ((Post $st $workPath @{ description = 'Duplicate' }).Status -eq 400)
+if ($StopAfter -eq 'task-review') { Write-Host "$script:pass passed, $script:fail failed"; exit [int]($script:fail -gt 0) }
 $rep1 = Post $co "/api/weeks/$($weeks[0].weekId)/report" @{ feedback = 'Strong week' }
 Check 'the company reports week 1, which unlocks week 2' ((Ok $rep1) -and $rep1.Json.weeks[0].status -eq 'Submitted' -and $rep1.Json.weeks[1].unlocked) $rep1.Body
 Check 'a company cannot verify a report' ((Put $co "/api/reports/$($rep1.Json.weeks[0].reports[0].reportId)/review" @{ decision = 'Verified' }).Status -eq 404)
