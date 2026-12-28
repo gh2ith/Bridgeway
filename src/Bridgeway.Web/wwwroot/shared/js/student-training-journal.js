@@ -241,7 +241,7 @@
       return history;
     }
 
-    function submissionForm(task, canSubmit) {
+    function submissionForm(task) {
       const saved = drafts.get(task.taskId);
       const draft = saved || { description: '', workUrl: '', files: [] };
       const form = E('form', null, 'weekly-task-form journal-submission');
@@ -259,9 +259,8 @@
         saveDraft();
         showFiles();
       });
-      const submit = E('button', task.submissions.length ? 'Submit new version' : 'Submit work', 'cycle-button is-primary');
+      const submit = E('button', task.submissions.length ? 'Submit revision' : 'Submit work', 'cycle-button is-primary');
       submit.type = 'submit';
-      submit.disabled = !canSubmit;
       const error = E('p', taskErrors.get(task.taskId) || '', 'cycle-form-error');
       error.setAttribute('role', 'alert');
       function saveDraft() {
@@ -288,7 +287,7 @@
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
-        if (!canSubmit || submitting || loading) return;
+        if (submitting || loading) return;
         saveDraft();
         const body = { description: draft.description.trim() || null, workUrl: draft.workUrl.trim() || null, files: draft.files };
         if (!body.description && !body.workUrl && !body.files.length) {
@@ -341,16 +340,23 @@
       week.tasks.forEach(task => {
         const entry = E('details', null, 'journal-task');
         entry.dataset.taskId = task.taskId;
-        entry.open = drafts.has(task.taskId) || openTaskId === task.taskId || task.latestOutcome === 'Changes requested';
+        const latest = task.submissions.at(-1);
+        const revision = latest?.outcome === 'Changes requested';
+        const editable = canSubmit && (!latest || revision);
+        entry.open = drafts.has(task.taskId) || openTaskId === task.taskId || revision;
         entry.append(A(E('summary'), E('strong', task.title),
-          task.latestOutcome ? E('span', task.latestOutcome, 'cycle-status') : null));
+          E('span', latest ? latest.outcome || 'Awaiting company review' : 'Not submitted', 'cycle-status')));
         if (task.instructions) entry.append(E('p', task.instructions, 'weekly-task-instructions'));
         if (task.dueDate) entry.append(muted(`Due ${date(task.dueDate)}`));
         if (task.files.length) entry.append(E('h4', 'Task attachments'), filesList(task.files));
         if (task.submissions.length) entry.append(E('h4', 'Submission history'), versionHistory(task));
-        if (canSubmit || drafts.has(task.taskId)) {
-          if (!canSubmit) entry.append(muted('Your draft is available to copy. Submissions are closed for this week.'));
-          entry.append(submissionForm(task, canSubmit));
+        if (canSubmit && latest && !latest.outcome) entry.append(muted('You can submit a revision if the company requests changes.'));
+        if (editable) {
+          entry.append(submissionForm(task));
+        } else if (drafts.has(task.taskId)) {
+          const draft = drafts.get(task.taskId);
+          entry.append(E('h4', 'Unsent draft'), muted('Submissions are closed. You can still copy your draft.'),
+            E('p', [draft.description, draft.workUrl].filter(Boolean).join('\n'), 'journal-feedback-content'));
         }
         tasks.append(entry);
       });

@@ -904,6 +904,8 @@ try
     var sub1 = await Tr(t => t.SubmitTaskAsync(studentUser, task1.TaskId, new SubmitTaskRequest("First draft of the guide", "https://docs.example.invalid/guide", [new FileInput("guide.pdf", "application/pdf", submissionPdf.Length, submissionPdf)])));
     var s1 = sub1.Value!.Weeks[0].Tasks.First(t => t.TaskId == task1.TaskId).Submissions[0];
     Check("the student submits version 1 with a link and a PDF", sub1.Succeeded && s1 is { VersionNumber: 1, TaskRevision: 2, WorkUrl: "https://docs.example.invalid/guide" } && s1.Files.Count == 1, SayT(sub1));
+    var pendingAgain = await Tr(t => t.SubmitTaskAsync(studentUser, task1.TaskId, new SubmitTaskRequest("Sent twice", null, null)));
+    Check("work awaiting review cannot be replaced", IsT(pendingAgain, AccountFailure.Invalid) && pendingAgain.Message.Contains("awaiting company review"), SayT(pendingAgain));
     var workDownload = await Tr(t => t.DownloadPdfAsync(companyAdmin, s1.Files.Single().FileId));
     Check("the host company can download the student's PDF byte for byte", workDownload.Value is { FileName: "guide.pdf" } work && work.Content.SequenceEqual(submissionPdf));
     Check("a different student cannot download the submission PDF", (await Tr(t => t.DownloadPdfAsync(bStudentUser, s1.Files.Single().FileId))).Failure == AccountFailure.NotFound);
@@ -916,7 +918,9 @@ try
     var changes = await Tr(t => t.ReviewTaskAsync(companyAdmin, s1.SubmissionId, new ReviewTaskRequest("Changes requested", "Add the VPN steps")));
     Check("the company asks for changes with feedback", changes.Value!.Weeks[0].Tasks.First(t => t.TaskId == task1.TaskId) is { LatestOutcome: "Changes requested" }, SayT(changes));
     Check("a reviewed submission cannot be reviewed again", IsT(await Tr(t => t.ReviewTaskAsync(companyAdmin, s1.SubmissionId, new ReviewTaskRequest("Completed", null))), AccountFailure.Invalid));
-    var sub2 = await Tr(t => t.SubmitTaskAsync(studentUser, task1.TaskId, new SubmitTaskRequest("Second draft with VPN steps", null, null)));
+    var revisions = await Task.WhenAll(Enumerable.Range(0, 2).Select(_ => Tr(t => t.SubmitTaskAsync(studentUser, task1.TaskId, new SubmitTaskRequest("Second draft with VPN steps", null, null)))));
+    Check("one change request accepts exactly one revision, even when sent twice at once", revisions.Count(r => r.Succeeded) == 1, string.Join(" / ", revisions.Select(SayT)));
+    var sub2 = revisions.First(r => r.Succeeded);
     var tv = sub2.Value!.Weeks[0].Tasks.First(t => t.TaskId == task1.TaskId);
     Check("a previous submission version keeps its downloadable PDF",
         (await Tr(t => t.DownloadPdfAsync(companyAdmin, tv.Submissions[0].Files.Single().FileId))).Value?.Content.SequenceEqual(submissionPdf) == true);
@@ -925,6 +929,8 @@ try
     var s2Id = tv.Submissions[1].SubmissionId;
     var completedTask = await Tr(t => t.ReviewTaskAsync(companyAdmin, s2Id, new ReviewTaskRequest("Completed", "Great")));
     Check("the company marks the latest version Completed", completedTask.Value!.Weeks[0].Tasks.First(t => t.TaskId == task1.TaskId).LatestOutcome == "Completed", SayT(completedTask));
+    var completedAgain = await Tr(t => t.SubmitTaskAsync(studentUser, task1.TaskId, new SubmitTaskRequest("Third draft", null, null)));
+    Check("completed work cannot be replaced", IsT(completedAgain, AccountFailure.Invalid) && completedAgain.Message.Contains("complete"), SayT(completedAgain));
     Check("task completion does not credit any hours", completedTask.Value!.VerifiedHours == 0);
 
     // the weekly report unlocks the next week and locks this one

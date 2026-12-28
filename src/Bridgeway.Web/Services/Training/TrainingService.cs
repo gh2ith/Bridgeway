@@ -240,7 +240,10 @@ public sealed partial class TrainingService(BridgewayDbContext db)
     // Student work and company review
     // =====================================================================================
 
-    /// <summary>The student submits a new version of their work. Earlier versions, links and files stay on record.</summary>
+    /// <summary>
+    /// The student submits their work, and a new version only after the company requests changes on the latest one.
+    /// Earlier versions, links and files stay on record.
+    /// </summary>
     public async Task<Outcome<PlacementView>> SubmitTaskAsync(Guid actorId, Guid taskId, SubmitTaskRequest request, CancellationToken ct = default)
     {
         var task = await db.WorkTasks.FirstOrDefaultAsync(t => t.TaskId == taskId && t.RemovedAt == null, ct);
@@ -259,7 +262,15 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         if (files.Count > 5) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "Attach up to 5 PDFs.");
         foreach (var f in files) if (ValidatePdf(f) is { } pdf) return Outcome<PlacementView>.Fail(AccountFailure.Invalid, pdf);
 
-        var version = (await db.TaskSubmissions.Where(s => s.TaskId == taskId).MaxAsync(s => (int?)s.VersionNumber, ct) ?? 0) + 1;
+        var latest = await db.TaskSubmissions.Where(s => s.TaskId == taskId)
+            .OrderByDescending(s => s.VersionNumber)
+            .Select(s => new { s.VersionNumber, s.Outcome }).FirstOrDefaultAsync(ct);
+        if (latest is not null && latest.Outcome != "Changes requested")
+            return Outcome<PlacementView>.Fail(AccountFailure.Invalid, latest.Outcome == "Completed"
+                ? "This task is complete. No further submissions are allowed."
+                : "Your work is awaiting company review. You can resubmit only if the company requests changes.");
+
+        var version = (latest?.VersionNumber ?? 0) + 1;
         var submission = new TaskSubmission { SubmissionId = Guid.NewGuid(), TaskId = taskId, VersionNumber = version, TaskRevision = task.Revision, Description = description, WorkUrl = url, SubmittedBy = actorId };
         db.TaskSubmissions.Add(submission);
         db.FileAssets.AddRange(files.Select(file => StoreFile(actorId, file, null, submission.SubmissionId)));
