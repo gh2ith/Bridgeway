@@ -7,8 +7,8 @@
     var faq = new (string Q, string A)[]
     {
         ("How do I get a Bridgeway account?", "There's no public sign up. Your college administrator creates student and supervisor accounts, and the platform admin creates company and college accounts. Once yours exists, sign in with the email your college has on file."),
-        ("Can I apply to more than one internship?", "Yes. Each application stays pending until the company decides. When a company accepts you, your other pending applications close automatically."),
-        ("Does my academic supervisor approve my application?", "No. Only the host company accepts or rejects applicants. Your supervisor follows your training once it starts: weekly reports, verified hours and the final academic assessment."),
+        ("Can I apply to more than one internship?", "Yes. You can compare multiple offers. Accepting one closes your other open applications and offers. Declining only affects that offer."),
+        ("Does my academic supervisor approve my application?", "No. The company decides whether to send an offer. You choose whether to accept it. Your supervisor reviews your training once it starts."),
         ("Why can't I apply to some listings?", "Your college has one training program with required hours and weeks. If a company's schedule doesn't meet it, Bridgeway blocks the application and tells you which requirement isn't met."),
         ("Who writes the weekly reports?", "The host company. It reviews your tasks and submits each week. Your academic supervisor then verifies the hours or asks for a revision."),
         ("When does the next training week open?", "As soon as the company submits the previous week's report. It doesn't wait for your supervisor to verify it."),
@@ -108,7 +108,7 @@
     <div class="story__pin">
       <article class="step is-on">
         <h2>Apply where the schedule fits your program</h2>
-        <p>Bridgeway checks each internship against your college's required hours and weeks. The company decides who it accepts.</p>
+        <p>Bridgeway checks each internship against your college's required hours and weeks. Companies send offers, and you decide which one to accept.</p>
       </article>
       <article class="step weeks">
         <h2>Say your program is 120 hours over 8 weeks</h2>
@@ -191,7 +191,7 @@
       </div>
       <div class="join__grid">
         <div><h3>Colleges</h3><div class="live" aria-hidden="true">@foreach (var (who, done) in new[] { ("Sarah Ahmad", 120), ("Lina Haddad", 75), ("Omar Majed", 45) }) {<p style="--w:@(done * 100 / 120)%"><span>@who</span><span>@done of 120 hours</span><i></i></p>}</div><p>Set your required hours and weeks once. Every application is checked against them, and you see each student's progress in one place.</p></div>
-        <div><h3>Companies</h3><div class="live live--weeks" aria-hidden="true">@for (var w = 1; w <= 8; w++) {<p style="--i:@w"><span>Week @w</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></p>}</div><p>Post internships, choose your own interns and report each week. Approved listings reach every active college.</p></div>
+        <div><h3>Companies</h3><div class="live live--weeks" aria-hidden="true">@for (var w = 1; w <= 8; w++) {<p style="--i:@w"><span>Week @w</span><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></p>}</div><p>Post internships, choose your own interns and report each week. Approved listings reach the active partner colleges you select.</p></div>
       </div>
     </section>
 
@@ -212,7 +212,7 @@
     <a class="btn" href="/Account/Login">Sign in to Bridgeway</a>
   </section>
 </main>
-<footer class="foot"><span>&copy; 2026 Bridgeway</span><span>A Masterpiece Project by Ghaith Amora at Orange Coding Academy</span></footer>
+<footer class="foot"><span>&copy; 2026 Bridgeway</span><a href="~/verify">Verify a certificate</a><span>A Masterpiece Project by Ghaith Amora at Orange Coding Academy</span></footer>
 
 @section Scripts {
   <script src="~/page-assets/home/home.js" asp-append-version="true"></script>

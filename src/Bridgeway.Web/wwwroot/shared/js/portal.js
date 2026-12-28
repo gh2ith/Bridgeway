@@ -206,7 +206,102 @@ document.addEventListener('DOMContentLoaded', () => {
   const actions=el('div',null,'portal-header-actions');account.before(actions);actions.append(account);
   const wrap=el('div',null,'portal-notifications'),toggle=el('button',null,'notification-toggle');toggle.type='button';toggle.setAttribute('aria-label','Notifications');toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','portalNotifications');toggle.innerHTML='<i class="bi bi-bell" aria-hidden="true"></i>';
   const panel=el('section',null,'notification-panel');panel.id='portalNotifications';panel.hidden=true;panel.setAttribute('aria-label','Notifications');panel.append(el('h2','Notifications'));
-  panel.append(el('p','Notifications are not connected yet.'));
+  if (!dashboard && document.documentElement.dataset.page !== 'platform-admin') return;
+  const badge = el('span', null, 'notification-count');
+  badge.hidden = true;
+  toggle.append(badge);
+  const header = el('div', null, 'inbox-header');
+  const markAll = el('button', 'Mark all as read');
+  markAll.type = 'button';
+  markAll.hidden = true;
+  header.append(panel.querySelector('h2'), markAll);
+  const status = el('p', 'Loading notifications…', 'inbox-status');
+  status.setAttribute('role', 'status');
+  const list = el('div', null, 'inbox-list');
+  panel.append(header, status, list);
+
+  const endpoint = '/api/notifications';
+  const date = new Intl.DateTimeFormat(undefined, { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
+  let loading = null;
+  let saving = false;
+  let version = 0;
+  let lastItems = '';
+
+  function message(text) {
+    status.textContent = text;
+    status.hidden = !text;
+  }
+
+  function render({ unread, items }) {
+    badge.hidden = unread === 0;
+    badge.textContent = unread > 99 ? '99+' : String(unread);
+    toggle.setAttribute('aria-label', unread ? 'Notifications, ' + unread + ' unread' : 'Notifications');
+    markAll.hidden = unread === 0;
+    message(items.length ? '' : 'You have no notifications yet.');
+    const snapshot = JSON.stringify(items);
+    if (lastItems === snapshot) return;
+    lastItems = snapshot;
+    list.replaceChildren();
+    for (const item of items) {
+      const link = el('a', null, 'inbox-item');
+      link.href = '#' + encodeURIComponent(item.tab);
+      if (item.unread) link.classList.add('is-unread');
+      const time = el('time', date.format(new Date(item.createdAt)));
+      time.dateTime = item.createdAt;
+      link.append(el('strong', item.subject), el('span', item.body), time);
+      link.addEventListener('click', async event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (saving) return;
+        if (item.unread && !await mark('/' + item.id + '/read')) return;
+        close();
+        const tab = document.querySelector('[data-tab="' + CSS.escape(item.tab) + '"]');
+        if (tab) tab.click();
+        else location.hash = link.hash;
+      });
+      list.append(link);
+    }
+  }
+
+  async function refresh() {
+    if (document.hidden || !wrap.isConnected || saving) return;
+    if (loading === version) return;
+    const request = version;
+    loading = request;
+    try {
+      // Polling should never navigate away from a draft when the session expires.
+      const response = await fetch(endpoint, { cache: 'no-store' });
+      if (!response.ok) throw new Error();
+      const data = await response.json();
+      if (request === version) render(data);
+    } catch {
+      if (request === version) message('Could not refresh notifications. Reopen to retry.');
+    } finally {
+      if (loading === request) loading = null;
+    }
+  }
+
+  async function mark(path) {
+    saving = true;
+    version++;
+    markAll.disabled = true;
+    try {
+      await window.BridgewayApi.put(endpoint + path);
+    } catch {
+      message('Could not mark as read. Try again.');
+      return false;
+    } finally {
+      saving = false;
+      markAll.disabled = false;
+    }
+    refresh();
+    return true;
+  }
+  markAll.addEventListener('click', () => mark('/read-all'));
+  toggle.addEventListener('click', () => { if (panel.hidden) refresh(); });
+  document.addEventListener('visibilitychange', refresh);
+  setInterval(() => { if (panel.hidden) refresh(); }, 30000);
+  queueMicrotask(refresh);
   wrap.append(toggle,panel);actions.prepend(wrap);
   function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
   toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));document.querySelectorAll('.company-account-dropdown').forEach(menu=>menu.hidden=true);document.querySelectorAll('.company-account').forEach(b=>b.setAttribute('aria-expanded','false'));});

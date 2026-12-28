@@ -27,7 +27,7 @@ public sealed partial class TrainingService(BridgewayDbContext db)
     // =====================================================================================
 
     /// <summary>
-    /// Starts training for an application the company accepted. The student or their college administrator activates it;
+    /// Starts training for an offer the student accepted. The student or their college administrator activates it;
     /// this is administration, not a second hiring decision. The agreed schedule and college requirements are copied from the
     /// application and stay fixed for the placement.
     /// </summary>
@@ -40,7 +40,7 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         var allowed = (actor.Role == "CollegeAdmin" && actor.OrganizationId == application.CollegeId) || (actor.Role == "Student" && actor.UserId == studentUser);
         if (!allowed) return Outcome<PlacementView>.Fail(AccountFailure.NotFound, "Application not found.");
 
-        if (application.Status != "Accepted") return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "Training starts only after the company has accepted the application.");
+        if (application.Status != "Accepted") return Outcome<PlacementView>.Fail(AccountFailure.Invalid, "Training starts only after the student accepts the offer.");
         var partnership = await db.Partnerships.AsNoTracking().Where(p => p.CollegeId == application.CollegeId && p.CompanyId == application.CompanyId).Select(p => p.Status).FirstOrDefaultAsync(ct);
         if (partnership != "Active")
             return Outcome<PlacementView>.Fail(AccountFailure.Invalid, partnership is null
@@ -67,6 +67,7 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         }));
         application.Status = "Placed";
         db.Histories.Add(Entry(actorId, "Placement", placement.PlacementId, "Activated", null, new { applicationId, weeks = schedule.Count }));
+        await db.NotifyStudent(placement.StudentId, "tab-progress", "Training activated", placement.RoleTitle, ct);
         await db.SaveChangesAsync(ct);
         return await GetAsync(actorId, placement.PlacementId, ct);
     }
@@ -297,6 +298,8 @@ public sealed partial class TrainingService(BridgewayDbContext db)
         db.WeeklyReports.Add(report);
         week.Status = "Submitted";
         db.Histories.Add(Entry(actorId, "Report", report.ReportId, "Submitted", null, new { weekId, number, hours = week.AllocatedHours }));
+        var traineeId = await db.Placements.Where(p => p.PlacementId == week.PlacementId).Select(p => p.StudentId).SingleAsync(ct);
+        await db.NotifySupervisor(traineeId, "tab-reports", "Weekly report awaiting review", $"Week {week.WeekNumber} is ready for verification.", ct);
         return await SaveThenAsync(actorId, week.PlacementId, ct);
     }
 
@@ -329,6 +332,9 @@ public sealed partial class TrainingService(BridgewayDbContext db)
             // The report's decision is saved first: the week's verified credit points at it.
             report.Decision = request.Decision; report.SupervisorId = supervisor.SupervisorId; report.Notes = notes; report.ReviewedAt = DateTime.UtcNow;
             db.Histories.Add(Entry(actorId, "Report", reportId, request.Decision, notes, new { weekId = week.WeekId }));
+            await db.NotifyAdmins("CompanyAdmin", placement.CompanyId, "tab-weekly-reports", $"Week {week.WeekNumber} · {request.Decision}", placement.RoleTitle, ct);
+            if (request.Decision == "Verified")
+                await db.NotifyStudent(placement.StudentId, "tab-progress", "Weekly hours verified", $"Week {week.WeekNumber} · {placement.RoleTitle}", ct);
             await db.SaveChangesAsync(ct);
             if (request.Decision == "Verified")
             {
@@ -391,6 +397,30 @@ public sealed partial class TrainingService(BridgewayDbContext db)
             return new PlacementSummary(x.p.PlacementId, x.p.StudentId, x.ProfileName, x.CompanyName, x.p.RoleTitle, x.p.Status, x.p.StartDate, x.p.RequiredHours,
                 mine.Sum(w => w.VerifiedHours ?? 0), mine.Count(w => w.Status == "Verified"), mine.Count, openRequests.Contains(x.p.PlacementId));
         }).ToList());
+    }
+
+    /// <summary>
+    /// Platform oversight for one student in the selected college. Do not use the general training-detail endpoint:
+    /// the register needs only placement outcomes and verified-hour totals, not reports, task work or evaluations.
+    /// </summary>
+    public async Task<Outcome<IReadOnlyList<PlacementHistoryItem>>> ListStudentPlacementHistoryAsync(
+        Guid actorId, Guid collegeId, Guid studentId, CancellationToken ct = default)
+    {
+        if (await ActorAsync(actorId, ct) is not { Role: "PlatformAdmin" })
+            return Outcome<IReadOnlyList<PlacementHistoryItem>>.Fail(AccountFailure.Forbidden, NotAllowed);
+        if (!await db.Students.AnyAsync(s => s.StudentId == studentId && s.CollegeId == collegeId, ct))
+            return Outcome<IReadOnlyList<PlacementHistoryItem>>.Fail(AccountFailure.NotFound, "Student not found in this college.");
+
+        var history = await (from placement in db.Placements.AsNoTracking()
+                             join company in db.Organizations on placement.CompanyId equals company.OrganizationId
+                             where placement.StudentId == studentId && placement.CollegeId == collegeId
+                             orderby placement.Status == "Active" descending, placement.StartDate descending, placement.CreatedAt descending, placement.PlacementId
+                             select new PlacementHistoryItem(
+                                 company.Name, placement.RoleTitle, placement.Status, placement.StartDate, placement.EndDate, placement.EndType,
+                                 placement.RequiredHours,
+                                 db.PlacementWeeks.Where(w => w.PlacementId == placement.PlacementId && w.Status == "Verified").Sum(w => w.VerifiedHours) ?? 0))
+            .ToListAsync(ct);
+        return Outcome<IReadOnlyList<PlacementHistoryItem>>.Ok(history);
     }
 
     private IQueryable<Placement> ScopedPlacements(UserAccount actor) => actor.Role switch

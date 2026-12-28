@@ -159,3 +159,151 @@ body#page-admin-dashboard.dashboard-reference[data-portal-role='admin'] .college
   .insight-weekly header .insight-switch { grid-area:auto;justify-self:start;margin-top:var(--college-space-2); }
   body#page-admin-dashboard.college-dashboard-reference .portal-compact-heading > .portal-header-actions { justify-self:end; }
 }
+
+/* Wide College panes share the same measure and centerline as the workspace header. */
+@media (min-width: 1600px) {
+  body#page-admin-dashboard.portal-layout #portalMain > :is(.ws-start, .college-summary, .dashboard-insights, .bw-tab-panel) {
+    width: 100% !important;
+    max-width: var(--bw-wide-content, clamp(1600px, 62.5vw, 2400px)) !important;
+    margin-inline: auto !important;
+    box-sizing: border-box;
+  }
+}
+
+/* TV layout: scale College content and hit targets, not the whole page. */
+@media (min-width: 2560px) and (min-height: 1200px) {
+  body#page-admin-dashboard.portal-layout {
+    --college-space-1: clamp(5px, .2vw, 8px);
+    --college-space-2: clamp(10px, .35vw, 14px);
+    --college-space-3: clamp(16px, .55vw, 22px);
+    --college-space-4: clamp(20px, .65vw, 26px);
+    --college-space-5: clamp(28px, .9vw, 36px);
+    --college-space-6: clamp(36px, 1.15vw, 46px);
+    --college-text-small: clamp(18px, .56vw, 22px);
+    --college-text-body: clamp(20px, .65vw, 26px);
+    --college-text-heading: clamp(27px, .85vw, 34px);
+    --college-number: clamp(32px, 1.05vw, 42px);
+    --college-number-large: clamp(54px, 1.6vw, 64px);
+    --college-tv-control: clamp(50px, 1.65vw, 64px);
+  }
+
+  body#page-admin-dashboard.portal-layout :is(#portalMain, .cycle-dialog) {
+    font-size: var(--college-text-body);
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.bw-tab-panel, .dashboard-insights, .cycle-dialog)
+    :is(h2, .bw-card-panel-title, .bw-panel-title) {
+    font-size: var(--college-text-heading) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout.college-dashboard-reference :is(.insight-widget, .college-directory-group) h3,
+  body#page-admin-dashboard.portal-layout :is(.bw-tab-panel, .cycle-dialog) :is(h3, h4) {
+    font-size: var(--college-text-body) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.bw-tab-panel, .cycle-dialog)
+    :is(p, label, legend, li, dt, dd, summary, .bw-badge, .cycle-status, .cycle-field > span, .placement-summary span,
+        .placement-role small, .placement-training small, .managed-account-identity small, .managed-account-role > :is(span, strong)),
+  body#page-admin-dashboard.portal-layout .bw-table td:first-child small,
+  body#page-admin-dashboard.portal-layout :is(.college-work-links small, #tab-tickets button > span) {
+    font-size: var(--college-text-small) !important;
+    line-height: 1.5;
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.bw-table, .placements-table, .attendance-table) :is(th, td) {
+    font-size: var(--college-text-body) !important;
+    padding: var(--college-space-3) var(--college-space-4);
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.bw-table, .placements-table) td strong,
+  body#page-admin-dashboard.portal-layout #tab-companies .partner-row strong {
+    font-size: var(--college-text-body) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout :is(#portalMain, .cycle-dialog) :is(input, select, textarea),
+  body#page-admin-dashboard.portal-layout :is(#portalMain, .cycle-dialog)
+    :is(.cycle-button, .bw-btn-block, .bw-tag-btn, .bw-record-open, .partnership-toggle, .managed-password-toggle, .insight-switch button, [data-open-modal]) {
+    min-height: var(--college-tv-control) !important;
+    font-size: var(--college-text-small) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.portal-directory-search, .placements-toolbar) { gap: var(--college-space-3); }
+  body#page-admin-dashboard.portal-layout .portal-directory-search > input[type='search'] { width: min(100%, 32ch); }
+  body#page-admin-dashboard.portal-layout .portal-directory-search > span { font-size: var(--college-text-small) !important; }
+
+  body#page-admin-dashboard.dashboard-reference[data-portal-role] .college-directory-row > .bw-kpi-value {
+    font-size: var(--college-number) !important;
+  }
+
+  body#page-admin-dashboard.dashboard-reference[data-portal-role='admin'] .college-summary > [data-college-summary='active'] {
+    min-height: clamp(220px, 7vw, 272px) !important;
+  }
+
+  body#page-admin-dashboard.dashboard-reference[data-portal-role='admin'] .college-summary [data-college-summary='active'] .bw-kpi-label {
+    font-size: var(--college-text-body) !important;
+  }
+
+  body#page-admin-dashboard.dashboard-reference[data-portal-role='admin'] .college-summary [data-college-summary='active'] .bw-kpi-value {
+    font-size: var(--college-number-large) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout .college-directory-row {
+    min-height: var(--college-tv-control);
+    grid-template-columns: minmax(0, 1fr) auto 1em;
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.college-row-create-action, .college-chart-link) {
+    min-height: var(--college-tv-control) !important;
+    font-size: var(--college-text-small) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout .insight-widget
+    :is(.insight-legend, .insight-tooltip, .insight-plot button, .insight-week, .insight-summary-copy > :is(span, small),
+        .insight-status-legend :is(div, small), .insight-student-row > div:first-child, .insight-completion-row > div:first-child, .insight-pipeline-row) {
+    font-size: var(--college-text-small) !important;
+  }
+
+  body#page-admin-dashboard.portal-layout .insight-distribution .insight-ring {
+    --college-ring-size: clamp(108px, 3.5vw, 136px);
+    width: var(--college-ring-size);
+    height: var(--college-ring-size);
+    flex-basis: var(--college-ring-size);
+  }
+
+  body#page-admin-dashboard.portal-layout .insight-distribution :is(.insight-ring, .insight-summary-copy) > strong {
+    font-size: var(--college-number);
+  }
+
+  body#page-admin-dashboard.portal-layout .insight-pipeline-row { grid-template-columns: 6em minmax(0, 1fr) 2em; }
+  body#page-admin-dashboard.portal-layout .insight-weekly .insight-bar {
+    width: min(100%, 2em);
+    height: clamp(115px, 4.1vw, 158px);
+  }
+
+  body#page-admin-dashboard.portal-layout #tab-training-program .cycle-form { max-width: min(100%, 1620px); }
+  body#page-admin-dashboard.portal-layout #tab-training-program .cycle-form > fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: var(--college-space-4);
+  }
+  body#page-admin-dashboard.portal-layout #tab-training-program fieldset > button {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-width: 12ch;
+  }
+
+  body#page-admin-dashboard.portal-layout .cycle-dialog {
+    width: min(clamp(960px, 35vw, 1400px), calc(100vw - 96px));
+    max-height: calc(100dvh - 96px);
+    padding: var(--college-space-5);
+  }
+
+  body#page-admin-dashboard.portal-layout dialog.bw-certificate-dialog {
+    width: min(clamp(1240px, 46vw, 1760px), calc(100vw - 96px));
+  }
+
+  body#page-admin-dashboard.portal-layout :is(.cycle-dialog, .bw-checklist-stages, .bw-review-cards, .managed-account-grid) { gap: var(--college-space-4); }
+  body#page-admin-dashboard.portal-layout .managed-password-control input { padding-inline-end: calc(var(--college-tv-control) + 8px); }
+  body#page-admin-dashboard.portal-layout .managed-password-toggle { min-width: var(--college-tv-control); }
+}

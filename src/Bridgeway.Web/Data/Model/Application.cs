@@ -38,7 +38,7 @@ internal sealed class ApplicationConfiguration : IEntityTypeConfiguration<Applic
     {
         builder.ToTable("Application", "recruitment", t =>
         {
-            t.HasCheckConstraint("CK_Application_Status", "[Status] IN (N'Pending', N'Accepted', N'Placed', N'Rejected', N'Withdrawn', N'Closed')");
+            t.HasCheckConstraint("CK_Application_Status", "[Status] IN (N'Pending', N'Offered', N'Declined', N'Accepted', N'Placed', N'Rejected', N'Withdrawn', N'Closed')");
             t.HasCheckConstraint("CK_Application_AnswersJson", "ISJSON([AnswersJson], ARRAY)=1");
             t.HasCheckConstraint("CK_Application_SkillsJson", "ISJSON([SkillsJson], ARRAY)=1");
             t.HasCheckConstraint("CK_Application_ScheduleJson", "ISJSON([ScheduleJson], ARRAY)=1");

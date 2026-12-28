@@ -1,0 +1,91 @@
+@model Bridgeway.Web.Pages.EarlyWarningModel
+@{ var levels = new[] { "High priority", "Needs attention", "Monitor" }; }
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Early warning | Bridgeway</title>
+  <link rel="icon" href="~/assets/bridgeway-support-cap.svg">
+  <link rel="stylesheet" href="~/shared/css/college-analytics.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/shared/css/early-warning.css" asp-append-version="true">
+  <script defer src="~/shared/js/early-warning.js" asp-append-version="true"></script>
+</head>
+<body>
+<header><div class="wrap">
+  <strong><img src="~/assets/bridgeway-support-cap.svg" alt="">Bridgeway</strong>
+  <a asp-page="@(Model.IsSupervisor ? "/Supervisor/Dashboard" : "/College/Dashboard")">&larr; @(Model.IsSupervisor ? "Supervisor" : "College") dashboard</a>
+</div></header>
+<main class="wrap">
+  <p id="college">@Model.College</p>
+  <div class="line"><h1>Early warning</h1><span class="date">@Model.Today.ToString("dd MMM yyyy") &middot; Amman</span></div>
+  <p>@(Model.IsSupervisor ? "Review your assigned students in order of follow-up priority." : "Review active placements in order of follow-up priority.") Open a student’s row to see the reasons and next steps.</p>
+  <section id="metrics" aria-label="Placement priorities">
+    <article>Active placements<strong>@Model.Cases.Count</strong></article>
+    @foreach (var level in levels)
+    {
+      <article><span class="dot" data-level="@level"></span>@level<strong>@Model.Cases.Count(c => c.Data.Level == level)</strong></article>
+    }
+  </section>
+  <details class="guide">
+    <summary>How is priority calculated?</summary>
+    <p>Each recorded absence in the last 28 days, overdue open task and elapsed week missing a company report adds 10 points, up to 30 per category. A report needing revision adds 10 once. A week elapses after seven days from the placement start, then every seven days.</p>
+    <p>Monitor 0–19 · Needs attention 20–49 · High priority 50–100. Excused and unrecorded days, tasks awaiting review and pending supervisor approvals add no points. The score guides support, not grading or predictions of failure. Verify the records before acting.</p>
+  </details>
+  @if (Model.Cases.Count == 0)
+  {
+    <section class="panel"><h2>No active placements</h2><p>@(Model.IsSupervisor ? "Only students currently assigned to you with active placements appear here." : "Students will appear here when their placements start.")</p></section>
+  }
+  else
+  {
+    <div class="filters">
+      <label>Find a student<input type="search" id="search" placeholder="Name, student number, department or company"></label>
+      <label>Priority<select id="priority"><option value="">All priorities</option>
+        @foreach (var level in levels) { <option>@level</option> }
+      </select></label>
+      <button id="reset" type="button">Reset filters</button>
+    </div>
+    <div class="line"><h2 id="count" aria-live="polite">@Model.Cases.Count placements</h2>
+      <span class="date">@(Model.AiReady ? "Groq suggestions available" : "AI not configured · Checklists available")</span>
+    </div>
+    <form method="post" asp-page-handler="Advice" id="advice">
+      <section class="list" aria-label="Placement review">
+        <div class="columns headings" aria-hidden="true"><span>Student</span><span>Host company</span><span>Verified hours</span><span>Priority</span><span>Score</span></div>
+        @foreach (var item in Model.Cases)
+        {
+          var d = item.Data;
+          <details class="record" data-level="@d.Level">
+            <summary class="columns">
+              <span><b>@item.Name</b><small>@item.Number · @item.Department</small></span>
+              <span>@item.Host</span>
+              <span><b>@d.VerifiedHours h</b><small>@d.ExpectedHours h scheduled to date</small></span>
+              <span class="badge">@d.Level</span>
+              <span class="score">@d.Score<small>/100</small></span>
+            </summary>
+            <div class="review">
+              <section><h3>Signals</h3><dl>
+                <dt>Absences · 28 days</dt><dd>@d.Absences</dd>
+                <dt>Overdue open tasks</dt><dd>@d.OverdueTasks</dd>
+                <dt>Missing weekly reports</dt><dd>@d.LateWeeks</dd>
+                <dt>Reports needing revision</dt><dd>@d.Revisions</dd>
+                <dt>Awaiting supervisor review</dt><dd>@d.PendingReviews</dd>
+              </dl></section>
+              <section><h3>Follow-up checklist</h3>
+                <ul>@foreach (var step in d.Actions(Model.IsSupervisor)) { <li>@step</li> }</ul>
+                @if (Model.AiReady)
+                {
+                  <button type="button" data-advice="@item.PlacementId">Suggest next steps with AI</button>
+                  <small>Only numeric indicators are sent to Groq. Review suggestions before acting.</small>
+                  <div class="advice" role="status"></div>
+                }
+              </section>
+            </div>
+          </details>
+        }
+      </section>
+    </form>
+    <p id="empty" hidden>No matching placements. Try another name or clear the filters.</p>
+  }
+</main>
+</body>
+</html>

@@ -43,15 +43,38 @@ body.nf-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; 
 .nf-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 800 20px/1 "Montserrat", "Inter", sans-serif; letter-spacing: -.01em; }
 .nf-logo svg { width: 38px; height: auto; display: block; }
 
-.nf-main { display: grid; grid-template-rows: 1fr auto; }
-.nf-copy { align-self: center; width: 100%; max-width: 1200px; margin: 0 auto; padding: clamp(24px, 6vh, 64px) clamp(18px, 4vw, 40px) 0; }
-.nf-code { margin: 0 0 14px; color: var(--blue); font-weight: 650; font-size: 15px; font-variant-numeric: tabular-nums; }
-.nf-copy h1 { max-width: 16ch; margin: 0; color: var(--ink); font: 700 clamp(38px, 6vw, 76px)/1.02 "Inter", system-ui, sans-serif; letter-spacing: -.045em; text-wrap: balance; }
-.nf-lead { max-width: 50ch; margin: 20px 0 0; font-size: clamp(16px, 1.3vw, 19px); }
-.nf-path { margin: 14px 0 0; font-size: 14px; }
-.nf-path code { padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 13px/1.6 ui-monospace, "Cascadia Code", Consolas, monospace; word-break: break-all; }
-.nf-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.nf-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 12px; border: 1px solid transparent; font: 600 15px/1 "Inter", system-ui, sans-serif; text-decoration: none; transition: background-color .2s, border-color .2s, transform .2s var(--ease); }
+.nf-main {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(24px, 4vh, 56px);
+  text-align: center;
+  padding: 24px 16px max(64px, 10vh);
+}
+.nf-art {
+  position: relative;
+  width: min(100%, 1120px, 120vh);
+  container-type: inline-size;
+}
+.nf-code {
+  margin: 0;
+  font: 800 19cqw/1 "Montserrat", "Inter", sans-serif;
+  letter-spacing: -.055em;
+  padding-right: .055em;
+  color: var(--blue);
+}
+.nf-copy h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(34px, 4vw, 60px);
+  line-height: 1.12;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.nf-lead { margin: 14px auto 0; max-width: 52ch; font-size: clamp(16px, 1.3vw, 19px); text-wrap: balance; }
+.nf-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.nf-btn { gap: 10px; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 12px; border: 1px solid transparent; font: 600 15px/1 "Inter", system-ui, sans-serif; text-decoration: none; transition: background-color .2s, border-color .2s, transform .2s var(--ease); }
+button.nf-btn { cursor: pointer; }
 .nf-btn:active { transform: scale(.98); }
 .nf-btn--primary { background: var(--action); color: #fff; box-shadow: 0 6px 18px -6px rgb(36 89 206 / .55); }
 .nf-btn--primary:hover { background: var(--action-hover); transform: translateY(-1px); }
@@ -59,8 +82,7 @@ body.nf-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; 
 .nf-btn--quiet:hover { border-color: var(--ink); background: var(--surface); }
 
 /* The broken bridge */
-.nf-art { width: min(1320px, 100%); margin: clamp(24px, 5vh, 56px) auto 0; padding: 0 clamp(8px, 2vw, 24px) clamp(16px, 3vh, 32px); }
-.nf-bridge { display: block; width: 100%; height: auto; overflow: visible; }
+.nf-bridge { margin-top: -4cqw; display: block; width: 100%; height: auto; overflow: visible; }
 .nf-water line { stroke: var(--line-strong); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 26 18; }
 .nf-deck { fill: none; stroke: var(--blue); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .nf-tower { fill: var(--blue); }
@@ -80,8 +102,6 @@ body.nf-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; 
   .nf-copy > * { animation: nf-rise .8s var(--ease) both; }
   .nf-copy > :nth-child(2) { animation-delay: .08s; }
   .nf-copy > :nth-child(3) { animation-delay: .16s; }
-  .nf-copy > :nth-child(4) { animation-delay: .22s; }
-  .nf-copy > :nth-child(5) { animation-delay: .28s; }
 
   /* 2. Towers rise, the two halves build out toward each other, and stop short */
   .nf-tower-g { transform-origin: 50% 100%; animation: nf-grow .8s var(--ease) .2s both; }
@@ -120,6 +140,7 @@ body.nf-page { min-height: 100svh; display: grid; grid-template-rows: auto 1fr; 
 @keyframes nf-swing { 0% { transform: rotate(0); } 20% { transform: rotate(18deg); } 45% { transform: rotate(-11deg); } 70% { transform: rotate(5deg); } 100% { transform: rotate(0); } }
 
 @media (max-width: 640px) {
-  .nf-actions .nf-btn { flex: 1 1 auto; }
-  .nf-art { margin-top: 40px; }
+  .nf-bridge { margin-top: -2cqw; }
+  .nf-code { font-size: 22cqw; }
+  .nf-btn { padding-inline: 16px; }
 }

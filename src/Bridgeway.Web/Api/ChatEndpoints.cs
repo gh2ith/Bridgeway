@@ -8,7 +8,7 @@ namespace Bridgeway.Web.Api;
 internal static class ChatEndpoints
 {
     internal static void MapChatApi(this WebApplication app) =>
-        app.MapPost("/api/chat", ReplyAsync).AllowAnonymous().RequireRateLimiting("BridgewayChat");
+        app.MapPost("/api/chat", ReplyAsync).AllowAnonymous().RequireRateLimiting(RequestLimits.Chat).WithRequestTimeout(RequestLimits.Chat);
 
     [RequestSizeLimit(32 * 1024)]
     private static async Task<IResult> ReplyAsync(
@@ -55,7 +55,7 @@ internal static class ChatEndpoints
             "- There is no public sign-up. Administrators create all accounts: Platform Admin creates company and college admin accounts; each college admin creates its student and supervisor accounts.",
             "- Companies publish internship listings; Platform Admin approves a listing before students can see it.",
             "- Students browse approved internships and apply, answering any questions the company added. Applying creates a pending application; it is not acceptance.",
-            "- The host company reviews applications and accepts or rejects them. It may request an interview, which the student confirms or asks to move. Accepting one application closes the student's other pending applications.",
+            "- The host company reviews applications and sends offers or rejects applicants. It may request an interview, which the student confirms or asks to move. Only the student can accept or decline an offer. Accepting closes their other offers and pending applications. Declining affects only that offer.",
             "- Supervisors and colleges do not approve applications.",
             "- After acceptance, training runs in weeks. The company plans each week's tasks, the student submits task work, the company reviews it and submits a weekly report, and the assigned academic supervisor verifies the report's hours or requests a revision.",
             "- Attendance uses QR codes that expire after two minutes. Attendance never adds or removes training hours.",
@@ -95,6 +95,8 @@ internal static class ChatEndpoints
             if (!response.IsSuccessStatusCode) return Unavailable();
 
             var result = await response.Content.ReadFromJsonAsync<ChatCompletion>(cancellationToken);
+            if (result?.Usage?.TotalTokens is long tokens && tokens >= 0)
+                context.Items[ActivityRecorder.TokenCount] = tokens;
             var reply = result?.Choices?.FirstOrDefault()?.Message?.Content?.Trim();
             return string.IsNullOrEmpty(reply) ? Unavailable() : Results.Ok(new { reply });
         }
@@ -110,5 +112,6 @@ internal static class ChatEndpoints
 
     private sealed record ChatMessage(string Role, string Content);
     private sealed record ChatChoice(ChatMessage? Message);
-    private sealed record ChatCompletion(ChatChoice?[]? Choices);
+    private sealed record ChatCompletion(ChatChoice?[]? Choices, ChatUsage? Usage);
+    private sealed record ChatUsage([property: System.Text.Json.Serialization.JsonPropertyName("total_tokens")] long? TotalTokens);
 }

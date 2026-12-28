@@ -35,6 +35,7 @@ public sealed class ListingService(BridgewayDbContext db)
         db.Listings.Add(listing);
         db.ListingColleges.AddRange(colleges.Select(id => new ListingCollege { ListingId = listing.ListingId, CollegeId = id, AddedBy = actorId }));
         db.Histories.Add(Entry(actorId, listing.ListingId, "Created", null, new { revision = listing.ContentRevision, colleges }));
+        await db.NotifyAdmins("PlatformAdmin", null, "platform-publications", "Listing awaiting review", listing.Title, ct);
         await db.SaveChangesAsync(ct);
         return Outcome<ListingView>.Ok(await ViewAsync(listing.ListingId, null, ct, colleges: true));
     }
@@ -63,6 +64,7 @@ public sealed class ListingService(BridgewayDbContext db)
         listing.DecidedBy = null; listing.DecidedAt = null; listing.DecisionReason = null;
         listing.UpdatedAt = DateTime.UtcNow;
         db.Histories.Add(Entry(actorId, listingId, "Edited", null, new { revision = listing.ContentRevision, previousStatus = before, collegesAdded = added, collegesRemoved = removed.Select(t => t.CollegeId) }));
+        await db.NotifyAdmins("PlatformAdmin", null, "platform-publications", "Listing awaiting review", listing.Title, ct);
         return await SaveAsync(listing.ListingId, null, ct);
     }
 
@@ -123,6 +125,7 @@ public sealed class ListingService(BridgewayDbContext db)
         listing.DecidedBy = actorId; listing.DecidedAt = DateTime.UtcNow; listing.DecisionReason = body.Decision == "Published" ? null : reason;
         listing.UpdatedAt = DateTime.UtcNow;
         db.Histories.Add(Entry(actorId, listingId, body.Decision, reason, new { revision = listing.ContentRevision }));
+        await db.NotifyAdmins("CompanyAdmin", listing.CompanyId, "tab-posts", $"Listing {listing.Status.ToLowerInvariant()}", listing.Title, ct);
         return await SaveAsync(listingId, null, ct);
     }
 
@@ -172,7 +175,22 @@ public sealed class ListingService(BridgewayDbContext db)
                           && targeted.Contains(l.ListingId)
                     select l;
         if (isStudent) query = query.Where(l => !paused.Contains(l.ListingId));
-        return Outcome<IReadOnlyList<ListingView>>.Ok(await ViewsAsync(query, isAdmin ? paused : null, ct));
+        var views = await ViewsAsync(query, isAdmin ? paused : null, ct);
+        if (isStudent && views.Count > 0)
+        {
+            var profile = await db.Students.AsNoTracking().Where(s => s.UserId == actorId)
+                .Select(s => new { s.SkillsJson, s.CvFileId }).SingleOrDefaultAsync(ct);
+            if (profile != null)
+            {
+                var terms = profile.CvFileId == null ? null : await db.FileAssets.AsNoTracking()
+                    .Where(f => f.FileId == profile.CvFileId && f.OwnerId == actorId && f.Purpose == "Cv"
+                        && f.StorageProvider == InternshipMatcher.Provider && f.RemovedAt == null)
+                    .Select(f => f.Content).SingleOrDefaultAsync(ct);
+                views = InternshipMatcher.Rank(views, JsonSerializer.Deserialize<string[]>(profile.SkillsJson) ?? [],
+                    profile.CvFileId, terms);
+            }
+        }
+        return Outcome<IReadOnlyList<ListingView>>.Ok(views);
     }
 
     public async Task<Outcome<ListingView>> GetAsync(Guid actorId, Guid listingId, CancellationToken ct = default)
@@ -242,13 +260,15 @@ public sealed class ListingService(BridgewayDbContext db)
         if (first is not null) return first;
 
         var schedule = c.Schedule ?? [];
-        if (schedule.Count is < 1 or > 52) return "The schedule needs from 1 to 52 weeks.";
+        if (schedule.Count is < 1 or > TrainingScheduleLimits.MaximumWeeks)
+            return $"The schedule needs from 1 to {TrainingScheduleLimits.MaximumWeeks} weeks.";
         for (var i = 0; i < schedule.Count; i++)
         {
             var week = schedule[i];
             if (week.WeekNumber != i + 1) return "Weeks must be numbered 1, 2, 3 … without gaps.";
             if (AccountService.Text(AccountService.Clean(week.Title), $"Week {week.WeekNumber} title", 160) is { } titleProblem) return titleProblem;
-            if (week.AllocatedHours is < 1 or > 168) return $"Week {week.WeekNumber} needs from 1 to 168 hours.";
+            if (week.AllocatedHours is < 1 or > TrainingScheduleLimits.MaximumWeeklyHours)
+                return $"Week {week.WeekNumber} needs from 1 to {TrainingScheduleLimits.MaximumWeeklyHours} hours.";
         }
         return null;
     }

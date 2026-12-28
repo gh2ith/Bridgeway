@@ -1,5 +1,6 @@
 @page "/College/Dashboard"
 @model Bridgeway.Web.Pages.College.DashboardModel
+@using Bridgeway.Web.Services.Listings
 @{ Layout = "_Layout"; }
 @section Head {
 <script src="/shared/js/role-navigation.js?v=shared-nav-1"></script>
@@ -262,7 +263,9 @@
     <div class="bw-tab-panel" id="tab-approved" data-server-training></div>
     <section class="bw-tab-panel" id="tab-progress-monitor"></section>
     <section class="bw-tab-panel" id="tab-completion"></section>
-    <section class="bw-tab-panel" id="tab-training-program"></section>
+    <section class="bw-tab-panel" id="tab-training-program"
+             data-max-weeks="@TrainingScheduleLimits.MaximumWeeks"
+             data-max-weekly-hours="@TrainingScheduleLimits.MaximumWeeklyHours"></section>
   </main></div>
 
   <!-- Account creation/editing uses the shared administrator-managed editor. -->
@@ -345,7 +348,7 @@
   <link rel="stylesheet" href="/shared/css/internal-platform.css?v=tickets-restored-1">
   <script src="/shared/js/internal-platform.js?v=tickets-all-5"></script>
   <link rel="stylesheet" href="/shared/css/progress-monitor.css?v=relations-2">
-  <link rel="stylesheet" href="/shared/css/college-overview.css?v=header-spacing-4">
+  <link rel="stylesheet" href="/shared/css/college-overview.css" asp-append-version="true">
   <script src="/shared/js/college-overview.js" asp-append-version="true"></script>
   <link rel="stylesheet" href="/shared/css/workspace-tools.css?v=merged-1"><link rel="stylesheet" href="/shared/css/placement-end.css" asp-append-version="true">
   <script src="/shared/js/workspace-tools.js" asp-append-version="true"></script>

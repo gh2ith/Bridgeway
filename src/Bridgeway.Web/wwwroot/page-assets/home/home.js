@@ -11,15 +11,52 @@
   const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
   /* ---------- Page controls ---------- */
-  const nav = $('.nav'), burger = $('#burger');
-  const setMenu = open => {
+  const nav = $('.nav'), burger = $('#burger'), links = $('#links');
+  const compactNav = matchMedia('(max-width: 1140px)');
+  const menuOpen = () => nav.classList.contains('open');
+  const setMenu = (open, returnFocus = false) => {
+    open = compactNav.matches && open;
     nav.classList.toggle('open', open);
-    burger.setAttribute('aria-expanded', open);
+    links.inert = compactNav.matches && !open;
+    burger.setAttribute('aria-expanded', String(open));
     burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    if (open) links.querySelector('a')?.focus({ preventScroll: true });
+    else if (returnFocus && compactNav.matches) burger.focus({ preventScroll: true });
   };
-  burger.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
-  $('#links').addEventListener('click', e => { if (e.target.closest('a')) setMenu(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); burger.focus(); } });
+  setMenu(false);
+  compactNav.addEventListener('change', () => {
+    const focusWasInLinks = links.contains(document.activeElement);
+    const focusWasOnBurger = document.activeElement === burger;
+    setMenu(false, focusWasInLinks);
+    if (!compactNav.matches && focusWasOnBurger) links.querySelector('a')?.focus();
+  });
+  burger.addEventListener('click', () => setMenu(!menuOpen(), menuOpen()));
+  links.addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (!link || !menuOpen()) return;
+    setMenu(false);
+    const section = document.getElementById(link.hash.slice(1));
+    if (section) {
+      if (!section.hasAttribute('tabindex')) section.tabIndex = -1;
+      section.focus({ preventScroll: true });
+    } else burger.focus({ preventScroll: true });
+  });
+  nav.querySelector('.brand').addEventListener('click', () => { if (menuOpen()) setMenu(false); });
+  addEventListener('keydown', e => {
+    if (!menuOpen()) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      setMenu(false, true);
+    } else if (e.key === 'Tab') {
+      const focusable = [...nav.querySelectorAll('a[href], button:not([disabled])')];
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      const focused = document.activeElement;
+      if (!nav.contains(focused) || focused === (e.shiftKey ? first : last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first)?.focus();
+      }
+    }
+  });
   $('#theme').addEventListener('click', () => {
     const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     root.setAttribute('data-theme', next);

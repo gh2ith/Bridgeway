@@ -41,8 +41,8 @@ These scenes come from the [project presentation](#documentation-and-presentatio
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/graduation-project/media/1-company-decides-still.webp">
   <img src="docs/graduation-project/media/1-company-decides.webp" width="100%" alt="Seven pending applications stand in a row. The company picks one, it turns to Accepted, and the others fall.">
 </picture>
-<h3>1. The company decides</h3>
-Students can apply to several internships. Only the host company accepts or rejects, and company acceptance closes the student's other pending applications.
+<h3>1. The company offers a placement and the student decides</h3>
+Students can apply to several internships. The host company can make an offer or reject an application. Students can decline an offer or accept it and close their other pending applications and offers.
 </td>
 <td width="50%" valign="top">
 <picture>
@@ -118,7 +118,7 @@ The full diagrams (workflow, use cases, sequence and database) are in the [docum
 
 You need the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), SQL Server, and a free [Clerk](https://clerk.com/docs) development instance.
 
-The `main` branch includes the Razor interface, API and database migrations.
+The repository includes the Razor interface, API and database migrations.
 
 **1. Get the code**
 
@@ -128,7 +128,7 @@ cd Bridgeway
 dotnet tool restore
 ```
 
-**2. Add your private settings.** They stay on your computer, outside the repository.
+**2. Add your private settings.** They stay on your computer, outside the repository. Development defaults to SQL Server LocalDB on Windows. Skip the connection string override below if you use LocalDB.
 
 ```bash
 dotnet user-secrets set "ConnectionStrings:BridgewayApp" "Server=localhost;Database=Bridgeway;Trusted_Connection=True;TrustServerCertificate=True" --project src/Bridgeway.Web
@@ -148,6 +148,40 @@ dotnet run --project src/Bridgeway.Web --launch-profile Bridgeway
 
 Open [Bridgeway locally](http://localhost:8081). Administrators create all accounts.
 
+## Placement decisions and follow-up
+
+### Student offers
+
+The host company can reject a pending application or make an offer. An offer leaves the student free to consider other listings. Declining affects only that offer. Accepting closes the other pending applications and outstanding offers. The college manages training after acceptance.
+
+### CV matching
+
+When a student adds a readable CV, the server stores a term index for matching. It compares CV terms and profile skills with requirements in the listings visible to that student. A local model can suggest skill aliases. The score measures overlap with requirements and cannot predict a hiring decision.
+
+### In-app notifications
+
+Open the inbox to see delivered updates for the signed-in account. Mark one item or all items as read. The unread count reflects that account alone. Workflow updates stay inside Bridgeway.
+
+### College and platform analytics
+
+College administrators can compare departments by active, completed and early-ended placements, verified hours, certificates and completion rate. They can export reports for review. Platform administrators can review activity and AI usage.
+
+### Early Warning and optional AI advice
+
+College administrators see active placements in their college. Supervisors see their current assignments. Each absence in the last 28 days, overdue task and late weekly report adds 10 points, up to 30 per category. A revision adds up to 10 more. Scores below 20 mean Monitor, 20 to 49 mean Needs attention and 50 or more mean High priority.
+
+The checklist works without AI. On request, Groq receives counts and hour totals and can suggest one observation and two actions. Names, IDs, grades and notes stay out of the request. Staff decide how to follow up. The priority measures follow-up needs, not the likelihood of failure.
+
+### Certificate verification
+
+Scan the certificate QR code or open /verify and enter its serial number. Compare the public verification result with the certificate presented. Attendance QR codes serve a separate purpose.
+
+### Request limits and recovery
+
+The server applies separate request budgets to pages and APIs. After HTTP 429, wait for the Retry-After interval. After HTTP 504, check whether a change was saved before repeating it. Offline and maintenance pages explain service interruptions.
+
+Configure optional Groq advice with `pwsh -File tools/set-groq-key.ps1`. See [request limits](docs/request-limits.md) for settings and recovery checks.
+
 ## Historical development test results
 
 These results are from a development build tested on 25 December 2026 with temporary databases and test accounts. They do not describe a fresh run against `main`.
@@ -165,10 +199,10 @@ Live sign-in, speed and heavy use were not part of these runs. Section 5 of the 
 
 | Status | Features |
 | --- | --- |
-| **On `main`** | Accounts, partnerships, listings, applications, interviews, weekly training, QR attendance, meetings, support tickets, evaluations, signatures and certificates |
-| **Optional** | Bridgeway Help uses a separate local llama.cpp model server |
-| **Development build only** | CV matching and course checkout with simulated payments |
-| **Next** | Update two packages with security warnings, repair the outdated tests, deploy, send workflow notifications |
+| **On `main`** | Accounts, partnerships, listings, applications, offers, CV matching, notifications, analytics, Early Warning, interviews, weekly training, QR attendance, meetings, support tickets, evaluations, signatures, public certificate verification and request limits |
+| **Optional** | Local model for help and CV aliases, Groq for follow-up suggestions |
+| **Development build** | Course checkout with simulated payments |
+| **Next** | Update two packages with security warnings, repair the outdated tests, deploy, add email delivery for workflow notifications |
 
 ## Documentation and presentation
 

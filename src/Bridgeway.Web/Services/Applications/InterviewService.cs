@@ -38,6 +38,7 @@ public sealed class InterviewService(BridgewayDbContext db)
         {
             // A cancelled interview can be requested again; the earlier schedule stays in History.
             db.Histories.Add(Entry(actorId, existing.MeetingId, "Requested again", null, Snapshot(existing)));
+            await db.NotifyInterview(existing, true, "New interview request", ct);
             Apply(existing, details); existing.RevisionNumber += 1; existing.Status = "Requested"; existing.AlternativeStartsAt = null; existing.UpdatedAt = DateTime.UtcNow;
             return await SaveAsync(existing.MeetingId, ct);
         }
@@ -45,6 +46,7 @@ public sealed class InterviewService(BridgewayDbContext db)
         Apply(meeting, details);
         db.Meetings.Add(meeting);
         db.Histories.Add(Entry(actorId, meeting.MeetingId, "Requested", null, new { applicationId }));
+        await db.NotifyInterview(meeting, true, "New interview request", ct);
         return await SaveAsync(meeting.MeetingId, ct);
     }
 
@@ -55,6 +57,7 @@ public sealed class InterviewService(BridgewayDbContext db)
         var problem = Validate(request.Details) ?? CheckOpen(meeting) ?? CheckVersion(meeting, request.RowVersion);
         if (problem is not null) return Outcome<InterviewView>.Fail(problem == Changed ? AccountFailure.Conflict : AccountFailure.Invalid, problem);
         db.Histories.Add(Entry(actorId, meetingId, "Revised", null, Snapshot(meeting)));
+        await db.NotifyInterview(meeting, true, "Interview details updated", ct);
         Apply(meeting, request.Details); meeting.RevisionNumber += 1; meeting.Status = "Requested"; meeting.AlternativeStartsAt = null; meeting.UpdatedAt = DateTime.UtcNow;
         return await SaveAsync(meetingId, ct);
     }
@@ -84,11 +87,13 @@ public sealed class InterviewService(BridgewayDbContext db)
             case "Confirm":
                 meeting.Status = "Confirmed";
                 db.Histories.Add(Entry(actorId, meetingId, "Confirmed", note, new { revision = meeting.RevisionNumber }));
+                await db.NotifyInterview(meeting, false, "Interview confirmed", ct);
                 break;
             case "RequestAnotherTime":
                 if (body.AlternativeStartsAt is not { } alternative || alternative <= DateTime.UtcNow) return Outcome<InterviewView>.Fail(AccountFailure.Invalid, "Suggest a time in the future.");
                 meeting.Status = "Reschedule requested"; meeting.AlternativeStartsAt = alternative;
                 db.Histories.Add(Entry(actorId, meetingId, "Reschedule requested", note, new { revision = meeting.RevisionNumber, alternative }));
+                await db.NotifyInterview(meeting, false, "New interview time requested", ct);
                 break;
             default:
                 return Outcome<InterviewView>.Fail(AccountFailure.Invalid, "Response must be Confirm or RequestAnotherTime.");
@@ -123,6 +128,7 @@ public sealed class InterviewService(BridgewayDbContext db)
         if (!from.Contains(meeting.Status)) return Outcome<InterviewView>.Fail(AccountFailure.Invalid, $"An interview that is {meeting.Status.ToLowerInvariant()} cannot be set to {next.ToLowerInvariant()}.");
         meeting.Status = next; meeting.UpdatedAt = DateTime.UtcNow;
         db.Histories.Add(Entry(actorId, meetingId, next, null, new { revision = meeting.RevisionNumber }));
+        await db.NotifyInterview(meeting, true, $"Interview {next.ToLowerInvariant()}", ct);
         return await SaveAsync(meetingId, ct);
     }
 

@@ -73,6 +73,12 @@ document.addEventListener('DOMContentLoaded',async()=>{
     ? editing.schedule.map(week=>({title:week.title,hours:week.allocatedHours}))
     : [{title:'',hours:''}];
   const scheduleEditor=trainingHours.scheduleEditor(scheduleControls,initialSchedule);
+  const targetHours=scheduleEditor.root.querySelector('.training-schedule-total input');
+  targetHours.closest('label').querySelector('span').textContent='Target hours (optional)';
+  const scheduleHint=scheduleEditor.root.querySelector('.cycle-muted');
+  scheduleHint.id='postingScheduleHint';
+  scheduleHint.append(' If you enter a target, the weekly hours must add up to it.');
+  targetHours.setAttribute('aria-describedby',scheduleHint.id);
   panels[1].querySelector('.ie-fields').append(scheduleEditor.root);
   // Colleges this listing is offered to. Choices are the company's active partner colleges, plus colleges already chosen
   // whose partnership is now paused (kept so an edit does not drop them silently).
@@ -170,11 +176,23 @@ document.addEventListener('DOMContentLoaded',async()=>{
       ($('postingCollege0')||collegeSet).focus();
       return false;
     }
-    if(index===1&&!scheduleEditor.valid()){
-      showStep(1);
-      error.textContent='Set 1 to 52 weeks with a title and 1 to 168 allocated hours for each week.';
-      scheduleEditor.root.querySelector('input').focus();
-      return false;
+    if(index===1){
+      if(!scheduleEditor.valid()){
+        showStep(1);
+        error.textContent='Set 1 to 52 weeks with a title and 1 to 168 allocated hours for each week.';
+        scheduleEditor.root.querySelector('input').focus();
+        return false;
+      }
+      const target=targetHours.valueAsNumber;
+      if(Number.isFinite(target)){
+        const weeklyTotal=trainingHours.total(scheduleEditor.read());
+        if(weeklyTotal!==target){
+          showStep(1,false);
+          error.textContent=`The weekly hours add up to ${weeklyTotal}, but the target is ${target}. Adjust the weeks, use Distribute evenly, or change the target.`;
+          targetHours.focus();
+          return false;
+        }
+      }
     }
     return true;
   }

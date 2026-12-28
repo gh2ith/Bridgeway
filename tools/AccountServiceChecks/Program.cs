@@ -667,9 +667,29 @@ try
         && IsA(await App(a => a.DecideAsync(studentUser, reapplied.Value!.ApplicationId, new DecideRequest("Accepted", null))), AccountFailure.Forbidden));
     Check("an unknown decision is rejected", IsA(await App(a => a.DecideAsync(companyAdmin, reapplied.Value!.ApplicationId, new DecideRequest("Maybe", null))), AccountFailure.Invalid));
 
-    // accepting closes the student's other pending applications
-    var accepted = await App(a => a.DecideAsync(companyAdmin, reapplied.Value!.ApplicationId, new DecideRequest("Accepted", null)));
-    Check("the company accepts the application", accepted.Succeeded && accepted.Value is { Status: "Accepted" } && accepted.Value.CompanyAcceptedAt is not null, SayA(accepted));
+    var offerId = reapplied.Value!.ApplicationId;
+    var offered = await App(a => a.DecideAsync(companyAdmin, offerId, new DecideRequest("Offered", null)));
+    Check("company sends an offer", offered.Value is { Status: "Offered", CompanyAcceptedAt: not null }, SayA(offered));
+    Check("offer delivered only to the applicant's inbox", await WithDb(async db =>
+    {
+        var offers = await db.Notifications.Where(n => n.Subject == "New internship offer" && n.Body == offered.Value!.ListingTitle).ToListAsync();
+        return offers.Count == 1 && offers[0].RecipientId == studentUser && offers[0].Channel == "InApp"
+            && offers[0].Status == "Delivered" && offers[0].ReadAt is null;
+    }));
+    Check("an unanswered offer cannot start training", IsT(await Tr(t => t.ActivateAsync(adminA, offerId)), AccountFailure.Invalid));
+    Check("company offer leaves other applications pending", (await App(a => a.GetAsync(studentUser, secondApp.Value!.ApplicationId))).Value?.Status == "Pending");
+    Check("only the student can accept", IsA(await App(a => a.RespondToOfferAsync(companyAdmin, offerId, new("Accepted"))), AccountFailure.Forbidden));
+    Check("another student cannot accept", IsA(await App(a => a.RespondToOfferAsync(bStudentUser, offerId, new("Accepted"))), AccountFailure.NotFound));
+    Check("pending applications cannot be accepted", IsA(await App(a => a.RespondToOfferAsync(studentUser, secondApp.Value!.ApplicationId, new("Accepted"))), AccountFailure.Conflict));
+    var declinedListing = await Publish(otherCompanyAdmin, Content("Decline test", 8, 15));
+    var declineId = (await App(a => a.ApplyAsync(studentUser, new ApplyRequest(declinedListing, oneAnswer)))).Value!.ApplicationId;
+    await App(a => a.DecideAsync(otherCompanyAdmin, declineId, new("Offered", null)));
+    Check("declining affects only that offer", (await App(a => a.RespondToOfferAsync(studentUser, declineId, new("Declined")))).Value?.Status == "Declined"
+        && (await App(a => a.GetAsync(studentUser, offerId))).Value?.Status == "Offered"
+        && (await App(a => a.GetAsync(studentUser, secondApp.Value!.ApplicationId))).Value?.Status == "Pending");
+    Check("a declined offer cannot be accepted later", IsA(await App(a => a.RespondToOfferAsync(studentUser, declineId, new("Accepted"))), AccountFailure.Conflict));
+    var accepted = await App(a => a.RespondToOfferAsync(studentUser, offerId, new("Accepted")));
+    Check("the student accepts the offer", accepted.Value?.Status == "Accepted", SayA(accepted));
     var mine = (await App(a => a.ListForStudentAsync(studentUser))).Value!;
     Check("the student's other pending application is closed automatically with a reason", mine.First(v => v.ApplicationId == secondApp.Value!.ApplicationId) is { Status: "Closed", ClosedReason: "The student accepted another internship" });
     Check("acceptance does not create a placement or start training", !await WithDb(db => db.Placements.AnyAsync()));
@@ -697,11 +717,13 @@ try
         var racerUser = racer.Account!.UserId;
         var raceOne = await App(a => a.ApplyAsync(racerUser, new ApplyRequest(listingOne, oneAnswer)));
         var raceTwo = await App(a => a.ApplyAsync(racerUser, new ApplyRequest(listingTwo, oneAnswer)));
+        await App(a => a.DecideAsync(companyAdmin, raceOne.Value!.ApplicationId, new("Offered", null)));
+        await App(a => a.DecideAsync(otherCompanyAdmin, raceTwo.Value!.ApplicationId, new("Offered", null)));
         var decisions = await Task.WhenAll(
-            App(a => a.DecideAsync(companyAdmin, raceOne.Value!.ApplicationId, new DecideRequest("Accepted", null))),
-            App(a => a.DecideAsync(otherCompanyAdmin, raceTwo.Value!.ApplicationId, new DecideRequest("Accepted", null))));
+            App(a => a.RespondToOfferAsync(racerUser, raceOne.Value!.ApplicationId, new("Accepted"))),
+            App(a => a.RespondToOfferAsync(racerUser, raceTwo.Value!.ApplicationId, new("Accepted"))));
         var states = (await App(a => a.ListForStudentAsync(racerUser))).Value!.Select(v => v.Status).OrderBy(x => x).ToArray();
-        Check($"two simultaneous acceptances leave exactly one accepted offer (round {round + 1})", states.Count(s => s == "Accepted") == 1 && decisions.Count(d => d.Succeeded) >= 1 && !states.Contains("Pending"), string.Join(",", states) + " | " + string.Join(" / ", decisions.Select(SayA)));
+        Check($"two simultaneous acceptances leave exactly one accepted offer (round {round + 1})", states.Count(s => s == "Accepted") == 1 && decisions.Count(d => d.Succeeded) == 1 && states.Contains("Closed"), string.Join(",", states) + " | " + string.Join(" / ", decisions.Select(SayA)));
     }
 
     // =====================================================================================
@@ -1026,7 +1048,8 @@ try
     var cpStudent = await Run(s => s.CreateStudentAsync(adminA, Stu(collegeAId, "CP-1", "cp.student@checks.invalid", supervisorId)));
     var cpUser = cpStudent.Account!.UserId;
     var cpApp = (await App(a => a.ApplyAsync(cpUser, new ApplyRequest(listingOne, oneAnswer)))).Value!;
-    await App(a => a.DecideAsync(companyAdmin, cpApp.ApplicationId, new DecideRequest("Accepted", null)));
+    await App(a => a.DecideAsync(companyAdmin, cpApp.ApplicationId, new DecideRequest("Offered", null)));
+    await App(a => a.RespondToOfferAsync(cpUser, cpApp.ApplicationId, new("Accepted")));
     var cpPlacement = (await Tr(t => t.ActivateAsync(adminA, cpApp.ApplicationId))).Value!;
     var cpId = cpPlacement.PlacementId;
 
@@ -1143,7 +1166,8 @@ try
         var created = await Run(s => s.CreateStudentAsync(adminA, Stu(collegeAId, number, email, supervisorId)));
         var user = created.Account!.UserId;
         var application = (await App(a => a.ApplyAsync(user, new ApplyRequest(listingOne, oneAnswer)))).Value!;
-        await App(a => a.DecideAsync(companyAdmin, application.ApplicationId, new DecideRequest("Accepted", null)));
+        await App(a => a.DecideAsync(companyAdmin, application.ApplicationId, new DecideRequest("Offered", null)));
+        await App(a => a.RespondToOfferAsync(user, application.ApplicationId, new("Accepted")));
         return (user, (await Tr(t => t.ActivateAsync(adminA, application.ApplicationId))).Value!.PlacementId);
     }
     var (atUser1, atPlacement1) = await ActiveIntern("AT-1", "at.one@checks.invalid");
@@ -1428,7 +1452,27 @@ try
     Check("changing the profile or CV later does not change the submitted application, and the earlier CV row stays", (await App(a => a.GetAsync(pfUser, pfApp.Value!.ApplicationId))).Value is { ProfileBio: "Keen on backend work" } kept && kept.Skills.SequenceEqual(["C#", "SQL", "Docker"])
         && await WithDb(db => db.FileAssets.AnyAsync(f => f.FileId == withCv.Value!.Cv!.FileId)) && changed.Succeeded && otherCv.Value?.Cv?.FileName == "Newer CV.docx", SayP(otherCv));
     Check("clearing the CV leaves the application's copy in place", (await Pf(p => p.ClearCvAsync(pfUser))).Value!.Cv is null && await WithDb(db => db.Applications.AnyAsync(a => a.ApplicationId == pfApp.Value!.ApplicationId && a.CvFileId != null)));
-    Check("nothing in a profile produces a match score", typeof(StudentProfileView).GetProperties().All(p => !p.Name.Contains("Match", StringComparison.OrdinalIgnoreCase) && !p.Name.Contains("Score", StringComparison.OrdinalIgnoreCase)));
+    // A private match uses both the saved skills and an indexed CV. Clearing the CV removes its contribution.
+    async Task<int?> MatchFor(Guid user) => (await Lst(l => l.ListForCollegeAsync(user, collegeAId)))
+        .Value!.Single(l => l.ListingId == listingTwo).MatchPercent;
+    var baseline = await MatchFor(pfUser);
+    using var sampleCv = new MemoryStream();
+    using (var doc = new System.IO.Compression.ZipArchive(sampleCv, System.IO.Compression.ZipArchiveMode.Create, true))
+    using (var xml = new StreamWriter(doc.CreateEntry("word/document.xml").Open()))
+        xml.Write("<document><p><t>SQL programming</t></p></document>");
+    var uploaded = await Pf(p => p.SelectCvAsync(pfUser, new CvInput("sample.docx", sampleCv.Length, null, sampleCv.ToArray())));
+    var cvScore = await MatchFor(pfUser);
+    Check("CV text increases the match for the student only", uploaded.Value?.Cv?.Indexed == true &&
+        cvScore > baseline && await MatchFor(adminA) is null, SayP(uploaded));
+    Check("unreadable uploads preserve the previous match",
+        IsP(await Pf(p => p.SelectCvAsync(pfUser, new CvInput("bad.pdf", 3, null, [1,2,3]))), AccountFailure.Invalid)
+        && await MatchFor(pfUser) == cvScore);
+    var combinedProfile = await Pf(p => p.UpdateStudentProfileAsync(pfUser, Edit(["C#"]) with { RowVersion = uploaded.Value!.RowVersion }));
+    Check("profile and CV skills combine", combinedProfile.Succeeded && await MatchFor(pfUser) > cvScore);
+    var cleared = await Pf(p => p.ClearCvAsync(pfUser));
+    Check("removing the CV removes the term index and leaves profile matches",
+        cleared.Succeeded && await MatchFor(pfUser) is > 0 and < 85 &&
+        await WithDb(db => db.FileAssets.AnyAsync(f => f.FileId == uploaded.Value!.Cv!.FileId && f.Content == null)));
 
     // company profile
     var company0 = (await Pf(p => p.GetCompanyProfileAsync(companyAdmin))).Value!;
@@ -1447,13 +1491,20 @@ try
         && IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminB, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 100, 8, null))), AccountFailure.NotFound) && IsP(await Pf(p => p.UpdateCollegeProgramAsync(platformAdmin, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 100, 8, null))), AccountFailure.NotFound));
     Check("program values outside their limits are rejected", IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 0, 8, null))), AccountFailure.Invalid) && IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 120, 53, null))), AccountFailure.Invalid)
         && IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 120, 8, 169))), AccountFailure.Invalid));
+    var impossibleProgram = await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 105, 12, 2)));
+    Check("college requirements above the maximum achievable training hours are rejected without changing the program",
+        IsP(impossibleProgram, AccountFailure.Invalid) && impossibleProgram.Message.Contains("at most 104 hours across 52 weeks", StringComparison.Ordinal)
+        && (await Pf(p => p.GetCollegeProgramAsync(adminA, collegeAId))).Value == program0, SayP(impossibleProgram));
     var tighter = await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 200, 8, 20)));
     Check("the college edits its program, with a weekly limit", tighter.Value is { RequiredHours: 200, MinimumWeeks: 8, MaximumWeeklyHours: 20 } && tighter.Value.UpdatedAt is not null, SayP(tighter));
     Check("an edit with an old version is a conflict", IsP(await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(program0.RowVersion, 150, 8, null))), AccountFailure.Conflict));
     Check("the new program blocks later applications that do not meet it, with the reason", (await App(a => a.ApplyAsync(pfUser, new ApplyRequest(listingOne, oneAnswer)))) is { Succeeded: false, Message: var why } && why.Contains("200"));
     Check("applications made earlier keep the program they were made under", (await App(a => a.GetAsync(pfUser, pfApp.Value!.ApplicationId))).Value is { RequiredHours: 120, MinimumWeeks: 8, MaximumWeeklyHours: null });
     Check("the program change is written to History with before and after", await WithDb(db => db.Histories.AnyAsync(h => h.EntityId == collegeAId && h.Action == "College program updated" && h.DetailsJson.Contains("200"))));
-    await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(tighter.Value!.RowVersion, 120, 8, null)));
+    var boundaryProgram = await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(tighter.Value!.RowVersion, 104, 12, 2)));
+    Check("college requirements exactly at the longest capped schedule's capacity are accepted, even with a shorter minimum duration",
+        boundaryProgram.Value is { RequiredHours: 104, MinimumWeeks: 12, MaximumWeeklyHours: 2 }, SayP(boundaryProgram));
+    await Pf(p => p.UpdateCollegeProgramAsync(adminA, collegeAId, new UpdateCollegeProgramRequest(boundaryProgram.Value?.RowVersion ?? tighter.Value!.RowVersion, 120, 8, null)));
 
     // preferences and seen markers belong to each viewer
     Check("preferences start empty and merge what is saved", (await Pf(p => p.GetPreferencesAsync(pfUser))).Value.ToString() == "{}"

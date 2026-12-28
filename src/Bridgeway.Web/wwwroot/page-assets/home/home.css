@@ -314,7 +314,7 @@ html:not(.fx) .weeks ol { margin-top: 1.75rem; }
 
 @media (max-width: 1140px) {
   .burger { display: grid; }
-  .nav nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: center; gap: .5rem; margin: 0; padding: 0 var(--gut); background: var(--stage); color: var(--on); visibility: hidden; opacity: 0; transition: opacity .35s, visibility .35s; }
+  .nav nav { position: fixed; inset: 0; z-index: -1; flex-direction: column; justify-content: center; gap: .5rem; margin: 0; padding: 5rem var(--gut) 1rem; background: var(--stage); color: var(--on); visibility: hidden; opacity: 0; overflow-y: auto; overscroll-behavior: contain; justify-content: safe center; transition: opacity .35s, visibility .35s; }
   .nav nav a { font: 500 2.375rem/1.2 var(--display); padding: .625rem 0; }
   .nav.open { color: var(--on); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   .nav.open nav { visibility: visible; opacity: 1; }
@@ -324,6 +324,14 @@ html:not(.fx) .weeks ol { margin-top: 1.75rem; }
   .join .live--weeks { gap: .5rem; }
   .join .live--weeks p { padding: .6rem; font-size: .875rem; white-space: nowrap; }
   .rules h2 + p { margin-bottom: 1rem; }
+}
+/* Fit the wordmark, theme, sign-in and menu on a 320px screen. */
+@media (max-width: 420px) {
+  .nav { padding-inline: .75rem; gap: .25rem; }
+  .nav .brand { gap: .375rem; font-size: 1.125rem; white-space: nowrap; }
+  .nav .brand svg { width: 2rem; height: 2rem; flex: none; }
+  .nav > .icon { flex: 0 0 2.75rem; }
+  .nav > .btn--sm { white-space: nowrap; padding-inline: .6875rem; }
 }
 /* The help chat is sized in px, so it is enlarged separately on big screens */
 @media (min-width: 1800px) and (min-height: 900px) { .bw-chat-dock, .bw-chat { zoom: 1.15; } }

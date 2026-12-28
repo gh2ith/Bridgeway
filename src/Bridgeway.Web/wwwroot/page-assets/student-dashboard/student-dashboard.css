@@ -293,3 +293,53 @@ body:has(.course-dialog[open]) { overflow:hidden; }
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* TV-sized viewport: keep the student controls and records legible without stretching the reading column. */
+@media (min-width:2560px) {
+  body#page-student-dashboard :is(.bw-tab-panel,.cycle-dialog,.course-dialog)
+    :is(p,dd,td,.cycle-button,.opportunity-card-action,.course-buy,.support-submit,.support-ticket) {
+    font-size:var(--student-wide-text);
+  }
+  body#page-student-dashboard :is(.bw-tab-panel,.cycle-dialog,.course-dialog) :is(input,select,textarea) {
+    font-size:var(--student-wide-text)!important;
+  }
+  body#page-student-dashboard :is(.bw-tab-panel,.cycle-dialog,.course-dialog)
+    :is(small,dt,th,label,.cycle-status,.opportunity-card-status,.role-catalog-meta,.role-catalog-card .studio-skills span,
+        .journal-station-top,.journal-week-meta,.journal-week-number,.journal-state,.course-meta,.courses-kicker) {
+    font-size:var(--student-wide-label);
+  }
+  body#page-student-dashboard :is(.bw-tab-panel,.cycle-dialog,.course-dialog) h2 {
+    font-size:var(--student-wide-heading)!important;
+  }
+  body#page-student-dashboard :is(.bw-tab-panel,.cycle-dialog,.course-dialog) h3 {
+    font-size:var(--student-wide-text)!important;
+  }
+  body#page-student-dashboard :is(.bw-tab-panel,.cycle-dialog,.course-dialog)
+    :is(select,.cycle-button,.opportunity-card-action,.course-buy,.support-submit) {
+    min-height:var(--student-wide-control);
+  }
+  body#page-student-dashboard .opportunity-listings {
+    --opportunity-control:var(--student-wide-control);
+  }
+  body#page-student-dashboard :is(.opportunity-view-toggle,.opportunity-flip-controls) button {
+    min-height:var(--student-wide-control);
+    font-size:var(--student-wide-label)!important;
+  }
+  body#page-student-dashboard .opportunity-flip-view {
+    --student-flip-height:clamp(430px,13.8vw,530px);
+  }
+  body#page-student-dashboard .opportunity-flip-view .gallery-stage { height:calc(var(--student-flip-height) + 46px); }
+  body#page-student-dashboard .opportunity-flip-view .gallery-card { width:clamp(330px,10.8vw,410px);height:var(--student-flip-height); }
+  body#page-student-dashboard .opportunity-flip-view .gallery-card-back li { font-size:var(--student-wide-label); }
+  body#page-student-dashboard .studio-applications { max-width:min(100%,1720px); }
+  body#page-student-dashboard .learning-journal .journal-station {
+    flex:1 0 clamp(148px,7vw,216px);
+    min-height:142px;
+  }
+  body#page-student-dashboard .journal-station strong { font-size:var(--student-wide-text); }
+  body#page-student-dashboard .journal-workspace:not(.journal-workspace--plan) {
+    grid-template-columns:minmax(0,1fr) clamp(370px,14vw,520px);
+  }
+  body#page-student-dashboard #tab-courses { max-width:min(100%,1660px); }
+  body#page-student-dashboard .course-dialog { width:min(1180px,calc(100% - 48px)); }
+}

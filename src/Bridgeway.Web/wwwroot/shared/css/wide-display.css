@@ -1,0 +1,44 @@
+/* Keep wide-screen layouts bounded; scale individual controls instead of zooming the app. */
+@media (min-width: 1600px) {
+  body.portal-layout { --bw-wide-content: clamp(1600px, 62.5vw, 2400px); }
+}
+@media (min-width: 1800px) and (min-height: 850px) {
+  #page-login { --bw-auth-size: clamp(16px, .55vw, 22px); --bw-auth-control: clamp(54px, 1.8vw, 70px); }
+  #page-login .lb-clerk-layout .lb-clerk-content { width: min(100%, clamp(430px, 17vw, 640px)); }
+  #page-login .lb-container:not(.lb-clerk-layout) .lb-form-container { max-width: clamp(560px, 19vw, 710px); }
+  #page-login :is(.lb-clerk-heading h1, .lb-title) { font-size: clamp(34px, 1.36vw, 52px) !important; }
+  #page-login :is(.lb-clerk-heading p, .lb-subtitle, .lb-clerk-field label, .lb-role-card__title) { font-size: var(--bw-auth-size) !important; }
+  #page-login :is(.lb-clerk-field input, .lb-clerk-submit, .lb-clerk-secondary, #hrLoginForm .form-control, #hrLoginForm button[type="submit"]) { min-height: var(--bw-auth-control); font-size: var(--bw-auth-size) !important; }
+  #page-login .lb-clerk-field input { height: var(--bw-auth-control); }
+  #page-login .lb-clerk-layout :is(.lb-home-btn, .lb-theme-btn) { min-height: var(--bw-auth-control); }
+  #page-login .lb-clerk-layout .lb-home-btn { font-size: var(--bw-auth-size) !important; }
+  #page-login .lb-clerk-layout .lb-theme-btn { width: var(--bw-auth-control); }
+}
+@media (min-width: 2560px) {
+  html[data-page] body.portal-layout {
+    --bw-tv-text: clamp(16px, .52vw, 20px);
+    --bw-tv-control: clamp(54px, 1.65vw, 64px);
+    --workspace-header-control: var(--bw-tv-control);
+    --workspace-header-inset: clamp(28px, .96vw, 36px);
+    --workspace-header-space: 20px;
+  }
+  html[data-page] body.portal-layout :is(.ws-start h1, .ws-student-title) { font-size: clamp(38px, 1.3vw, 50px) !important; }
+  html[data-page] body.portal-layout :is(.bw-masar-item, .bw-masar-link) { min-height: var(--bw-tv-control); font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout :is(.bw-masar-item, .bw-masar-link) > span:first-of-type { font-size: inherit; white-space: normal; }
+  html[data-page] body.portal-layout :is(.ws-account, .studio-header-actions, .company-topbar) :is(.company-account-name, .studio-account-name, #portalAccountName) { font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout .company-topbar:not([hidden]) :is(.company-breadcrumb, .company-account > span) { font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout .bw-chat-dock, html[data-page] body.portal-layout .bw-chat { inset-inline-end: 32px; inset-block-end: 32px; }
+  html[data-page] body.portal-layout .bw-chat-launch { min-height: var(--bw-tv-control); font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout .bw-chat { width: min(610px, calc(100% - 64px)); height: min(900px, calc(100dvh - 64px)); font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout .bw-chat :is(.bw-chat-header h2, .bw-chat-bubble, .bw-chat-starters button, .bw-chat-welcome > p) { font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout #bw-chat .bw-chat-form textarea { font-size: var(--bw-tv-text); }
+  html[data-page] body.portal-layout .bw-chat-icon-btn { min-width: 48px; min-height: 48px; }
+
+  html[data-page^="database-reference"] { --control: 58px; }
+  html[data-page^="database-reference"] body { font-size: clamp(17px, .52vw, 20px); }
+  html[data-page^="database-reference"] :is(.site-header, #workspace, .site-footer) { max-width: clamp(1760px, 62.5vw, 2400px); }
+  html[data-page^="database-reference"] h1 { font-size: clamp(48px, 1.5vw, 58px); }
+  html[data-page^="database-reference"] .diagram-viewport { height: clamp(700px, 52vh, 1150px); }
+  html[data-page^="database-reference"] .tabs button { min-height: 62px; }
+  html[data-page^="database-reference"] :is(.legend span, .engine, .filters label, .diagram-options, .selection-note, .table-detail table, .table-record summary strong) { font-size: clamp(15px, .47vw, 18px); }
+}

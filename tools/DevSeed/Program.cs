@@ -350,7 +350,8 @@ async Task<int> StartTrainingAsync(BridgewayDbContext db, string? email, int ver
         Must("College admin assigns the academic supervisor", await Use<AccountManagementService, Outcome<bool>>(m => m.AssignSupervisorAsync(collegeAdmin, profile.StudentId, supervisorProfile)));
     var answers = Enumerable.Repeat("I built a small REST API for a university club and want to learn how a production team works.", questions).ToList();
     var app = Must("Student applies to Backend Engineering", await Use<ApplicationService, Outcome<ApplicationView>>(a => a.ApplyAsync(student.UserId, new ApplyRequest(listing.ListingId, answers))));
-    Must("Company accepts the application", await Use<ApplicationService, Outcome<ApplicationView>>(a => a.DecideAsync(companyAdmin, app.ApplicationId, new DecideRequest("Accepted", null))));
+    Must("Company sends the offer", await Use<ApplicationService, Outcome<ApplicationView>>(a => a.DecideAsync(companyAdmin, app.ApplicationId, new DecideRequest("Offered", null))));
+    Must("Student accepts the offer", await Use<ApplicationService, Outcome<ApplicationView>>(a => a.RespondToOfferAsync(student.UserId, app.ApplicationId, new("Accepted"))));
     var placementId = Must("College activates the placement", await Use<TrainingService, Outcome<PlacementView>>(t => t.ActivateAsync(collegeAdmin, app.ApplicationId))).PlacementId;
 
     Task<Outcome<PlacementView>> T(Func<TrainingService, Task<Outcome<PlacementView>>> f) => Use(f);

@@ -143,7 +143,14 @@ public static class BridgewayClerkExtensions
                     var db = context.HttpContext.RequestServices.GetRequiredService<BridgewayDbContext>();
                     var clerkAccounts = context.HttpContext.RequestServices.GetRequiredService<ClerkAccounts>();
                     var account = await db.UserAccounts.AsNoTracking()
-                        .SingleOrDefaultAsync(a => a.ExternalAuthSubject == subject && a.Status == "Active", context.HttpContext.RequestAborted);
+                        .SingleOrDefaultAsync(a => a.ExternalAuthSubject == subject, context.HttpContext.RequestAborted);
+                    if (account is { Status: not "Active" })
+                    {
+                        if (account.Status == "Suspended")
+                            context.HttpContext.Items[Pages.NotFoundModel.StateKey] = "/account-suspended";
+                        context.Fail("Bridgeway account unavailable.");
+                        return;
+                    }
                     // First session after someone accepted a Bridgeway invitation: link the new Clerk user to its account.
                     account ??= await ClerkInvitationLink.TryLinkAsync(db, clerkAccounts, subject,
                         context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(ClerkInvitationLink)),
@@ -170,17 +177,14 @@ public static class BridgewayClerkExtensions
                 },
                 OnChallenge = context =>
                 {
-                    if (!context.Request.Path.StartsWithSegments("/api"))
-                    {
-                        context.HandleResponse();
-                        context.Response.Redirect(SignInRoutes.Login);
-                    }
+                    if (context.AuthenticateFailure is SecurityTokenExpiredException)
+                        context.HttpContext.Items[Pages.NotFoundModel.StateKey] = "/session-expired";
+                    if (SignInRoutes.Suspended(context.HttpContext)) context.HandleResponse();
                     return Task.CompletedTask;
                 },
                 OnForbidden = context =>
                 {
-                    if (!context.Request.Path.StartsWithSegments("/api"))
-                        context.Response.Redirect(SignInRoutes.Login);
+                    SignInRoutes.HandleForbidden(context.HttpContext);
                     return Task.CompletedTask;
                 }
             };

@@ -26,11 +26,14 @@
     let data = null;
     try { data = await response.json(); } catch { /* an empty or non-JSON reply is handled below */ }
     if (response.ok) return data;
+    if (response.status === 403 && response.headers.get('X-Bridgeway-Account') === 'suspended') {
+      window.location.replace('/account-suspended');
+    }
     if (response.status === 401) {
-      window.location.href = '/Account/Login';
+      window.location.replace('/session-expired');
       throw apiError('forbidden', 'Your session ended. Sign in again.', undefined, 401);
     }
-    throw apiError(data?.code || 'invalid', data?.message || 'Something went wrong. Try again.', data?.details, response.status);
+    throw apiError(data?.code || 'invalid', data?.message || data?.title || 'Something went wrong. Try again.', data?.details, response.status);
   }
 
   function pdfUpload(file) {

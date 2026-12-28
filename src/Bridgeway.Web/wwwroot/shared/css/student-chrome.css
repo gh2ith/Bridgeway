@@ -67,6 +67,13 @@
  .student-shared-navigation .studio-account-menu { max-width:calc(100vw - 32px);box-sizing:border-box; }
 }
 
+/* Preserve an accessible name for the profile account control without crowding the small-screen header. */
+@media(max-width:420px) {
+  body#page-student-profile .studio-account-name {
+    position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+  }
+}
+
 /* Enough room for student labels without taking excessive workspace width. */
 @media (min-width:1081px) {
   .student-shared-navigation .bw-sidebar-rail.is-open { width:240px; }
@@ -87,4 +94,25 @@
   body.student-shared-navigation .bw-sidebar-rail:not(.is-open) :is(.bw-masar-item,.bw-masar-link) { justify-content:center;padding:10px 0;gap:0; }
   body.student-shared-navigation .bw-sidebar-rail:not(.is-open) .bw-sidebar-pin { display:none; }
   body.student-shared-navigation .bw-masar-toggle { width:44px;height:44px;min-height:44px;border-radius:9px; }
+}
+
+/* Use the same wide rail for the student header, workspace and standalone sections. */
+@media (min-width:1600px) {
+  body.student-shared-navigation.portal-layout .bw-main-content > :is(.bw-dashboard-workspace,.bw-tab-panel,.student-pf) {
+    width:100%;
+    max-width:var(--bw-wide-content,1600px)!important;
+    margin-inline:auto!important;
+  }
+  body#page-student-dashboard.student-shared-navigation.portal-layout.is-ticket-page #portalMain > .ws-student-start.studio-top {
+    margin-inline:auto!important;
+  }
+}
+
+@media (min-width:2560px) {
+  body.student-shared-navigation {
+    --student-wide-label:clamp(16px,.52vw,20px);
+    --student-wide-text:clamp(18px,.6vw,23px);
+    --student-wide-heading:clamp(24px,.85vw,32px);
+    --student-wide-control:clamp(48px,1.46vw,56px);
+  }
 }

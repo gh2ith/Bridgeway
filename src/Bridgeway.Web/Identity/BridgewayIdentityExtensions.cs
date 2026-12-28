@@ -42,7 +42,6 @@ public static class BridgewayIdentityExtensions
         services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/Account/Login";
-            options.AccessDeniedPath = "/Account/Login";
             options.Cookie.Name = "Bridgeway.Session";
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;
@@ -50,17 +49,16 @@ public static class BridgewayIdentityExtensions
             options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
             options.SlidingExpiration = true;
-            // The JSON API answers 401 or 403 instead of redirecting to the sign-in page.
+            // Browser requests get the shared status page. API responses stay bodyless.
             options.Events.OnRedirectToLogin = context =>
             {
-                if (context.Request.Path.StartsWithSegments("/api")) context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                else context.Response.Redirect(context.RedirectUri);
+                if (!SignInRoutes.Suspended(context.HttpContext))
+                    context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 return Task.CompletedTask;
             };
             options.Events.OnRedirectToAccessDenied = context =>
             {
-                if (context.Request.Path.StartsWithSegments("/api")) context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                else context.Response.Redirect(context.RedirectUri);
+                SignInRoutes.HandleForbidden(context.HttpContext);
                 return Task.CompletedTask;
             };
         });

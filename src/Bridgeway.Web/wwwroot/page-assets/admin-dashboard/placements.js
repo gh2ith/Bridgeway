@@ -25,7 +25,7 @@
     const filter = select('Placement status', [['', 'All statuses'], ['Active', 'Active training'], ['Completed', 'Completed'], ['Left', 'Ended early']], '');
     const controls = A(E('div', null, 'placements-toolbar'), search.wrap, filter.wrap);
     const pending = E('div', null, 'placements-table-wrap');
-    root.append(E('p', 'Activate training after company acceptance and manage your college’s placements.', 'placements-intro'),
+    root.append(E('p', 'Activate training after students accept their offers and manage your college’s placements.', 'placements-intro'),
       A(C.section('Awaiting training activation'), pending),
       summary, A(E('section', null, 'placements-panel'), controls, listState, table));
 
@@ -398,10 +398,12 @@
     }
 
     function mountProgram() {
+      const maxWeeks = Number(program.dataset.maxWeeks) || 52;
+      const maxWeeklyHours = Number(program.dataset.maxWeeklyHours) || 168;
       const hours = field('Required training hours', '', 'number');
       const weeks = field('Minimum training weeks', '', 'number');
       const maximum = field('Maximum hours per week (optional)', '', 'number');
-      for (const [control, max, required] of [[hours, 8736, true], [weeks, 52, true], [maximum, 168, false]]) {
+      for (const [control, max, required] of [[hours, maxWeeks * maxWeeklyHours, true], [weeks, maxWeeks, true], [maximum, maxWeeklyHours, false]]) {
         control.input.min = 1;
         control.input.max = max;
         control.input.step = 1;
@@ -450,12 +452,17 @@
       form.addEventListener('submit', async event => {
         event.preventDefault();
         if (fields.disabled || !rowVersion) return;
-        fields.disabled = true;
+        const requiredHours = hours.input.valueAsNumber;
+        const weeklyLimit = maximum.input.value === '' ? null : maximum.input.valueAsNumber;
         error.textContent = '';
+        if (weeklyLimit !== null && requiredHours > maxWeeks * weeklyLimit) {
+          error.textContent = `A ${weeklyLimit} h weekly limit allows at most ${maxWeeks * weeklyLimit} hours across ${maxWeeks} weeks. Lower the required hours or raise the weekly limit.`;
+          return;
+        }
+        fields.disabled = true;
         try {
           const record = await api.put(programPath, {
-            rowVersion, requiredHours: hours.input.valueAsNumber, minimumWeeks: weeks.input.valueAsNumber,
-            maximumWeeklyHours: maximum.input.value === '' ? null : maximum.input.valueAsNumber
+            rowVersion, requiredHours, minimumWeeks: weeks.input.valueAsNumber, maximumWeeklyHours: weeklyLimit
           });
           display(record, false);
           say('Training requirements saved.');

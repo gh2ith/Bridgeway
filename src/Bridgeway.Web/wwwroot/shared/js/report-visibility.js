@@ -28,7 +28,8 @@
     policy.input.required = true;
     const save = E('button', 'Apply visibility', 'cycle-button is-primary');
     save.type = 'submit';
-    const message = E('p', 'Current setting unavailable. Choose the policy to apply.', 'cycle-muted');
+    save.disabled = policy.input.disabled = true;
+    const message = E('p', 'Loading the current setting.', 'cycle-muted');
     message.setAttribute('role', 'status');
     const error = E('p', '', 'cycle-form-error');
     error.setAttribute('role', 'alert');
@@ -38,15 +39,22 @@
     api.get('/api/supervisor/report-visibility').then(current => {
       policy.input.value = current.restricted ? 'restricted' : 'visible';
       message.textContent = current.restricted ? 'Report details are currently hidden from students.' : 'Weekly reports are currently visible to students.';
-    }).catch(() => {});
+    }).catch(() => {
+      message.textContent = 'Current setting unavailable. Choose the policy to apply.';
+    }).finally(() => {
+      save.disabled = policy.input.disabled = false;
+      window.BridgewayUX?.remember(form);
+    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
-      if (save.disabled) return;
+      if (save.disabled || !policy.input.value) return;
       const restricted = policy.input.value === 'restricted';
       save.disabled = policy.input.disabled = true;
       error.textContent = '';
+      let saved = false;
       try {
         await api.put('/api/supervisor/report-visibility', {restricted});
+        saved = true;
         message.textContent = restricted
           ? 'Company feedback, objective results, review notes, and weekly report statuses are hidden.'
           : 'Weekly reports are visible to students.';
@@ -54,6 +62,7 @@
         error.textContent = failure.message;
       } finally {
         save.disabled = policy.input.disabled = false;
+        if (saved) window.BridgewayUX?.remember(form);
       }
     });
   }

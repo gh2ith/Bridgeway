@@ -51,7 +51,7 @@
     let applicationsByListing = new Map();
     let loadingListings = false;
     let applicationRequest = 0;
-    let withdrawing = false;
+    let changingApplication = false;
     const applicationFor = listing => applicationsByListing.get(listing.listingId);
     const discovery = window.BridgewayOpportunityDeck(scene, {
       C,
@@ -72,7 +72,7 @@
     function apply(listing, detailsDialog) {
       const form = E('form', null, 'cycle-form');
       form.append(E('p', `${listing.title} at ${listing.companyName}`),
-        E('p', 'The company makes the hiring decision. Your application starts as pending.', 'cycle-muted'));
+        E('p', 'If the company sends an offer, you can accept or decline it in Applications.', 'cycle-muted'));
       const inputs = listing.questions.map(question => {
         const answer = field(question, '', 'textarea');
         answer.input.required = true;
@@ -130,6 +130,12 @@
       });
     }
 
+    let pendingMatchRefresh = false;
+    window.addEventListener('bridgeway:matching-changed', () => {
+      if (loadingListings) pendingMatchRefresh = true;
+      else loadListings();
+    });
+
     async function loadListings() {
       if (loadingListings) return;
       loadingListings = true;
@@ -147,6 +153,10 @@
         listingRetry.hidden = false;
       } finally {
         loadingListings = false;
+        if (pendingMatchRefresh) {
+          pendingMatchRefresh = false;
+          loadListings();
+        }
       }
     }
 
@@ -161,15 +171,16 @@
       if (!scene.hidden) discovery.render(listings);
 
       const pending = applicationRecords.filter(record => record.status === 'Pending').length;
+      const offered = applicationRecords.filter(record => record.status === 'Offered').length;
       const accepted = applicationRecords.filter(record => record.status === 'Accepted').length;
-      document.getElementById('kpiApplicationsSent').textContent = String(pending + accepted);
-      document.getElementById('kpiApplicationsSummary').textContent = `${pending} pending`;
+      document.getElementById('kpiApplicationsSent').textContent = String(pending + offered + accepted);
+      document.getElementById('kpiApplicationsSummary').textContent = `${pending} pending · ${offered} ${offered === 1 ? "offer" : "offers"}`;
       records.hidden = false;
       records.replaceChildren();
 
       for (const record of applicationRecords) {
         const item = E('article', null, 'studio-application');
-        const positive = ['Accepted', 'Placed'].includes(record.status);
+        const positive = ['Offered', 'Accepted', 'Placed'].includes(record.status);
         const mark = E('span', '', `studio-application-mark${positive ? ' is-good' : ''}`);
         const date = Date.parse(record.submittedAt);
         const applied = Number.isFinite(date) ? `Applied ${new Intl.DateTimeFormat('en-GB', {
@@ -177,13 +188,22 @@
         }).format(date)}` : 'Application date unavailable';
         const info = A(E('div'), E('h2', record.listingTitle), E('p', record.companyName), E('small', applied));
         if (record.status === 'Accepted') {
-          info.append(E('p', 'The company accepted your application. Training starts when your college activates the placement.', 'cycle-muted'));
+          info.append(E('p', 'You accepted this offer. Training starts when your college activates the placement.', 'cycle-muted'));
         }
         if (record.closedReason) info.append(E('p', record.closedReason, 'cycle-muted'));
 
         const actions = A(E('div', null, 'studio-application-actions'), status(record.status));
+        if (record.status === 'Offered') {
+          info.append(E('p', `${record.schedule.length} weeks · ${record.totalHours} hours`, 'cycle-muted'));
+          for (const decision of ['Accepted', 'Declined']) {
+            const accept = decision === 'Accepted';
+            const button = B(accept ? 'Accept offer' : 'Decline offer', () => respond(record, button, decision), accept);
+            button.dataset.confirmation = 'custom';
+            actions.append(button);
+          }
+        }
         if (record.status === 'Pending') {
-          const button = B('Withdraw application', () => withdraw(record, button));
+          const button = B('Withdraw application', () => respond(record, button, 'Withdrawn'));
           button.dataset.confirmation = 'custom';
           actions.append(button);
         }
@@ -230,22 +250,35 @@
       renderApplications();
     }
 
-    async function withdraw(record, button) {
-      if (withdrawing) return;
-      withdrawing = true;
+    async function respond(record, button, decision) {
+      if (changingApplication) return;
+      changingApplication = true;
       try {
+        const withdraw = decision === 'Withdrawn';
+        const accept = decision === 'Accepted';
+        const role = `${record.listingTitle} at ${record.companyName}`;
+        const action = withdraw ? 'Withdraw application' : accept ? 'Accept offer' : 'Decline offer';
         const confirmed = await window.BridgewayUX.confirmAction({
-          title: 'Withdraw application?',
-          message: `Withdraw your pending application for ${record.listingTitle} at ${record.companyName}?`,
-          action: 'Withdraw application'
+          title: `${action}?`,
+          message: withdraw ? `Withdraw your pending application for ${role}?`
+            : accept ? `Accept ${role}? This will close all your other pending applications and offers.`
+            : `Decline ${role}? Your other applications and offers will stay open.`,
+          action
         });
         if (!confirmed) return;
         button.disabled = true;
         applicationError.textContent = '';
         applicationNotice.textContent = '';
-        await api.put(`${applicationsUrl}/${encodeURIComponent(record.applicationId)}/withdraw`);
-        updateApplication({ ...record, status: 'Withdrawn' });
-        applicationNotice.textContent = 'Application withdrawn.';
+        const url = `${applicationsUrl}/${encodeURIComponent(record.applicationId)}`;
+        if (withdraw) await api.put(`${url}/withdraw`);
+        else await api.put(`${url}/offer`, { decision });
+        if (accept) {
+          applicationRecords = applicationRecords.map(item => ['Pending', 'Offered'].includes(item.status)
+            ? { ...item, status: 'Closed', closedReason: 'You accepted another internship.' } : item);
+        }
+        updateApplication({ ...record, status: decision });
+        applicationNotice.textContent = withdraw ? 'Application withdrawn.' : accept
+          ? 'Offer accepted. Your other open applications and offers are closed.' : 'Offer declined.';
         applicationHeading.focus();
         await loadApplications();
       } catch (failure) {
@@ -255,7 +288,7 @@
           await loadApplications();
         }
       } finally {
-        withdrawing = false;
+        changingApplication = false;
         button.disabled = false;
       }
     }

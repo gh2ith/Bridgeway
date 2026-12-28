@@ -78,6 +78,31 @@ namespace Bridgeway.Web.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Bridgeway.Web.Data.Model.AiDailyUsage", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Failures")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("MeteredRequests")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Requests")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("Tokens")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Day");
+
+                    b.ToTable("AiDailyUsage", "core");
+                });
+
             modelBuilder.Entity("Bridgeway.Web.Data.Model.Application", b =>
                 {
                     b.Property<Guid>("ApplicationId")
@@ -214,7 +239,7 @@ namespace Bridgeway.Web.Data.Migrations
 
                             t.HasCheckConstraint("CK_Application_SkillsJson", "ISJSON([SkillsJson], ARRAY)=1");
 
-                            t.HasCheckConstraint("CK_Application_Status", "[Status] IN (N'Pending', N'Accepted', N'Placed', N'Rejected', N'Withdrawn', N'Closed')");
+                            t.HasCheckConstraint("CK_Application_Status", "[Status] IN (N'Pending', N'Offered', N'Declined', N'Accepted', N'Placed', N'Rejected', N'Withdrawn', N'Closed')");
                         });
                 });
 
@@ -838,6 +863,36 @@ namespace Bridgeway.Web.Data.Migrations
 
                             t.HasCheckConstraint("CK_Evaluation_Version", "[VersionNumber]>0");
                         });
+                });
+
+            modelBuilder.Entity("Bridgeway.Web.Data.Model.FailedChange", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Operation")
+                        .IsRequired()
+                        .HasMaxLength(240)
+                        .HasColumnType("nvarchar(240)");
+
+                    b.Property<Guid?>("RecordId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FailedChange", "core");
                 });
 
             modelBuilder.Entity("Bridgeway.Web.Data.Model.FileAsset", b =>

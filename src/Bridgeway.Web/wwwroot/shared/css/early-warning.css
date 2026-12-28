@@ -1,0 +1,46 @@
+#metrics { margin-top:28px }
+[data-level="High priority"] { --tone:#aa3441; --tint:#fff0f1 }
+[data-level="Needs attention"] { --tone:#905008; --tint:#fff3dc }
+[data-level="Monitor"] { --tone:#126a57; --tint:#e5f7f0 }
+.dot { display:inline-block; margin-right:8px; width:9px; height:9px; border-radius:50%; background:var(--tone) }
+.date,small,.headings { font-size:13px; color:#526987 }
+small { display:block; margin-top:3px }
+.guide { margin:16px 0 26px; font-size:14px }
+.guide summary { color:#2058bf; font-weight:600 }
+summary { cursor:pointer }
+.filters label:first-child { flex:2 }
+input { width:100%; padding:10px 14px; min-height:44px; font:inherit; border:1px solid #c9d5e6; border-radius:9px; margin-top:6px; display:block }
+.list { margin-top:16px; border:1px solid #dbe4ef; border-radius:16px; background:white; overflow:clip }
+.columns { display:grid; grid-template-columns:1.4fr 1fr 1fr 154px 76px 14px; align-items:center; gap:14px; padding:18px 22px; overflow-wrap:anywhere }
+.headings { font-weight:600; background:#eff4fa; padding-block:12px }
+.record { border-top:1px solid #e1e8f1 }
+.record summary { list-style:none }
+.record summary::-webkit-details-marker { display:none }
+.record summary::after { content:""; width:8px; height:8px; border:solid #50647f; border-width:0 2px 2px 0; transform:rotate(45deg) }
+.record[open] summary::after { transform:rotate(225deg) }
+.record[open] summary,.record summary:hover { background:#f7faff }
+.badge { justify-self:start; background:var(--tint); color:var(--tone); border-radius:20px; padding:5px 12px; font-size:13px; font-weight:650 }
+.score { color:var(--tone); font-weight:700; font-size:19px }
+.score small { display:inline; font-weight:400 }
+.review { display:grid; grid-template-columns:2fr 3fr; gap:32px; padding:22px; border-top:1px dashed #dbe4ef }
+h3 { margin:0; font-size:16px }
+dl { display:grid; grid-template-columns:1fr auto; gap:8px; color:#50647f }
+dd { margin:0; color:#142843; font-weight:700 }
+ul { padding-left:19px }
+li { margin-bottom:6px }
+[data-advice] { background:#2058cf; color:white; border:0; font-weight:600 }
+.advice:not(:empty) { padding:16px; border-radius:12px; margin-top:14px; background:#eff5ff; white-space:pre-line; overflow-wrap:anywhere }
+:focus-visible { outline:3px solid #3266d6; outline-offset:-3px }
+@media(max-width:900px) {
+  .headings { display:none }
+  .record summary { grid-template-columns:minmax(0,1fr) auto; padding:16px; gap:10px }
+  .record summary::after { display:none }
+  .record summary > :nth-child(2) { grid-area:2/1; color:#526987 }
+  .record summary > :nth-child(3) { grid-area:3/1/4/3 }
+  .score { grid-area:2/2; justify-self:end }
+  .review { grid-template-columns:1fr; gap:8px; padding:16px }
+  .badge { padding:4px 8px; font-size:12px }
+  .filters label:first-child { flex-basis:100% }
+  .record summary::before { content:"View details +"; grid-area:4/1/5/3; color:#2058bf; font-weight:600 }
+  .record[open] summary::before { content:"Hide details −" }
+}

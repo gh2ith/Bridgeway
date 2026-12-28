@@ -6,8 +6,7 @@ namespace Bridgeway.Web.Api;
 
 /// <summary>
 /// Phase 9 API: the student's profile and CV selection, the company profile, the college's training program, and each
-/// person's own preferences and unseen-activity markers. A CV records only a file name, type and size. Nothing here
-/// produces a match score or claims that any notification was sent.
+/// person's own preferences and unseen-activity markers. CV term fingerprints are private to the student.
 /// </summary>
 public static class ProfileEndpoints
 {
@@ -20,7 +19,9 @@ public static class ProfileEndpoints
         api.MapPut("/profile", (HttpContext http, ProfileService profiles, UpdateStudentProfileRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await profiles.UpdateStudentProfileAsync(a, body, ct))));
         api.MapPut("/profile/cv", (HttpContext http, ProfileService profiles, CvInput body, CancellationToken ct) =>
-            Act(http, async a => ApiResults.From(await profiles.SelectCvAsync(a, body, ct))));
+            Act(http, async a => ApiResults.From(await profiles.SelectCvAsync(a, body, ct))))
+            .WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(7 * 1024 * 1024))
+            .RequireRateLimiting(RequestLimits.Upload).WithRequestTimeout(RequestLimits.Upload);
         api.MapDelete("/profile/cv", (HttpContext http, ProfileService profiles, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await profiles.ClearCvAsync(a, ct))));
 

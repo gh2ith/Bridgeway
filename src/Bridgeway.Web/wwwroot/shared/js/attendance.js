@@ -694,7 +694,12 @@ document.addEventListener('DOMContentLoaded', () => {
   function drawStudent() {
     const placement = placements.find(item => item.status === 'Active');
     const date = today();
-    const record = recordsByPlacement.get(placement?.placementId)?.find(item => item.trainingDate === date);
+    const records = placements.flatMap(item => recordsByPlacement.get(item.placementId))
+      .sort((a, b) => b.trainingDate.localeCompare(a.trainingDate));
+    // Keep today's recorded attendance visible after the placement ends. QR actions still require an active placement.
+    const record = placement
+      ? recordsByPlacement.get(placement.placementId)?.find(item => item.trainingDate === date)
+      : records.find(item => item.trainingDate === date);
     const summary = A(E('section', null, 'attendance-today'), E('h3', `Today · ${date}`),
       E('strong', describe(record), 'attendance-today-status'));
     const times = E('dl', null, 'attendance-times');
@@ -716,8 +721,6 @@ document.addEventListener('DOMContentLoaded', () => {
       view.append(A(E('div', null, 'attendance-methods'), personal, shared));
     }
 
-    const records = placements.flatMap(item => recordsByPlacement.get(item.placementId))
-      .sort((a, b) => b.trainingDate.localeCompare(a.trainingDate));
     view.append(E('h3', 'Attendance history', 'attendance-history-heading'));
     if (!records.length) {
       view.append(E('p', 'No attendance has been recorded yet.', 'attendance-empty'));

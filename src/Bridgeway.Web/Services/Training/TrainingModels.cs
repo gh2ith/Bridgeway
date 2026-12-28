@@ -52,6 +52,11 @@ public sealed record EndRequestView(Guid RequestId, string RequesterRole, string
     string? SupervisorNote, string? SupervisorName, DateTime? SupervisorNoteAt, string? DecidedByName, string? DecisionNote, DateTime? DecidedAt,
     bool CanCancel, bool CanNote, bool CanDecide);
 
+/// <summary>Read-only placement history for the platform student register. Excludes reports, reasons and files.</summary>
+public sealed record PlacementHistoryItem(
+    string CompanyName, string RoleTitle, string Status, DateOnly StartDate, DateOnly? EndDate,
+    string? EndType, int RequiredHours, int VerifiedHours);
+
 public sealed record PlacementSummary(
     Guid PlacementId, Guid StudentId, string StudentName, string CompanyName, string RoleTitle, string Status, DateOnly StartDate,
     int RequiredHours, int VerifiedHours, int VerifiedWeeks, int TotalWeeks, bool OpenEndRequest = false);

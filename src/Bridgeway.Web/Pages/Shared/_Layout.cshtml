@@ -6,6 +6,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script defer src="~/page-assets/not-found/recovery.js" asp-append-version="true"></script>
     <title>@Model.Definition.Title</title>
     <link rel="icon" type="image/svg+xml" href="~/assets/bridgeway-support-cap.svg" />
     <meta name="request-verification-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
@@ -23,6 +24,7 @@
     }
     @await RenderSectionAsync("Head", required: false)
     <link rel="stylesheet" href="~/shared/css/chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/shared/css/wide-display.css" asp-append-version="true" />
     <script defer src="~/shared/js/chat.js" asp-append-version="true"></script>
 </head>
 <body id="@Model.Definition.BodyId" class="@Model.Definition.BodyClass" data-portal-role="@Model.PortalRole">
