@@ -21,6 +21,8 @@ public static class AttendanceEndpoints
 
         var api = app.MapGroup("/api").RequireAuthorization(PortalPolicies.SignedIn).AddEndpointFilter<AntiforgeryFilter>();
 
+        api.MapGet("/attendance/students", (HttpContext http, AttendanceService attendance, CancellationToken ct) =>
+            Act(http, async a => ApiResults.From(await attendance.AssignedStudentsAsync(a, ct))));
         api.MapPost("/attendance/codes", (HttpContext http, AttendanceService attendance, IssueCodeRequest body, CancellationToken ct) =>
             Act(http, async a => ApiResults.From(await attendance.IssueAsync(a, body, ct))));
         api.MapPost("/attendance/my-code", (HttpContext http, AttendanceService attendance, OwnCodeRequest body, CancellationToken ct) =>

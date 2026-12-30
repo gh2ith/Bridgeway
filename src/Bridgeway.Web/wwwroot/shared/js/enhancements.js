@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const heading=main.querySelector('.bw-page-header,.company-page-heading');
   if(heading) {
    document.body.classList.add('portal-compact');heading.classList.add('portal-compact-heading');
-   const identities={student:['Al-Balqa Applied University','Student workspace'],supervisor:['Al-Balqa Applied University','Software Engineering · Supervisor workspace'],company:['Tech Corp Inc.','Company workspace'],admin:['Al-Balqa Applied University','College administration'],platform_admin:['Bridgeway','Platform administration']};
+   const identities={student:['Al-Balqa Applied University','Student workspace'],supervisor:['Al-Balqa Applied University','Software Engineering · Supervisor workspace'],company:['Tech Corp Inc.','Company workspace'],admin:['Al-Balqa Applied University','Coordinator'],platform_admin:['Bridgeway','Platform administration']};
    const identity=document.createElement('div');identity.className='portal-workspace-identity';
    const [organization,workspace]=identities[role]||['Bridgeway','Workspace'];
    for(const [tag,text] of [['strong',organization],['span',workspace]]){const node=document.createElement(tag);node.textContent=text;identity.append(node);}
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   'tab-courses':['Courses','Build your career skills.'],
   'tab-roster':['My students','Review your assigned students and their internship progress.'],
   'tab-reports':['Weekly reports','Review submitted work, verify training hours, and share feedback.'],
-  'tab-endorsement':['Evaluations','Review the company evaluation, add your academic assessment, and forward it to the college administrator.'],
+  'tab-endorsement':['Evaluations','Review the company evaluation, add your academic assessment, and forward it to the coordinator.'],
   'tab-progress-monitor':['Progress monitor','Track tasks, submissions, verified hours, and report reviews.'],
   'tab-completion':['Completion review','Review both evaluations and training requirements before issuing a certificate.'],
   'tab-overview':['College overview','Manage students, supervisors, and placements for your college.'],

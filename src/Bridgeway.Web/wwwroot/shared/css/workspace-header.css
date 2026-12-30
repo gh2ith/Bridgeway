@@ -103,7 +103,7 @@ body.portal-layout.is-ticket-page .support-hub[data-view=conversation] { max-wid
 [data-theme="dark"] body.platform-rework :is(.bw-tag-btn.is-active, .bw-tag-btn:hover, .bw-btn-mini:hover, .bw-sidebar-cta-btn, .portal-issue-submit) { color: #fff; background: #2563eb; border-color: #2563eb; }
 [data-theme="dark"] body.platform-rework #internshipEditor .ie-btn.primary { color: #fff; background: #2563eb; border-color: #2563eb; }
 [data-theme="dark"] body.platform-rework #internshipEditor .ie-btn.primary:hover:not(:disabled) { color: #fff; background: #1d4ed8; border-color: #1d4ed8; }
-[data-theme="dark"] body.platform-rework .opportunity-view-toggle button:last-child[aria-pressed=true] { background: #2563eb !important; color: #fff !important; }
+[data-theme="dark"] body.platform-rework .opportunity-view-toggle button[aria-pressed=true] { background: #2563eb !important; color: #fff !important; }
 
 /* Segmented switches (Hours / Reports): the selected option is filled and labelled in the action colour. */
 body.platform-rework :is(.insight-switch, .cycle-segmented) button[aria-pressed="true"],

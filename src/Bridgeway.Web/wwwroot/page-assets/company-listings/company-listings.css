@@ -124,9 +124,11 @@
 }
 
 #page-company-listings .company-post-card-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  container: listing-facts / inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 10px;
   margin: auto 0 0;
   padding-top: 16px;
   border-top: 1px solid var(--product-line);
@@ -135,6 +137,7 @@
 #page-company-listings .company-post-card-facts dt {
   color: var(--bw-text-muted);
   font-size: 12px;
+  white-space: nowrap;
   font-weight: 400;
   line-height: 1.4;
 }
@@ -332,8 +335,12 @@
   }
   #page-company-listings .listing-filter { flex: 0 0 auto; }
   #page-company-listings .company-publications > .cycle-publications { padding: 14px 16px 18px; }
-  #page-company-listings .company-post-card-facts { grid-template-columns: 1fr; gap: 8px; }
-  #page-company-listings .company-post-card-facts > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #page-company-listings .company-post-card-facts > div { flex-basis: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  #page-company-listings .company-post-card-facts dd { margin: 0; }
+}
+
+@container listing-facts (max-width: 269px) {
+  #page-company-listings .company-post-card-facts > div { flex-basis: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   #page-company-listings .company-post-card-facts dd { margin: 0; }
 }
 
@@ -359,6 +366,8 @@
     font-size: var(--company-wide-meta) !important;
   }
   #page-company-listings .listing-filter { min-height: var(--company-wide-control); }
+  #page-company-listings .company-post-card .company-post-card-facts dt { font-size: clamp(12px, 4.3cqi, var(--company-wide-meta)); }
+  #page-company-listings .company-post-card .company-post-card-facts dd { font-size: clamp(14px, 5cqi, var(--company-wide-copy)); }
   #page-company-listings .company-post-card-heading .publication-menu > summary {
     width: var(--company-wide-control);
     height: var(--company-wide-control);

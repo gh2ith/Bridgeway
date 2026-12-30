@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Bridgeway.Web.Services.Learning;
+using Bridgeway.Web.Services.Applications;
 using Bridgeway.Web.Data;
 using Bridgeway.Web.Data.Model;
 using Bridgeway.Web.Services.Accounts;
@@ -121,12 +123,36 @@ public sealed class ListingService(BridgewayDbContext db)
         };
         if (!allowed) return Outcome<ListingView>.Fail(AccountFailure.Invalid, $"A listing that is {listing.Status} cannot be set to {body.Decision}.");
 
+        var newlyPublished = listing.Status == "Pending review" && body.Decision == "Published";
         listing.Status = body.Decision;
         listing.DecidedBy = actorId; listing.DecidedAt = DateTime.UtcNow; listing.DecisionReason = body.Decision == "Published" ? null : reason;
         listing.UpdatedAt = DateTime.UtcNow;
         db.Histories.Add(Entry(actorId, listingId, body.Decision, reason, new { revision = listing.ContentRevision }));
         await db.NotifyAdmins("CompanyAdmin", listing.CompanyId, "tab-posts", $"Listing {listing.Status.ToLowerInvariant()}", listing.Title, ct);
-        return await SaveAsync(listingId, null, ct);
+        if (!newlyPublished) return await SaveAsync(listingId, null, ct);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var saved = await SaveAsync(listingId, null, ct);
+        if (!saved.Succeeded) return saved;
+        var buyers = StudentPlus.Active(db).Select(o => o.BuyerId);
+        var recipients = await (from s in db.Students
+                                join c in db.Organizations on s.CollegeId equals c.OrganizationId
+                                join target in db.ListingColleges on s.CollegeId equals target.CollegeId
+                                where target.ListingId == listingId && buyers.Contains(s.UserId)
+                                select new { s.UserId, s.StudentId, College = c }).AsNoTracking().ToListAsync(ct);
+        foreach (var recipient in recipients)
+        {
+            if (ApplicationService.Eligibility(recipient.College, saved.Value!) != null) continue;
+            // Use the same scoped catalog and weights as Opportunities, including college pauses.
+            var catalog = await ListForCollegeAsync(recipient.UserId, recipient.College.OrganizationId, ct);
+            var match = catalog.Value?.FirstOrDefault(r => r.ListingId == listingId);
+            if (match?.MatchPercent >= StudentPlus.AlertThreshold)
+                await db.NotifyStudent(recipient.StudentId, "tab-opportunities", $"New internship · {match.MatchPercent}% match",
+                    $"{match.Title} at {match.CompanyName}", ct);
+        }
+        await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
+        return saved;
     }
 
     // ---- colleges and students ----
@@ -187,7 +213,7 @@ public sealed class ListingService(BridgewayDbContext db)
                         && f.StorageProvider == InternshipMatcher.Provider && f.RemovedAt == null)
                     .Select(f => f.Content).SingleOrDefaultAsync(ct);
                 views = InternshipMatcher.Rank(views, JsonSerializer.Deserialize<string[]>(profile.SkillsJson) ?? [],
-                    profile.CvFileId, terms);
+                    profile.CvFileId, terms, await StudentPlus.Active(db).AnyAsync(o => o.BuyerId == actorId, ct));
             }
         }
         return Outcome<IReadOnlyList<ListingView>>.Ok(views);

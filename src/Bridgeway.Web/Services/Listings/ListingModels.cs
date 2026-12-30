@@ -37,4 +37,4 @@ public sealed record ListingView(
     int TotalHours, string Status, string? DecisionReason, DateTime? DecidedAt, int ContentRevision,
     DateTime CreatedAt, DateTime UpdatedAt, string RowVersion,
     bool? PausedForCollege,
-    IReadOnlyList<ListingCollegeView>? Colleges, int? MatchPercent = null);
+    IReadOnlyList<ListingCollegeView>? Colleges, int? MatchPercent = null, bool MatchLocked = false, IReadOnlyList<string>? MissingSkills = null);

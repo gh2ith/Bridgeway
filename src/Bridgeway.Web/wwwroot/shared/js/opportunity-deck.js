@@ -1,6 +1,26 @@
 /* Student opportunities: searchable list and optional tactile flip-card deck. */
 (() => {
   'use strict';
+  // Each field has its own icon and colour, in the list and on the flip cards.
+  const FIELDS = {
+    software: ['code-slash', '#1d52ce'], cloud: ['cloud', '#086c72'], cybersecurity: ['shield-lock', '#6b35c9'],
+    data: ['bar-chart', '#0b7048'], mobile: ['phone', '#a8430c'], other: ['briefcase', '#475a78']
+  };
+  const fieldOf = listing => FIELDS[listing.category] || FIELDS.other;
+  /* Whole days until the last day to apply; null when there is no deadline. */
+  function daysLeft(listing) {
+    const [year, month, day] = String(listing.applicationDeadline || '').slice(0, 10).split('-').map(Number);
+    if (!year || !month || !day) return null;
+    const now = new Date();
+    return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  }
+  const closesSoon = listing => {const days = daysLeft(listing);return days !== null && days >= 0 && days <= 7;};
+  function fieldIcon(listing) {
+    const icon = document.createElement('i');
+    icon.className = 'bi bi-' + fieldOf(listing)[0];
+    icon.setAttribute('aria-hidden', 'true');
+    return icon;
+  }
   window.BridgewayOpportunityDeck = (host, {C, applicationFor, applyAction, loadListing}) => {
     const {E, A, B} = C;
     host.className = 'opportunity-listings';
@@ -61,13 +81,18 @@
     const deckHint = E('p', 'Select the card to flip it. Use the arrows to browse.', 'gallery-hint');
     const announcement = E('p', '', 'gallery-announcement');announcement.setAttribute('role', 'status');announcement.setAttribute('aria-live', 'polite');
     deck.append(deckHeading, stage, deckControls, deckHint, announcement);deck.hidden = true;
-    const matchNote = E('p', '', 'opportunity-match-note');
     const hasMatch = role => Number.isInteger(role.matchPercent);
     const matchLabel = role => role.matchPercent + '% match';
     function showMatch(parent, role) {
+      if (role.matchLocked) {
+        const unlock = window.BridgewayPlus.link('Score hidden', 'match-hidden');
+        const lock = E('i', null, 'bi bi-lock');lock.setAttribute('aria-hidden', 'true');unlock.prepend(lock);
+        unlock.setAttribute('aria-label', `Match score hidden for ${role.title}. See Student Plus`);
+        parent.append(unlock);
+      }
       if (hasMatch(role)) parent.append(E('span', matchLabel(role), 'opportunity-match'));
     }
-    catalog.append(tools, summary, matchNote, grid, deck, empty, more);host.append(catalog);
+    catalog.append(tools, summary, grid, deck, empty, more);host.append(catalog);
     let allRoles = [], visible = 12, deckRoles = [], deckCards = [], deckIndex = 0;
     let currentView = (() => {try{return localStorage.getItem('bridgeway:opportunity-view') === 'deck' ? 'deck' : 'list';}catch{return 'list';}})();
     const date = value => value && Number.isFinite(Date.parse(value)) ? C.date(value) : 'Not specified';
@@ -107,15 +132,15 @@
     }
     function makeDeckCard(listing, index) {
       const node = E('article', null, 'gallery-card');node.setAttribute('role', 'button');node.setAttribute('aria-label', `Opportunity ${listing.title}. ${hasMatch(listing) ? matchLabel(listing) + '. ' : ''}Select this card to view it.`);node.dataset.family = listing.category;
-      node.style.setProperty('--card-color', listing.category === 'cloud' ? '#086c72' : '#2052c4');
+      node.style.setProperty('--card-color', fieldOf(listing)[1]);
       const inner = E('div', null, 'gallery-card-inner'), front = E('div', null, 'gallery-card-front'), back = E('div', null, 'gallery-card-back');
       const companyName = listing.companyName, mark = E('span', companyName.split(' ').map(value => value[0]).slice(0, 2).join(''), 'gallery-company-mark');
       const header = A(E('header'), mark, E('span', companyName));
       const application = applicationFor(listing);
       if(application)header.append(E('span', applicationLabel(application), 'gallery-card-application'));
       front.append(header);
-      const art = E('div', null, 'gallery-art');art.setAttribute('aria-hidden', 'true');for(let n = 0; n < 4; n += 1)art.append(E('span'));art.append(E('i', null, listing.category === 'cloud' ? 'bi bi-cloud' : 'bi bi-code-slash'));
-      front.append(art, E('p', [listing.categoryLabel || listing.category, hasMatch(listing) && matchLabel(listing)].filter(Boolean).join(' · '), 'gallery-family'), E('h2', listing.title), E('p', locationFor(listing), 'gallery-location'));
+      const art = E('div', null, 'gallery-art');art.setAttribute('aria-hidden', 'true');for(let n = 0; n < 4; n += 1)art.append(E('span'));art.append(fieldIcon(listing));
+      front.append(art, E('p', [listing.categoryLabel || listing.category, listing.matchLocked ? 'Score hidden' : hasMatch(listing) && matchLabel(listing)].filter(Boolean).join(' · '), 'gallery-family'), E('h2', listing.title), E('p', locationFor(listing), 'gallery-location'));
       const tags = E('div', null, 'gallery-tags');listing.skills.slice(0, 3).forEach(skill => tags.append(E('span', skill)));front.append(tags, A(E('footer'), E('span', date(listing.applicationDeadline)), E('span', `${listing.capacity} ${Number(listing.capacity) === 1 ? 'place' : 'places'}`, 'role-seat-count')));
       back.append(E('h2', 'Weekly training plan'), E('small', `${listing.schedule.length} weeks · ${listing.totalHours} hours`));
       const weeks = E('ol');listing.schedule.forEach(week => weeks.append(E('li', `${week.title} · ${week.allocatedHours} h`)));back.append(weeks);back.setAttribute('aria-hidden', 'true');inner.append(front, back);node.append(inner);
@@ -142,7 +167,7 @@
       const dialog = C.dialog('Internship details', body);
       try {
         const listing = await loadListing(summary.listingId);
-        if (dialog.open) renderDetails(body, {...listing, matchPercent: summary.matchPercent}, dialog);
+        if (dialog.open) renderDetails(body, {...listing, matchPercent: summary.matchPercent, matchLocked: summary.matchLocked, missingSkills: summary.missingSkills}, dialog);
       } catch (failure) {
         feedback.textContent = failure.message;
       }
@@ -157,6 +182,17 @@
       body.append(facts, A(E('section', null, 'gallery-description'), E('h3', 'About this internship'), E('p', listing.description || 'Contact the company for more information.')));
       const skills = E('div', null, 'studio-skills');listing.skills.forEach(skill => skills.append(E('span', skill)));
       if(skills.childElementCount)body.append(A(E('section'), E('h3', 'Skills and requirements'), skills));
+      if (listing.missingSkills && listing.skills.length) {
+        body.append(A(E('section', null, 'opportunity-gap'), E('h4', 'Skill gap analysis'),
+          E('p', listing.missingSkills.length
+            ? 'Not found in your saved skills or CV: ' + listing.missingSkills.join(', ')
+            : 'All listed skills were found in your profile or CV.')));
+      }
+      else if (listing.skills.length && (listing.matchLocked || hasMatch(listing))) {
+        body.append(A(E('section', null, 'opportunity-gap'), E('h4', 'Are you missing any of these skills?'),
+          E('p', 'Student Plus checks this internship’s listed skills against your CV and profile.'),
+          window.BridgewayPlus.link('See what Plus adds')));
+      }
       if(listing.prerequisites?.length) {
         const requirements = E('ul');listing.prerequisites.forEach(text => requirements.append(E('li', text)));
         body.append(A(E('section'), E('h3', 'Prerequisites'), requirements));
@@ -184,26 +220,37 @@
       grid.replaceChildren();
       filtered.slice(0, visible).forEach(listing => {
         const card = E('article', null, 'role-catalog-card');
+        card.style.setProperty('--field', fieldOf(listing)[1]);
         const application = applicationFor(listing);
         const heading = E('div', null, 'opportunity-card-heading');
         const identity = A(E('div'), E('h2', listing.title, 'opportunity-title'), E('p', listing.companyName, 'role-catalog-company'));
         showMatch(identity, listing);
-        heading.append(identity);
+        const tile = E('span', null, 'opportunity-field');tile.title = listing.categoryLabel || listing.category;tile.append(fieldIcon(listing));
+        heading.append(tile, identity);
         if(application){
           const state = E('span', applicationLabel(application), 'opportunity-card-status');
           if(['Accepted','Placed'].includes(application.status))state.classList.add('is-positive');
           heading.append(state);
         }
         const meta = E('div', null, 'role-catalog-meta');
-        [['geo-alt', locationFor(listing)], ['people', `${listing.capacity} ${Number(listing.capacity) === 1 ? 'place' : 'places'}`], ['calendar-event', listing.applicationDeadline ? `Apply by ${date(listing.applicationDeadline)}` : 'Deadline not specified']].forEach(([name, text]) => {
+        const days = daysLeft(listing), soon = closesSoon(listing);
+        const deadline = soon ? days === 0 ? 'Closes today' : days === 1 ? 'Closes tomorrow' : `Closes in ${days} days`
+          : listing.applicationDeadline ? `Apply by ${date(listing.applicationDeadline)}` : 'Deadline not specified';
+        [['geo-alt', locationFor(listing)], ['people', `${listing.capacity} ${Number(listing.capacity) === 1 ? 'place' : 'places'}`], [soon ? 'alarm' : 'calendar-event', deadline]].forEach(([name, text]) => {
           const item = E('span', text), icon = E('i', null, 'bi bi-' + name);icon.setAttribute('aria-hidden', 'true');item.prepend(icon);meta.append(item);
         });
+        if (soon) meta.lastChild.className = 'is-closing';
         card.append(heading, meta, E('p', listing.description || 'View the internship details for requirements and application information.', 'role-catalog-description'));
         const skills = E('div', null, 'studio-skills');skills.setAttribute('aria-label', 'Skills');listing.skills.slice(0, 4).forEach(skill => skills.append(E('span', skill)));
         const open = B('View internship', () => openRole(listing));
         open.className = 'opportunity-card-action';
         open.setAttribute('aria-label', `View ${listing.title} at ${listing.companyName}`);
         card.append(A(E('footer'), skills, open));grid.append(card);
+        // The whole card opens the internship; the button stays the keyboard and screen reader control.
+        card.addEventListener('click', event => {
+          if (event.target.closest('button, a') || String(getSelection())) return;
+          open.focus({preventScroll:true});open.click();
+        });
       });
       renderDeck(filtered);
       const noun = filtered.length === 1 ? 'opportunity' : 'opportunities';
@@ -232,6 +279,7 @@
       control.value = values.has(selected) ? selected : '';
     }
     return {
+      openRole,
       render(items) {
         allRoles = [...items];
         const canMatch = allRoles.some(hasMatch);
@@ -239,10 +287,7 @@
         if (!canMatch && sort.value === 'match') sort.value = 'title';
         if (canMatch && matchOption.disabled) sort.value = 'match';
         matchOption.disabled = !canMatch;
-        matchNote.hidden = allRoles.length === 0;
-        matchNote.textContent = canMatch
-          ? 'Match percentages estimate role fit using your saved skills and any indexed CV. They don’t predict acceptance.'
-          : 'Add skills or select a readable CV in your profile to get personalized matches.';
+        window.BridgewayPlus.update(allRoles, openRole);
         setOptions(company, new Map(allRoles.map(listing => [listing.companyId, listing.companyName])));
         setOptions(category, new Map(allRoles.map(listing => [listing.category, listing.categoryLabel || listing.category])));
         renderCatalog();

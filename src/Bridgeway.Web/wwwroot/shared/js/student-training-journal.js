@@ -3,7 +3,8 @@
   'use strict';
 
   const placementsUrl = '/api/placements';
-  const weekLabels = { Draft: 'Planned', Submitted: 'In review', Revision: 'Revision requested', Verified: 'Verified' };
+  const weekLabels = { Draft: 'In progress', Submitted: 'In review', Revision: 'Revision requested', Verified: 'Verified' };
+  const weekIcons = { Draft: 'circle', Submitted: 'clock', Revision: 'arrow-counterclockwise', Verified: 'check-lg' };
   const checklistLabels = {
     allWeeksVerified: 'All weekly reports verified',
     requiredHoursMet: 'Required training hours verified',
@@ -17,7 +18,7 @@
     dateStyle: 'medium', timeZone: 'UTC'
   }).format(new Date(value));
 
-  function mount(root, { E, A, B, field, dialog }) {
+  function mount(root, { E, A, B, field, dialog }, unappliedOpportunities) {
     const api = window.BridgewayApi;
     const icon = name => {
       const glyph = E('i', null, 'bi bi-' + name);
@@ -43,6 +44,8 @@
 
     let placement, loading = false, submitting = false, loadedList = false, openTaskId;
     let selectedWeek = Number(new URLSearchParams(location.search).get('trainingWeek'));
+    const unapplied = 'unapplied';
+    let hasActive = false;
     picker.addEventListener('change', () => {
       selectedWeek = 0;
       loadPlacement(picker.value);
@@ -61,17 +64,23 @@
       try {
         const records = await api.get(placementsUrl);
         const active = records.find(record => record.status === 'Active');
+        hasActive = Boolean(active);
+        const browsing = picker.value === unapplied && records.length > 0;
         const choice = records.find(record => record.placementId === picker.value) ?? active ?? records[0];
         picker.replaceChildren(...records.map(record => {
           const option = E('option', `${record.roleTitle} · ${record.companyName} · ${record.status} · ${date(record.startDate)}`);
           option.value = record.placementId;
           return option;
         }));
-        placementField.hidden = records.length < 2;
+        if (records.length) picker.append(Object.assign(E('option', 'Not applied yet · New opportunities'), { value: unapplied }));
+        placementField.hidden = !records.length;
         updateMetrics(choice);
         if (!loadedList && active && !location.hash) window.switchTab(root.id);
         loadedList = true;
-        if (choice) {
+        if (browsing) {
+          picker.value = unapplied;
+          showUnapplied();
+        } else if (choice) {
           await loadDetail(choice.placementId);
         } else {
           placement = null;
@@ -84,6 +93,29 @@
         displayLoadError(error);
       } finally {
         loading = picker.disabled = false;
+      }
+    }
+
+    // This is a browsing view, never a placement ID or a change to the student's record.
+    async function showUnapplied() {
+      placement = null;
+      updateMetrics(null);
+      notice.textContent = '';
+      retry.hidden = true;
+      const section = A(E('section', null, 'journal-week'), E('h2', 'Opportunities you haven’t applied to'),
+        muted(hasActive ? 'You can apply while training. A company cannot offer you another placement while your current one is active.'
+          : 'Choose an internship to review its requirements and apply.'));
+      const pending = muted('Loading opportunities…');
+      pending.setAttribute('role', 'status');
+      section.append(pending);
+      info.replaceChildren(section);
+      try {
+        pending.replaceWith(await unappliedOpportunities());
+      } catch (error) {
+        if (info.contains(section)) {
+          pending.remove();
+          displayLoadError(error);
+        }
       }
     }
 
@@ -104,6 +136,7 @@
 
     async function loadPlacement(id) {
       if (loading || submitting) return;
+      if (id === unapplied) return showUnapplied();
       loading = picker.disabled = true;
       notice.textContent = 'Loading placement…';
       retry.hidden = true;
@@ -214,6 +247,7 @@
           href: '/api/training/files/' + encodeURIComponent(file.fileId),
           download: file.fileName
         });
+        link.prepend(icon('download'));
         return A(E('li'), link);
       }));
     }
@@ -223,7 +257,8 @@
       [...task.submissions].reverse().forEach(submission => {
         const entry = E('details');
         entry.open = submission.versionNumber === task.submissions.at(-1).versionNumber;
-        entry.append(E('summary', `Version ${submission.versionNumber} · ${date(submission.submittedAt)} · ${submission.outcome || 'Awaiting company review'}`));
+        entry.append(A(E('summary'), icon('chevron-down'), E('strong', `Version ${submission.versionNumber}`),
+          E('span', date(submission.submittedAt)), E('span', submission.outcome || 'Awaiting company review')));
         if (submission.description) entry.append(E('p', submission.description, 'journal-feedback-content'));
         if (submission.workUrl) {
           const link = E('a', submission.workUrl);
@@ -283,7 +318,7 @@
       showFiles();
       const fields = A(E('fieldset'), description.wrap, workUrl.wrap, pdf.wrap,
         muted('Choose up to five PDFs, up to 1 MB each.'), selectedFiles, submit);
-      form.append(fields, error);
+      form.append(E('h4', task.submissions.length ? 'Submit a revision' : 'Submit your work'), fields, error);
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
@@ -335,7 +370,12 @@
     }
 
     function taskList(week, canSubmit) {
-      const tasks = A(E('section', null, 'weekly-tasks'), A(E('div', null, 'weekly-tasks-title'), E('h3', 'Assigned tasks')));
+      const title = A(E('div', null, 'weekly-tasks-title'), icon('list-check'), E('h3', 'Assigned tasks'));
+      const tasks = A(E('section', null, 'weekly-tasks'), title);
+      if (week.tasks.length) {
+        const done = week.tasks.filter(task => task.submissions.at(-1)?.outcome === 'Completed').length;
+        title.append(E('span', `${done} of ${week.tasks.length} completed`, 'journal-task-count'));
+      }
       if (!week.tasks.length) tasks.append(muted('No tasks assigned for this week.'));
       week.tasks.forEach(task => {
         const entry = E('details', null, 'journal-task');
@@ -344,18 +384,21 @@
         const revision = latest?.outcome === 'Changes requested';
         const editable = canSubmit && (!latest || revision);
         entry.open = drafts.has(task.taskId) || openTaskId === task.taskId || revision;
-        entry.append(A(E('summary'), E('strong', task.title),
-          E('span', latest ? latest.outcome || 'Awaiting company review' : 'Not submitted', 'cycle-status')));
-        if (task.instructions) entry.append(E('p', task.instructions, 'weekly-task-instructions'));
-        if (task.dueDate) entry.append(muted(`Due ${date(task.dueDate)}`));
-        if (task.files.length) entry.append(E('h4', 'Task attachments'), filesList(task.files));
-        if (task.submissions.length) entry.append(E('h4', 'Submission history'), versionHistory(task));
-        if (canSubmit && latest && !latest.outcome) entry.append(muted('You can submit a revision if the company requests changes.'));
+        entry.dataset.stage = !latest ? 'pending' : revision ? 'revision' : latest.outcome ? 'completed' : 'review';
+        const label = A(E('span', null, 'journal-task-label'), E('strong', task.title));
+        if (task.dueDate) label.append(A(E('span', null, 'journal-due'), icon('calendar3'), E('span', `Due ${date(task.dueDate)}`)));
+        const status = latest ? latest.outcome || 'Awaiting company review' : 'Not submitted';
+        const body = E('div', null, 'journal-task-content');
+        entry.append(A(E('summary'), label, E('span', status, 'journal-task-status'), icon('chevron-down')), body);
+        if (task.instructions) body.append(A(E('section'), E('h4', 'Instructions'), E('p', task.instructions, 'weekly-task-instructions')));
+        if (task.files.length) body.append(A(E('section'), E('h4', 'Task attachments'), filesList(task.files)));
+        if (task.submissions.length) body.append(A(E('section'), E('h4', 'Submission history'), versionHistory(task)));
+        if (canSubmit && latest && !latest.outcome) body.append(muted('You can submit a revision if the company requests changes.'));
         if (editable) {
-          entry.append(submissionForm(task));
+          body.append(submissionForm(task));
         } else if (drafts.has(task.taskId)) {
           const draft = drafts.get(task.taskId);
-          entry.append(E('h4', 'Unsent draft'), muted('Submissions are closed. You can still copy your draft.'),
+          body.append(E('h4', 'Unsent draft'), muted('Submissions are closed. You can still copy your draft.'),
             E('p', [draft.description, draft.workUrl].filter(Boolean).join('\n'), 'journal-feedback-content'));
         }
         tasks.append(entry);
@@ -422,17 +465,27 @@
       nav.setAttribute('aria-label', 'Training weeks');
       const workspace = E('div', null, reportsHidden ? 'journal-workspace journal-workspace--plan' : 'journal-workspace');
       info.append(A(E('section', null, 'journal-journey'), A(E('header'), E('h2', 'Your training plan'), weekPicker), nav), workspace);
+      // Locked plans remain readable. Unlocking depends on submission, not verification.
+      function weekLabel(week) {
+        if (!week.unlocked) return 'Locked';
+        if (reportsHidden) return '';
+        return week.status === 'Draft' && record.status !== 'Active' ? 'Planned' : weekLabels[week.status] || week.status;
+      }
       const buttons = weeks.map(week => {
-        const status = weekLabels[week.status] || week.status;
-        const option = E('option', `Week ${week.weekNumber} — ${week.workTitle}`);
+        const status = weekLabel(week);
+        const name = `Week ${week.weekNumber}`;
+        const option = E('option', [name, status, week.workTitle].filter(Boolean).join(' — '));
         option.value = week.weekNumber;
         weekPicker.append(option);
         const button = B('', () => choose(week, true));
         button.className = 'journal-station';
         button.setAttribute('aria-controls', 'journal-week-content');
-        button.append(E('span', `Week ${week.weekNumber}`, 'journal-station-top'), E('strong', week.workTitle));
-        if (!reportsHidden) {
-          button.dataset.state = week.status.toLowerCase();
+        button.title = week.workTitle;
+        button.setAttribute('aria-label', option.textContent);
+        const glyph = !week.unlocked ? 'lock' : reportsHidden ? 'calendar3' : weekIcons[week.status] || 'circle';
+        button.append(icon(glyph), E('strong', name));
+        if (status) {
+          button.dataset.state = week.unlocked ? week.status.toLowerCase() : 'locked';
           button.append(E('small', status));
         }
         nav.append(button);
@@ -461,6 +514,11 @@
         selectedWeek = week.weekNumber;
         weekPicker.value = selectedWeek;
         buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(weeks[index] === week)));
+        const selected = buttons[weeks.indexOf(week)];
+        const rail = nav.getBoundingClientRect();
+        const tile = selected.getBoundingClientRect();
+        if (tile.left < rail.left) nav.scrollLeft += tile.left - rail.left;
+        else if (tile.right > rail.right) nav.scrollLeft += tile.right - rail.right;
         if (updateUrl) {
           const url = new URL(location.href);
           url.searchParams.set('trainingWeek', selectedWeek);
@@ -469,12 +527,11 @@
         const article = E('article', null, 'journal-week');
         article.id = 'journal-week-content';
         const heading = A(E('header', null, 'journal-week-heading'), A(E('div'),
-          E('p', `Week ${week.weekNumber}`, 'journal-week-number'), E('h2', week.workTitle)));
-        if (!reportsHidden) {
-          article.dataset.state = week.status.toLowerCase();
-          heading.append(E('span', weekLabels[week.status] || week.status, 'journal-state'));
-        }
-        article.append(heading, A(E('div', null, 'journal-week-meta'), E('span', `${week.allocatedHours} planned hours`)));
+          A(E('div', null, 'journal-week-meta'), E('span', `Week ${week.weekNumber}`, 'journal-week-number'),
+            A(E('span'), icon('clock'), E('span', `${week.allocatedHours} planned hours`))), E('h2', week.workTitle)));
+        if (!reportsHidden) article.dataset.state = week.status.toLowerCase();
+        if (weekLabel(week)) heading.append(E('span', weekLabel(week), 'journal-state'));
+        article.append(heading);
         if (!week.unlocked) article.append(muted('Task submissions open after the company submits the previous week’s report.'));
         const objectives = A(E('details', null, 'journal-objective-panel'), A(E('summary', null, 'journal-task-heading'), E('h3', 'Week objectives'), icon('chevron-down')));
         const list = E('ol', null, 'journal-objectives');

@@ -5,6 +5,7 @@ using Bridgeway.Web.Data;
 using Bridgeway.Web.Data.Model;
 using Bridgeway.Web.Services.Accounts;
 using Bridgeway.Web.Services.Learning;
+using Bridgeway.Web.Services.Listings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -20,6 +21,7 @@ services.Configure<PayPalOptions>(o => { o.ClientId = "client"; o.ClientSecret =
 services.AddSingleton<PayPalTokenCache>();
 services.AddHttpClient<PayPalClient>(c => c.BaseAddress = PayPalClient.SandboxAddress).ConfigurePrimaryHttpMessageHandler(() => fake).SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 services.AddScoped<CourseCheckoutService>();
+services.AddScoped<ListingService>();
 await using var provider = services.BuildServiceProvider();
 
 async Task<T> With<TService, T>(Func<TService, Task<T>> action) where TService : notnull
@@ -121,6 +123,61 @@ try
 
     var setup = (await With<CourseCheckoutService, Outcome<CheckoutSetup>>(s => s.GetSetupAsync(ana, default))).Value!;
     Check("setup lists only payable courses and the student's own enrollments", setup.Enrolled.Count == 3 && setup.Offers.All(o => o.Amount > 0) && setup.ClientId == "client");
+
+    var plus = setup.Plus;
+    var amount = setup.Offers.Single(o => o.CourseId == plus.Id).Amount;
+    Check("Plus starts inactive at 2.99 JOD", plus.ExpiresAt == null && plus.Price == 2.99m && plus.Days == 30 && amount == 4.22m);
+    Check("Plus rejects a changed amount", ! (await Start(ana, plus.Id, 1m)).Succeeded);
+    var purchase = (await Start(ana, plus.Id, amount)).Value!;
+    fake.Orders[purchase.PayPalOrderId!].Status = "APPROVED";
+    var capture = await Capture(ana, purchase.OrderId!.Value);
+    var plan = (await With<CourseCheckoutService, Outcome<CheckoutSetup>>(s => s.GetSetupAsync(ana, default))).Value!.Plus;
+    Check("Plus expires after 30 days without creating a course enrollment", capture.Succeeded &&
+        plan.ExpiresAt > DateTime.UtcNow.AddDays(30).AddMinutes(-1) && plan.ExpiresAt <= DateTime.UtcNow.AddDays(30) && await Enrolled(plus.Id) == 0);
+    Check("active membership prevents duplicate checkout", State(await Start(ana, plus.Id, amount)) == "enrolled");
+
+    var host = Guid.NewGuid();
+    var platform = Guid.NewGuid();
+    var company = Guid.NewGuid();
+    await Db(async db =>
+    {
+        db.Organizations.Add(new Organization { OrganizationId = host, Kind = "Company", Name = "Test host", ReferenceCode = "HOST", CreatedAt = DateTime.UtcNow });
+        db.UserAccounts.Add(new UserAccount { UserId = platform, Role = "PlatformAdmin", FullName = "Platform", Email = "platform@checks.invalid", CreatedAt = DateTime.UtcNow });
+        db.UserAccounts.Add(new UserAccount { UserId = company, OrganizationId = host, Role = "CompanyAdmin", FullName = "Company", Email = "company@checks.invalid", CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+        db.Partnerships.Add(new Partnership { PartnershipId = Guid.NewGuid(), CompanyId = host, CollegeId = college, CreatedBy = platform, CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow });
+        foreach (var student in await db.Students.ToListAsync()) student.SkillsJson = """["SQL","Git","C#","Testing"]""";
+        return await db.SaveChangesAsync();
+    });
+    async Task Publish(int weeks, string[] skills)
+    {
+        var listing = new ListingContent("Testing", "software", "Software development", "Amman", "Hybrid", "Testing SQL", 3,
+            DateOnly.FromDateTime(DateTime.UtcNow).AddDays(20), skills, [], [],
+            Enumerable.Range(1, weeks).Select(i => new ScheduleWeek(i, $"Testing {i}", 15)).ToList(), [college]);
+        var created = await With<ListingService, Outcome<ListingView>>(s => s.CreateAsync(company, listing));
+        if (!created.Succeeded) throw new Exception(created.Message);
+        var result = await With<ListingService, Outcome<ListingView>>(s => s.ModerateAsync(platform, created.Value!.ListingId, new("Published", null)));
+        if (!result.Succeeded) throw new Exception(result.Message);
+    }
+    Task<Outcome<IReadOnlyList<ListingView>>> Browse(Guid user) =>
+        With<ListingService, Outcome<IReadOnlyList<ListingView>>>(s => s.ListForCollegeAsync(user, college));
+    await Publish(8, ["SQL"]);
+    await Publish(8, ["Git"]);
+    await Publish(7, ["SQL"]);
+    await Publish(8, ["Rust"]);
+    var free = (await Browse(ben)).Value!;
+    var premium = (await Browse(ana)).Value!;
+    Check("only the top three scores are returned to free accounts", free.Count(r => r.MatchPercent.HasValue) == 3 &&
+        free.Single(r => r.MatchLocked).Skills.Contains("Rust") && free.All(r => r.MissingSkills == null));
+    Check("Plus unlocks scores and identifies skill gaps", premium.All(r => r.MatchPercent.HasValue) &&
+        premium.Any(r => r.MissingSkills?.Contains("Rust") == true));
+    Check("alerts exclude unsuitable schedules, weak matches and free accounts",
+        await Db(db => db.Notifications.CountAsync(n => n.TemplateKey == "tab-opportunities" && n.RecipientId == ana)) == 2 &&
+        await Db(db => db.Notifications.CountAsync(n => n.TemplateKey == "tab-opportunities" && n.RecipientId == ben)) == 0);
+    await Db(db => db.PurchaseOrders.Where(o => o.OrderId == purchase.OrderId)
+        .ExecuteUpdateAsync(u => u.SetProperty(o => o.CreatedAt, DateTime.UtcNow.AddDays(-32)).SetProperty(o => o.PaidAt, DateTime.UtcNow.AddDays(-31))));
+    Check("expiry restores the free limit", (await Browse(ana)).Value!.Count(r => r.MatchLocked) == 1);
+    Check("renewal is manual", State(await Start(ana, plus.Id, amount)) == "approve");
 }
 finally
 {

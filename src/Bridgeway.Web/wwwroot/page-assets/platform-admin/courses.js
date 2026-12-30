@@ -57,11 +57,30 @@
     description.setAttribute('aria-label', 'Topic description');
     description.maxLength = 2000;
     description.value = data.description || '';
+    const content = el('textarea');
+    content.placeholder = 'Lesson content and practice exercise (required)';
+    content.setAttribute('aria-label', 'Lesson content');
+    content.required = true;
+    content.maxLength = 20000;
+    content.rows = 6;
+    content.value = data.content || '';
+    const video = el('input');
+    video.type = 'url';
+    video.placeholder = 'YouTube video URL';
+    video.setAttribute('aria-label', 'YouTube video URL');
+    video.maxLength = 500;
+    video.value = data.videoUrl || '';
     const drop = action('Remove', () => {
       if (topics.childElementCount > 1) group.remove();
-      else { title.value = description.value = ''; title.focus(); }
+      else { title.value = description.value = content.value = video.value = ''; title.focus(); }
     });
-    group.append(title, drop, description);
+    function labeled(text, input) {
+      const label = el('label', text);
+      label.append(input);
+      return label;
+    }
+    group.append(labeled('Lesson title', title), drop, labeled('Public summary (optional)', description),
+      labeled('Lesson content', content), labeled('YouTube link', video));
     topics.append(group);
     return title;
   }
@@ -100,14 +119,15 @@
       body.price = body.price === '' ? null : Number(body.price);
       body.revision = course?.revision || 0;
       body.topics = [...topics.children].map(group => ({
-        title: group.querySelector('input').value, description: group.querySelector('textarea').value
+        title: group.querySelector('input').value, description: group.querySelector('textarea').value,
+        content: group.querySelectorAll('textarea')[1].value, videoUrl: group.querySelector('input[type=url]').value
       }));
       return course ? api.put(endpoint + '/' + course.id, body) : api.post(endpoint, body);
     }, 'Course saved.');
   }
   function remove(course) {
     const dialog = find('#removeCourse');
-    find('.delete-message').textContent = '“' + course.title + '” will be removed from both catalogs. Past orders will be kept.';
+    find('.delete-message').textContent = '“' + course.title + '” will be removed from sale. Enrolled students keep access to their lessons.';
     open(dialog, () => api.request('DELETE', endpoint + '/' + course.id + '?revision=' + course.revision), 'Course deleted.');
   }
   root.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => b.closest('dialog').close());

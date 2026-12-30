@@ -122,14 +122,14 @@
     },
     admin: {
       key: 'admin',
-      title: 'College Admin',
-      label: 'University Administrator Email',
+      title: 'Coordinator',
+      label: 'Coordinator Email',
       hint: 'Domain: <code>uni.edu</code> or <code>bau.edu.jo</code>',
       defaultEmail: 'admin@uni.edu',
-      btnText: 'Sign In as Administrator',
-      badgeName: 'College Admin',
-      badgeRole: 'College Administration',
-      badgeInitials: 'UA',
+      btnText: 'Sign In as Coordinator',
+      badgeName: 'Coordinator',
+      badgeRole: 'Coordinator',
+      badgeInitials: 'C',
       badgeSerial: '#ADM-2026-001',
       avatarBg: 'linear-gradient(135deg, #4338CA, #6366F1)'
     }

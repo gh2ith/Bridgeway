@@ -74,7 +74,7 @@
   function user() {
     const meta = document.querySelector('meta[name="bridgeway-user"]');
     if (!meta) return null;
-    return { role: meta.dataset.role || '', organizationId: meta.dataset.organization || '', name: meta.dataset.name || '' };
+    return { role: meta.dataset.role || '', organizationId: meta.dataset.organization || '', name: meta.dataset.name || '', plusUntil: meta.dataset.plusUntil || '' };
   }
 
   window.BridgewayApi = {

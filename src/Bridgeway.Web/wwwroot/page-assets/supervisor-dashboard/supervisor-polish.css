@@ -422,6 +422,9 @@ body#page-supervisor-dashboard #supervisorReportDetail .weekly-review {
   & .supervisor-review-footer {
     position: static;
     display: grid;
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
     margin-top: 28px;

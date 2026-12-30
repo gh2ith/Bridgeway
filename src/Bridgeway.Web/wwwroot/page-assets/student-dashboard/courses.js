@@ -1,4 +1,4 @@
-// Student course catalog and PayPal checkout. Lesson access is not connected yet.
+// Student course catalog, server-authorized lessons and one-time PayPal checkout.
 (() => {
     'use strict';
     const root = document.getElementById('tab-courses');
@@ -30,8 +30,9 @@
         : course.price.toLocaleString('en', { minimumFractionDigits: Number.isInteger(course.price) ? 0 : 2, maximumFractionDigits: 3 }) + ' JOD';
 
     const isEnrolled = course => Boolean(setup?.enrolled.includes(course.id));
+    const readable = course => course.price === 0 || isEnrolled(course) || course.topics.some(topic => topic.content);
     const offerFor = course => setup?.clientId ? setup.offers.find(offer => offer.courseId === course.id) : undefined;
-    const money = amount => amount.toLocaleString('en-US', { style: 'currency', currency: setup.currency }) + ' ' + setup.currency;
+    const money = amount => window.BridgewayCheckout.money(amount, setup.currency);
 
     function cover(course) {
         const template = $('cover-' + course.slug) || $('cover-default');
@@ -40,11 +41,12 @@
         return node;
     }
     function outlineButton(course) {
-        const button = el('button', 'course-open', 'View outline', icon('arrow-right'));
+        const label = readable(course) ? 'Open lessons' : 'View outline';
+        const button = el('button', 'course-open', label, icon('arrow-right'));
         button.type = 'button';
         button.dataset.course = course.id;
         button.setAttribute('aria-haspopup', 'dialog');
-        button.setAttribute('aria-label', 'View outline: ' + course.title);
+        button.setAttribute('aria-label', label + ': ' + course.title);
         return button;
     }
     function card(course, index) {
@@ -61,6 +63,20 @@
                 isEnrolled(course) ? el('span', 'course-enrolled', icon('check-circle-fill'), 'Enrolled')
                     : el('span', course.price === null ? 'course-count' : 'course-price', hasPrices() ? priceText(course) : plural(course.topics.length, 'topic')),
                 outlineButton(course))));
+        const menu = el('details', 'course-menu');
+        const trigger = el('summary', '', icon('three-dots'));
+        trigger.setAttribute('aria-label', 'More options for ' + course.title);
+        const report = el('button', '', icon('flag'), 'Report course');
+        report.type = 'button';
+        report.onclick = () => {
+            menu.open = false;
+            window.BridgewayCycle.reportCourse(course);
+        };
+        menu.append(trigger, report);
+        menu.addEventListener('keydown', event => {
+            if (event.key === 'Escape') { menu.open = false; trigger.focus(); }
+        });
+        node.append(menu);
         node.style.setProperty('--i', Math.min(index, 8));
         return node;
     }
@@ -95,6 +111,7 @@
             setup = checkout;
             compare.hidden = catalog.length < 2;
             note.textContent = !catalog.length ? 'The catalog is empty right now.'
+                : catalog.some(readable) ? 'Open your lessons or explore other courses.'
                 : catalog.some(offerFor) ? 'Explore what each course covers and enroll with PayPal or a card.'
                 : hasPrices() ? 'Explore what each course covers. Enrollment is currently closed.'
                 : 'Explore what each course covers. Pricing and enrollment are not yet available.';
@@ -150,50 +167,20 @@
         });
     }
 
-    // Payment. The server sets the amount, takes the payment and records the enrollment; this only opens PayPal.
-    let sdk = null;
-    function loadPayPal() {
-        sdk ??= new Promise((resolve, reject) => {
-            const script = document.createElement('script');
-            script.src = 'https://www.paypal.com/sdk/js?' + new URLSearchParams({
-                'client-id': setup.clientId, currency: setup.currency, intent: 'capture', components: 'buttons',
-                'disable-funding': 'credit,paylater,venmo' // Leaves PayPal and the debit or credit card form.
-            });
-            script.addEventListener('load', () => window.paypal?.Buttons ? resolve(window.paypal) : reject(new Error('PayPal did not load.')));
-            script.addEventListener('error', () => { script.remove(); reject(new Error('PayPal did not load.')); });
-            document.head.append(script);
-        }).catch(error => { sdk = null; throw error; });
-        return sdk;
-    }
+    // Payment runs in the shared checkout; this shows its messages and the result.
     const showing = course => outlineDialog.open && outlineDialog.dataset.course === course.id;
     function say(course, text) { if (showing(course)) $('courseStatus').textContent = text; }
-    function payAction(course, label, action) {
+    function paid(course, step) {
+        if (!isEnrolled(course)) setup.enrolled.push(course.id);
+        grid.replaceChildren(...catalog.map(card));
+        load();
+        opener = grid.querySelector('[data-course="' + course.id + '"]');
         if (!showing(course)) return;
-        const button = el('button', '', label);
-        button.type = 'button';
-        button.addEventListener('click', action);
-        $('coursePay').replaceChildren(button);
-    }
-    function settled(course, step) {
-        if (step.state === 'enrolled') {
-            if (!isEnrolled(course)) setup.enrolled.push(course.id);
-            grid.replaceChildren(...catalog.map(card));
-            opener = grid.querySelector('[data-course="' + course.id + '"]');
-            if (showing(course)) {
-                if (step.orderId) showSuccess(course, step);
-                else {
-                    showOutlineView(course);
-                    $('courseTitle').focus({ preventScroll: true });
-                }
-            }
-            return;
+        if (step.orderId) showSuccess(course, step);
+        else {
+            showOutlineView(course);
+            $('courseTitle').focus({ preventScroll: true });
         }
-        say(course, 'PayPal is still processing this payment. You will be enrolled when it clears.');
-        payAction(course, 'Check payment', async () => {
-            say(course, 'Checking the payment…');
-            try { settled(course, await window.BridgewayApi.post('/api/course-checkout/' + step.orderId + '/capture')); }
-            catch (error) { say(course, error.message); }
-        });
     }
     let paymentView = 0;
     const termsFor = offer => 'You pay ' + money(offer.amount) + ' through PayPal. One-time payment.';
@@ -206,15 +193,16 @@
         $('coursePayment').hidden = name !== 'payment';
         $('courseSuccess').hidden = name !== 'success';
         $('courseToOutline').hidden = name !== 'payment';
+        $('courseStart').hidden = true;
         $('courseEnroll').hidden = !outline || !offer;
         $('courseBack').hidden = name === 'payment' || Boolean(offer);
         outlineDialog.querySelector('.course-detail').scrollTop = 0;
         return paymentView;
     }
     function showOutlineView(course) {
-        const offer = isEnrolled(course) ? undefined : offerFor(course);
+        const offer = readable(course) ? undefined : offerFor(course);
         setView('outline', offer);
-        $('courseStatus').textContent = isEnrolled(course) ? 'You are enrolled. Lessons are not open yet.'
+        $('courseStatus').textContent = readable(course) ? (course.price === 0 ? 'Free access' : 'Enrolled')
             : !setup ? 'Payment options did not load. Reload the page to try again.'
             : offer ? termsFor(offer) : 'Enrollment is closed';
     }
@@ -223,63 +211,24 @@
         $('courseSuccessText').textContent = 'You are now enrolled in ' + course.title + '.';
         $('courseSuccessAmount').textContent = money(step.amount);
         $('courseSuccessOrder').textContent = step.orderId.slice(0, 8).toUpperCase();
-        $('courseStatus').textContent = 'Lessons are not open yet.';
+        $('courseStatus').textContent = 'Your lessons are ready.';
+        $('courseStart').hidden = false;
         $('courseSuccessTitle').focus({ preventScroll: true });
     }
-    async function showPayment(course, notice) {
+    function showPayment(course, notice) {
         const offer = offerFor(course);
         if (!offer) return showOutlineView(course);
         const view = setView('payment', offer);
-        const pay = $('coursePay');
-        const terms = termsFor(offer);
-        if (!notice) {
-            say(course, 'Loading PayPal…');
-            $('coursePaymentTitle').focus({ preventScroll: true });
-        }
-        let paypal;
-        try { paypal = await loadPayPal(); }
-        catch {
-            if (view !== paymentView) return;
-            say(course, 'PayPal did not load. Check your connection.');
-            payAction(course, 'Try again', () => showPayment(course));
-            return;
-        }
-        if (view !== paymentView || !showing(course)) return;
-        say(course, notice || terms);
-        let orderId = null;
-        let reason = null; // PayPal wraps errors, so keep the readable one.
-        let early = null;
-        try {
-            await paypal.Buttons({
-                style: { layout: 'vertical', color: 'gold', shape: 'rect', height: 46 },
-                async createOrder() {
-                    reason = early = null;
-                    say(course, terms);
-                    try {
-                        const step = await window.BridgewayApi.post('/api/course-checkout', { courseId: course.id, amount: offer.amount });
-                        orderId = step.orderId;
-                        if (step.state === 'approve') return step.payPalOrderId;
-                        early = step; // An earlier payment was found, so there is nothing new to approve.
-                    } catch (error) { reason = error.message; }
-                    throw new Error('checkout-stopped');
-                },
-                async onApprove() {
-                    say(course, 'Confirming your payment…');
-                    try { settled(course, await window.BridgewayApi.post('/api/course-checkout/' + orderId + '/capture')); }
-                    catch (error) {
-                        // A filled card form still points at the old order, so offer fresh buttons.
-                        if (showing(course) && view === paymentView) showPayment(course, error.message);
-                    }
-                },
-                onCancel() { say(course, 'Payment cancelled. You were not charged.'); },
-                onError() {
-                    if (early) settled(course, early);
-                    else say(course, reason || 'PayPal could not finish. Try again; an earlier payment is checked first.');
-                }
-            }).render(pay);
-        } catch {
-            if (view === paymentView) say(course, 'The PayPal button did not load. Close this course and open it again.');
-        }
+        if (!notice) $('coursePaymentTitle').focus({ preventScroll: true });
+        return window.BridgewayCheckout.pay({
+            setup, id: course.id, amount: offer.amount, terms: termsFor(offer), notice, mount: $('coursePay'),
+            pendingText: 'PayPal is still processing this payment. You will be enrolled when it clears.',
+            say: text => say(course, text),
+            isOpen: () => showing(course),
+            isCurrent: () => view === paymentView && showing(course),
+            onPaid: step => paid(course, step),
+            restart: message => showPayment(course, message)
+        });
     }
 
     let opener = null;
@@ -291,12 +240,28 @@
         morph(source, () => {
             if (compareDialog.open) compareDialog.close();
             stage.replaceChildren(cover(course));
-            $('courseKicker').textContent = course.category + ' · ' + plural(course.topics.length, 'topic');
+            $('courseKicker').textContent = course.category + ' · ' + plural(course.topics.length, 'lesson');
+            $('courseOutlineTitle').textContent = readable(course) ? 'Lessons' : 'Course outline';
             $('courseTitle').textContent = course.title;
             $('courseDescription').textContent = course.description;
             price.textContent = priceText(course);
-            $('courseSteps').replaceChildren(...course.topics.map(topic =>
-                el('li', '', el('strong', '', topic.title), topic.description ? el('p', '', topic.description) : null)));
+            $('courseSteps').replaceChildren(...course.topics.map((topic, index) => {
+                const item = el('li', '', el('strong', '', topic.title));
+                if (topic.description) item.append(el('p', '', topic.description));
+                if (readable(course) && topic.content) {
+                    const lesson = el('details', 'course-lesson', el('summary', '', 'Read lesson'), el('p', '', topic.content));
+                    lesson.open = index === 0;
+                    if (topic.videoUrl) {
+                        const video = el('a', '', icon('youtube'), ' Watch on YouTube ', icon('box-arrow-up-right'));
+                        video.href = topic.videoUrl;
+                        video.target = '_blank';
+                        video.rel = 'noopener noreferrer';
+                        lesson.append(video);
+                    }
+                    item.append(lesson);
+                }
+                return item;
+            }));
             outlineDialog.dataset.course = course.id;
             outlineDialog.dataset.cover = stage.firstElementChild.dataset.cover;
             if (!outlineDialog.open) outlineDialog.showModal();
@@ -309,6 +274,7 @@
     function closeOutline() {
         if (!outlineDialog.open) return;
         const target = cardCover(outlineDialog.dataset.course);
+        if (target) opener = target.closest('.course-card').querySelector('button[data-course]');
         morph($('courseStage').firstElementChild, () => outlineDialog.close(), () => target);
     }
     function showCompare() {
@@ -325,7 +291,19 @@
     }
 
     compare.addEventListener('click', () => { opener = compare; showCompare(); });
+    $('courseStart').onclick = async () => {
+        const id = outlineDialog.dataset.course;
+        await load();
+        const course = catalog.find(item => item.id === id);
+        if (!outlineDialog.open || outlineDialog.dataset.course !== id) return;
+        if (course?.topics.some(topic => topic.content)) showOutline(course, null);
+        else $('courseStatus').textContent = 'Lessons could not be refreshed. Try again.';
+    };
+    document.addEventListener('click', event => {
+        grid.querySelectorAll('.course-menu[open]').forEach(menu => { if (!menu.contains(event.target)) menu.open = false; });
+    });
     root.addEventListener('click', event => {
+        if (event.target.closest('.course-menu')) return;
         // The whole card is a pointer target; its button is the keyboard and screen reader control.
         const button = event.target.closest('button[data-course]') || event.target.closest('.course-card')?.querySelector('button[data-course]');
         if (!event.target.closest('button') && String(getSelection())) return;

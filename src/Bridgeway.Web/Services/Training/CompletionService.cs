@@ -158,7 +158,7 @@ public sealed class CompletionService(BridgewayDbContext db)
         [
             Printed("Company", facts.Evaluation!),
             Printed("Supervisor", facts.Assessment!),
-            new("College", actor.FullName, Title(actor.JobTitle, "College administrator", college.Name), now, SignatureImage.DataUrl(signature))
+            new("College", actor.FullName, Title(actor.JobTitle, "Coordinator", college.Name), now, SignatureImage.DataUrl(signature))
         ];
         var certificateId = Guid.NewGuid();
         var serial = "BW-" + certificateId;

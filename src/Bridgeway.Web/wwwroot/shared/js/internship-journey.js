@@ -51,14 +51,14 @@
     const s=C.student(id),h=placement(id),company=currentCompanyEvaluation(id);
     if(!canAssessAcademic(id))throw new Error('This evaluation is not available for academic assessment.');
     if(criteria.length!==3||criteria.some(item=>!['Meets requirements','Needs follow-up'].includes(item.result))||!notes.trim()||notes.length>3000)throw new Error('Complete all academic criteria and add your assessment (up to 3,000 characters).');
-    const old=C.state.academicEvaluations[id];C.state.academicEvaluations[id]={criteria:structuredClone(criteria),notes:notes.trim(),placement:h.id,companyDate:company.date,supervisor:s.supervisor,at:new Date().toISOString(),status:'Sent to college admin'};
-    try{save('Academic evaluation forwarded to college admin');}catch(e){if(old)C.state.academicEvaluations[id]=old;else delete C.state.academicEvaluations[id];throw e;}
+    const old=C.state.academicEvaluations[id];C.state.academicEvaluations[id]={criteria:structuredClone(criteria),notes:notes.trim(),placement:h.id,companyDate:company.date,supervisor:s.supervisor,at:new Date().toISOString(),status:'Sent to coordinator'};
+    try{save('Academic evaluation forwarded to coordinator');}catch(e){if(old)C.state.academicEvaluations[id]=old;else delete C.state.academicEvaluations[id];throw e;}
   }
   function approve(id,confirmed){
     const s=C.student(id),h=placement(id);
     if(C.identity()!==`admin:${s?.college}`||!confirmed||certificate(id)||!checklist(id).every(([,ok])=>ok)||!reviewablePlacement(id))throw new Error('Complete every review requirement before issuing the certificate.');
     const before={...h},oldStage=s.stage;
-    const record={id:`BW-${crypto.randomUUID().slice(0,8).toUpperCase()}`,placement:h.id,student:id,name:s.name,studentId:s.studentId,company:C.org(h.company),college:C.org(s.college),role:h.role,start:h.start,end:h.end||localDate(),hours:C.hours(id),approvedBy:'College administrator',issued:new Date().toISOString()};
+    const record={id:`BW-${crypto.randomUUID().slice(0,8).toUpperCase()}`,placement:h.id,student:id,name:s.name,studentId:s.studentId,company:C.org(h.company),college:C.org(s.college),role:h.role,start:h.start,end:h.end||localDate(),hours:C.hours(id),approvedBy:'Coordinator',issued:new Date().toISOString()};
     C.state.certificates[id]=record;h.status='Completed';h.end=record.end;h.verifiedHours=record.hours;h.reason='College completion review approved';s.stage='Completed';
     try{save('Completion approved; certificate available to student');}catch(e){delete C.state.certificates[id];Object.assign(h,before);s.stage=oldStage;throw e;}return record;
   }
@@ -87,7 +87,7 @@
   }
 
   function academicPanel(id){
-    const s=C.student(id),panel=section('Academic assessment','Read the company evaluation, add your academic assessment, then forward it to the college administrator.'),e=currentCompanyEvaluation(id);
+    const s=C.student(id),panel=section('Academic assessment','Read the company evaluation, add your academic assessment, then forward it to the coordinator.'),e=currentCompanyEvaluation(id);
     panel.append(studentContext(id),evaluationProgress(id));
     if(!e){panel.append(E('p','Waiting for the host company’s final evaluation.','cycle-muted'));return panel;}
     const companyReference=E('details',null,'portal-company-evaluation');companyReference.append(A(E('summary'),E('span','Read company evaluation'),E('span',`${e.scores.reduce((sum,score)=>sum+score,0)} / 40`)),C.evaluation(id));panel.append(companyReference);const existing=academic(id);
@@ -99,7 +99,7 @@
     const form=E('form',null,'cycle-form'),criteria=['Learning outcomes and reflection','Academic engagement and professionalism','Training evidence and readiness for completion'].map((name,i)=>({name,control:select(name,[['','Select an outcome'],'Meets requirements','Needs follow-up'],existing?.criteria[i]?.result||'')}));
     criteria.forEach(({control})=>{control.input.required=true;form.append(control.wrap);});
     const notes=field('Academic assessment',existing?.notes||'','textarea');notes.input.required=true;notes.input.maxLength=3000;
-    const error=E('p','','weekly-task-error');error.setAttribute('role','alert');const submit=E('button',existing?'Update and forward assessment':'Forward to college admin','cycle-button is-primary');submit.type='submit';form.append(notes.wrap,error,submit);
+    const error=E('p','','weekly-task-error');error.setAttribute('role','alert');const submit=E('button',existing?'Update and forward assessment':'Forward to coordinator','cycle-button is-primary');submit.type='submit';form.append(notes.wrap,error,submit);
     form.addEventListener('submit',ev=>{ev.preventDefault();try{sendAcademic(id,criteria.map(({name,control})=>({name,result:control.input.value})),notes.input.value);panel.replaceWith(academicPanel(id));}catch(e){error.textContent=e.message;}});panel.append(form);return panel;
   }
   function completionPanel(id){
@@ -125,7 +125,7 @@
     x.textAlign='center';x.fillStyle='#17365d';
     function line(text,y,size=28,weight='400',max=1340){x.font=`${weight} ${size}px Arial`;while(x.measureText(text).width>max&&size>16){size--;x.font=`${weight} ${size}px Arial`;}x.fillText(text,800,y,max);}
     line('BRIDGEWAY',135,36,'700');line('INTERNSHIP COMPLETION',240,24,'600');line('Eight weeks. Earned.',330,60,'700');line('This certifies that',405,25);line(record.name,480,54,'700');line(`Student ID ${record.studentId||'—'}`,525,22);line(`completed ${record.hours} verified training hours with`,595,26);line(record.company,640,32,'700');line(record.role||'Internship training',683,25);line(`${record.start} — ${record.end}`,728,23);
-    x.strokeStyle='#8fa7c6';x.beginPath();x.moveTo(250,780);x.lineTo(1350,780);x.stroke();line(record.college,835,27,'600');line('Completion approved by the college administrator',875,21);line(`${record.id} · Issued ${record.issued.slice(0,10)}`,922,18);return canvas;
+    x.strokeStyle='#8fa7c6';x.beginPath();x.moveTo(250,780);x.lineTo(1350,780);x.stroke();line(record.college,835,27,'600');line('Completion approved by the coordinator',875,21);line(`${record.id} · Issued ${record.issued.slice(0,10)}`,922,18);return canvas;
   }
   function pdfBytes(canvas){
     const jpeg=Uint8Array.from(atob(canvas.toDataURL('image/jpeg',.94).split(',')[1]),c=>c.charCodeAt(0)),encoder=new TextEncoder(),parts=[],offsets=[0];let length=0;

@@ -1,0 +1,77 @@
+@using Bridgeway.Web.Services.Learning
+@model bool
+@{
+    // Model: true for a signed-in student, who can pay here. False for the public homepage.
+    var price = StudentPlus.Price.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+}
+<dialog id="plusPlans" class="plus" aria-labelledby="plusTitle" data-ux-skip data-price="@price" data-days="@StudentPlus.Days">
+  <button type="button" class="plus-close" data-plus-close aria-label="Close"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+
+  <div id="plusOffer">
+    <h2 id="plusTitle" tabindex="-1">See how well you fit every internship</h2>
+    <p class="plus-lead">Applying is always free. Plus helps you choose where to apply.</p>
+    <div class="plus-plans">
+      <section aria-labelledby="plusFreeName">
+        <h3 id="plusFreeName">Free</h3>
+        <p class="plus-price"><strong>0 JOD</strong></p>
+        <div class="plus-cells" id="plusFreeCells" aria-hidden="true" hidden></div>
+        <ul>
+          <li id="plusFreeScores">Your top 3 match scores</li>
+          <li>Browse and apply to every internship</li>
+        </ul>
+      </section>
+      <section class="is-plus" aria-labelledby="plusName">
+        <h3 id="plusName">Student Plus</h3>
+        <p class="plus-price"><strong>@price JOD</strong> for @StudentPlus.Days days</p>
+        <div class="plus-cells" id="plusAllCells" aria-hidden="true" hidden></div>
+        <ul>
+          <li id="plusAllScores">Your match score for every internship</li>
+          <li>The skills each one asks for that aren’t in your CV</li>
+          <li>An alert here when a new internship you can apply to matches @(StudentPlus.AlertThreshold)% or more</li>
+        </ul>
+      </section>
+    </div>
+    <p class="plus-status" id="plusOfferNote" role="status">Pay once. It ends after @StudentPlus.Days days and never renews by itself.</p>
+    <div class="plus-actions">
+      <button type="button" class="plus-quiet" data-plus-close>Stay on Free</button>
+      @if (Model)
+      {
+        <button id="plusBuy" type="button" class="plus-main">Get Plus for @price JOD</button>
+      }
+      else
+      {
+        <a class="plus-main" href="/Account/Login">Sign in to get Plus</a>
+      }
+    </div>
+  </div>
+
+  @if (Model)
+  {
+    <div id="plusPay" hidden>
+      <h2 id="plusPayTitle" tabindex="-1">Pay for Student Plus</h2>
+      <dl class="plus-bill">
+        <div><dt>Student Plus, @StudentPlus.Days days</dt><dd>@price JOD</dd></div>
+        <div><dt>Charged through PayPal</dt><dd id="plusCharge"></dd></div>
+      </dl>
+      <p class="plus-status" id="plusPayStatus" role="status"></p>
+      <div id="plusPayButtons"></div>
+      <div class="plus-actions"><button type="button" class="plus-quiet" id="plusBack">Back to plans</button></div>
+    </div>
+
+    <div id="plusDone" hidden>
+      <h2 id="plusDoneTitle" tabindex="-1">Student Plus is on</h2>
+      <p class="plus-lead" id="plusDoneText"></p>
+      <dl class="plus-bill" id="plusReceipt">
+        <div><dt>Amount paid</dt><dd id="plusPaid"></dd></div>
+        <div><dt>Order number</dt><dd id="plusOrder"></dd></div>
+      </dl>
+      <div class="plus-actions">
+        <button type="button" class="plus-quiet" id="plusLater" data-plus-close hidden>Later</button>
+        <a class="plus-main" id="plusAddCv" href="/Student/Profile#student-cv" hidden>Add your CV</a>
+        <button type="button" class="plus-main" id="plusSeeScores" data-plus-close>See my scores</button>
+      </div>
+    </div>
+    <script src="/shared/js/paypal-checkout.js" asp-append-version="true"></script>
+  }
+</dialog>
+<script src="/shared/js/student-plus.js" asp-append-version="true"></script>

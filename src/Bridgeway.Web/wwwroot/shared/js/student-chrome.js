@@ -39,7 +39,8 @@
     const supportIcon=node('i',null,'bi bi-'+supportItem.icon);supportIcon.setAttribute('aria-hidden','true');support.prepend(supportIcon);nav.append(support);
     const account=node('details',null,'studio-account'),toggle=node('summary',null,'studio-account-toggle');
     const avatar=node('span',initials,'studio-avatar'),accountName=node('span',displayName,'studio-account-name');
-    toggle.append(avatar,accountName);
+    const plusBadge=node('span','Plus','studio-plus-badge'),plusUntil=node('p',null,'studio-plus-until');
+    toggle.append(avatar,accountName,plusBadge);
     if(dashboard)main.addEventListener('submit',event=>{
       if(event.target.id!=='studentProfileForm')return;
       // Local profile edits can update the profile card while the header keeps the signed-in identity.
@@ -53,7 +54,14 @@
     const updateTheme=()=>{const dark=document.documentElement.dataset.theme==='dark',label=dark?'Switch to light mode':'Switch to dark mode';themeIcon.className=dark?'bi bi-sun':'bi bi-moon-stars';theme.setAttribute('aria-label',label);theme.title=label;};
     updateTheme();new MutationObserver(updateTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
     const logout=node('a','Sign out','studio-signout');logout.href='/Account/Login';logout.prepend(node('i',null,'bi bi-box-arrow-right'));
-    menu.append(caption,profile,logout);account.append(toggle,menu);
+    // Also called after a purchase, so the badge appears without a reload.
+    window.BridgewayStudentChrome.setPlus=until=>{
+      const active=Boolean(until)&&new Date(until)>new Date();
+      plusBadge.hidden=plusUntil.hidden=!active;
+      if(active)plusUntil.textContent='Student Plus until '+new Date(until).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    };
+    window.BridgewayStudentChrome.setPlus(window.BridgewayApi?.user()?.plusUntil);
+    menu.append(caption,plusUntil,profile,logout);account.append(toggle,menu);
     document.addEventListener('click',event=>{if(!account.contains(event.target))account.open=false;});
     account.addEventListener('keydown',event=>{if(event.key==='Escape'){account.open=false;toggle.focus();}});
     const actions=node('div',null,'studio-header-actions');actions.append(theme,account);

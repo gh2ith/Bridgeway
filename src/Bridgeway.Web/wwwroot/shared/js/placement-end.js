@@ -1,5 +1,5 @@
 /* Ending a placement early. The student asks for a withdrawal or transfer, the host company for a termination or transfer;
-   the assigned academic supervisor may add a note; the student's college administrator decides. What each viewer may do
+   the assigned academic supervisor may add a note; the student's coordinator decides. What each viewer may do
    comes from the flags on the placement record the server returns.
 
    The pieces are placed separately so a rare, risky action never competes with daily work:

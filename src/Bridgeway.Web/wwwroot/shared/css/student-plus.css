@@ -1,0 +1,214 @@
+/* Student Plus: the match summary in Opportunities, the plans window, and the homepage button. */
+.plus, .match-panel {
+  --plus-blue: #1d52ce;
+  --plus-accent: var(--bw-primary, var(--plus-blue));
+  --plus-bg: var(--bw-surface, var(--bg, #fff));
+  --plus-ink: var(--bw-text, var(--ink, #112346));
+  --plus-soft: var(--bw-text-secondary, color-mix(in srgb, var(--plus-ink) 74%, var(--plus-bg)));
+  --plus-rule: color-mix(in srgb, var(--plus-ink) 14%, transparent);
+  --plus-tint: color-mix(in srgb, #3b7bff 10%, var(--plus-bg));
+}
+[data-theme="dark"] :is(.plus, .match-panel) { --plus-accent: #8ab4ff; }
+:is(.plus, .match-panel), :is(.plus, .match-panel) * { box-sizing: border-box; }
+:is(.plus, .match-panel) [hidden] { display: none !important; }
+
+/* One square per scored internship. Outlined squares are scores this plan does not show. */
+.plus-cells { display: flex; flex-wrap: wrap; gap: 4px; }
+.plus-cells i { width: 13px; height: 13px; border-radius: 3px; border: 1.5px solid color-mix(in srgb, var(--plus-ink) 34%, transparent); }
+.plus-cells .is-on { border-color: var(--plus-accent); background: var(--plus-accent); }
+
+.match-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(280px, 1fr);
+  margin: 0 0 20px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--plus-bg);
+  color: var(--plus-ink);
+}
+.match-main { padding: 24px 28px 20px; min-width: 0; }
+.match-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+body .match-panel h2 { margin: 0; color: var(--plus-ink); font-size: 20px !important; font-weight: 600 !important; }
+body .match-panel h3 { margin: 0; color: var(--plus-ink); font-size: 17px !important; font-weight: 600 !important; }
+body .match-panel p { margin: 0; color: var(--plus-soft); font-size: 14px; line-height: 1.55; }
+.match-panel .match-terms { font-size: 13px; }
+.match-list { list-style: none; margin: 10px 0 14px; padding: 0; }
+.match-list li + li { border-top: 1px solid var(--plus-rule); }
+body .match-panel .match-row {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) minmax(60px, 24%);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 10px 8px 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.match-percent, body .match-role strong { color: var(--plus-ink); }
+.match-percent { font-size: 22px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.match-role strong, .match-role span { display: block; overflow-wrap: anywhere; line-height: 1.4; }
+.match-role strong { font-size: 15px; }
+.match-role span { color: var(--plus-soft); font-size: 13px; }
+body .match-row:hover strong { color: var(--plus-accent); text-decoration: underline; text-underline-offset: 3px; }
+body .match-panel .match-none { margin: 14px 0 18px; }
+.match-meter { height: 8px; border-radius: 4px; background: var(--plus-rule); overflow: hidden; }
+.match-meter span { display: block; height: 100%; border-radius: 4px; background: var(--plus-accent); }
+.match-side { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; padding: 24px 28px; background: var(--plus-tint); }
+.match-side .plus-cells { margin-bottom: 4px; }
+/* The Plus offer: solid brand blue, so it reads as its own thing beside the student's results. */
+.match-panel .is-offer {
+  --plus-bg: #1d52ce;
+  --plus-ink: #fff;
+  --plus-soft: #e3ebff;
+  --plus-accent: #fff;
+  gap: 12px;
+  background: var(--plus-bg);
+}
+body .match-panel .is-offer h3 { font-size: 20px !important; line-height: 1.3; text-wrap: balance; }
+.is-offer .plus-cells i:not(.is-on) { border-color: rgb(255 255 255 / .6); }
+.match-benefits { list-style: none; display: grid; gap: 8px; margin: 0 0 4px; padding: 0; }
+body .match-panel .match-benefits li { position: relative; padding-left: 24px; color: var(--plus-ink); font-size: 14px; line-height: 1.5; }
+.match-benefits li::before { content: ''; position: absolute; left: 3px; top: .25em; width: 6px; height: 11px; border: solid var(--plus-accent); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.match-intro { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
+.match-intro p { max-width: 52ch; }
+.match-intro .match-cta { margin-top: 8px; }
+.match-skills { list-style: none; margin: 0; padding: 0; width: 100%; }
+.match-skills li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; font-size: 14px; }
+.match-skills li + li { border-top: 1px solid var(--plus-rule); }
+.match-skills span { color: var(--plus-soft); font-variant-numeric: tabular-nums; }
+body :is(.match-panel, .opportunity-gap) .match-link {
+  min-height: 44px; padding: 0; border: 0; background: transparent; color: var(--plus-accent, var(--bw-primary));
+  display: inline-flex; align-items: center; font-size: 14px !important; font-weight: 500 !important;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+body .match-panel .match-cta, body .plus .plus-main {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px;
+  border: 0; border-radius: 10px; background: var(--plus-blue); color: #fff;
+  font-size: 15px !important; font-weight: 600 !important; text-decoration: none; cursor: pointer;
+}
+body .match-panel .match-cta:hover, body .plus .plus-main:hover { background: #143f9f; color: #fff; }
+body .match-panel .is-offer .match-cta { background: #fff; color: #1d52ce; }
+body .match-panel .is-offer .match-cta:hover { background: #e3ebff; color: #143f9f; }
+.match-panel.is-empty { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.is-empty .match-main { padding-block: 26px; }
+.is-empty .match-main p { margin-top: 6px; max-width: 62ch; }
+.match-start { display: flex; flex-direction: row-reverse; align-items: center; gap: 24px; padding: 20px 28px; }
+:is(.match-panel, .plus) :is(a, button):focus-visible, .match-hidden:focus-visible { outline: 3px solid var(--plus-accent, var(--bw-primary)); outline-offset: 2px; }
+body :is(.match-panel, .plus) h2:is(:focus, :focus-visible) { outline: none !important; }
+
+/* A hidden score on a card: present, but quieter than the internship itself. */
+body.platform-rework .match-hidden, .match-hidden {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin: 6px 0 0; padding: 0;
+  border: 0; background: transparent; color: var(--bw-text-secondary); font-size: 13px; cursor: pointer;
+}
+.match-hidden:hover { color: var(--bw-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Plans window */
+body:has(#plusPlans[open]) { overflow: hidden; }
+.plus {
+  width: min(720px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 32px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 18px;
+  background: var(--plus-bg);
+  color: var(--plus-ink);
+  line-height: 1.5;
+  box-shadow: 0 24px 70px #0716344d;
+}
+.plus::backdrop { background: #071838a6; }
+body .plus h2 { margin: 0 44px 6px 0; color: var(--plus-ink); font-size: 26px !important; font-weight: 600 !important; line-height: 1.2 !important; letter-spacing: -.02em !important; text-wrap: balance; }
+body .plus h3 { margin: 0; color: var(--plus-ink); font-size: 17px !important; font-weight: 600 !important; }
+.plus p { margin: 0; color: var(--plus-soft); font-size: 15px; }
+body .plus .plus-status.is-failed { margin-block: 16px; padding: 14px 16px; border-radius: 10px; background: color-mix(in srgb, #d92d20 12%, var(--plus-bg)); color: var(--plus-ink); font-weight: 600; }
+.plus-plans { display: grid; grid-template-columns: 1fr 1.25fr; margin: 24px 0 18px; border: 1px solid var(--plus-rule); border-radius: 14px; overflow: hidden; }
+.plus-plans section { padding: 22px; }
+.plus-plans .is-plus { background: var(--plus-tint); }
+.plus .plus-price { margin: 2px 0 16px; }
+.plus-price strong { color: var(--plus-ink); font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+.plus-plans .plus-cells { min-height: 13px; margin-bottom: 16px; }
+.plus-plans ul { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.plus-plans li { position: relative; padding-left: 26px; font-size: 15px; line-height: 1.45; }
+.plus-plans li::before { content: ''; position: absolute; left: 3px; top: .22em; width: 6px; height: 11px; border: solid var(--plus-accent); border-width: 0 2px 2px 0; transform: rotate(42deg); }
+.plus-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+body .plus .plus-quiet { min-height: 46px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; color: var(--plus-ink); font-size: 15px !important; font-weight: 500 !important; cursor: pointer; }
+body .plus .plus-quiet:hover, .plus .plus-close:hover { background: var(--plus-rule); }
+body .plus .plus-main:disabled { background: color-mix(in srgb, var(--plus-ink) 14%, var(--plus-bg)); color: var(--plus-soft); cursor: default; }
+.plus .plus-close { position: absolute; right: 16px; top: 16px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--plus-ink); cursor: pointer; }
+.plus .plus-bill { margin: 18px 0; border-block: 1px solid var(--plus-rule); }
+.plus-bill > div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; }
+.plus-bill > div + div { border-top: 1px solid var(--plus-rule); }
+.plus-bill dt { color: var(--plus-soft); font-size: 15px !important; }
+.plus-bill dd { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#plusPayButtons { min-height: 60px; margin-top: 14px; color-scheme: light; }
+#plusPayButtons > button { min-height: 46px; padding: 0 18px; border: 1px solid var(--plus-rule); border-radius: 10px; background: transparent; color: var(--plus-ink); cursor: pointer; }
+
+/* Homepage */
+.nav .plan-launch { min-height: 44px; padding: 0 14px; border: 1px solid currentColor; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: .95rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.nav .plan-launch:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+.nav .plan-launch:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media (min-width: 1141px) and (max-width: 1350px) {
+  .nav nav a { padding-inline: .45rem; font-size: .9rem; }
+  .nav { padding-inline: 1.5rem; }
+}
+@media (max-width: 560px) {
+  .nav .brand span { display: none; }
+  .nav .plan-launch { padding-inline: 10px; font-size: .85rem; }
+}
+
+@media (max-width: 900px) {
+  .match-panel, .match-panel.is-empty { grid-template-columns: minmax(0, 1fr); }
+  .is-empty .match-main { padding-bottom: 0; }
+  .match-start { justify-content: flex-end; }
+}
+@media (max-width: 600px) {
+  .match-main, .match-side, .match-start { padding-inline: 18px; }
+  body .match-panel .match-row { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
+  .match-meter { display: none; }
+  .match-start { flex-direction: column; align-items: stretch; gap: 6px; text-align: center; }
+  body .match-start .match-link { justify-content: center; }
+  .match-side .match-cta, .match-intro .match-cta { width: 100%; }
+  .plus { padding: 24px 18px 18px; }
+  body .plus h2 { font-size: 22px !important; }
+  .plus-plans { grid-template-columns: 1fr; margin-top: 18px; }
+  .plus-plans section { padding: 18px; }
+  .plus-plans section + section { border-top: 1px solid var(--plus-rule); }
+  .plus-plans .is-plus { order: -1; }
+  .plus { padding-bottom: 0; }
+  .plus-actions { position: sticky; bottom: 0; flex-direction: column-reverse; align-items: stretch; gap: 2px; margin: 14px -18px 0; padding: 10px 18px; border-top: 1px solid var(--plus-rule); background: var(--plus-bg); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plus[open] { animation: plus-enter .18s ease-out; }
+  @keyframes plus-enter { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* The brand's graduation cap. Its base is the panel's own blue, so a pale edge keeps it visible. */
+.match-side.is-offer { position: relative; isolation: isolate; overflow: hidden; }
+.is-offer::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 20px;
+  bottom: 22px;
+  width: 148px;
+  height: 87px;
+  background: url('../../assets/bridgeway-cap-on-dark.svg') center / contain no-repeat;
+  filter: drop-shadow(0 0 1px #b9ccf5) drop-shadow(0 10px 14px rgb(4 20 70 / .35));
+  transform: rotate(-7deg);
+}
+@media (max-width: 1100px) { .is-offer::after { right: 16px; bottom: 16px; width: 64px; height: 38px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .is-filling .match-meter span { transform-origin: left; animation: match-fill .8s cubic-bezier(.2, .8, .2, 1) var(--filled) backwards; }
+  .is-filling li:nth-child(2) .match-meter span { animation-delay: calc(120ms + var(--filled)); }
+  .is-filling li:nth-child(3) .match-meter span { animation-delay: calc(240ms + var(--filled)); }
+  @keyframes match-fill { from { transform: scaleX(0); } }
+}

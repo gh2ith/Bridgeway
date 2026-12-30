@@ -28,7 +28,8 @@
 #platform-courses textarea { resize:vertical; }
 #platform-courses .catalog-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
 #courseTopics fieldset { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px; padding:12px; border:none; background:var(--bw-bg-alt); border-radius:12px; margin:0 0 10px; min-width:0; }
-#courseTopics textarea { grid-column:1/-1; }
+#courseTopics fieldset > label:not(:first-child) { grid-column:1/-1; }
+#courseTopics fieldset > button { align-self:end; }
 #platform-courses :is(.delete-message,[role=alert]:not(:empty)) { padding:16px 24px; overflow-wrap:anywhere; }
 #platform-courses [role=alert] { color:var(--product-danger,#c33); }
 #platform-courses #removeCourse button[type=submit] { background:#b32828; color:white; }

@@ -519,7 +519,7 @@ public sealed class AccountManagementService(BridgewayDbContext db, UserManager<
             { Role: "CompanyAdmin" } => pausing && actor.OrganizationId == companyId,
             _ => false
         };
-        if (!allowed) return Outcome<PartnershipSummary>.Fail(AccountFailure.Forbidden, pausing ? NotAllowed : "Only Platform Admin or the linked college administrator can resume a partnership.");
+        if (!allowed) return Outcome<PartnershipSummary>.Fail(AccountFailure.Forbidden, pausing ? NotAllowed : "Only Platform Admin or the linked coordinator can resume a partnership.");
 
         var college = await db.Organizations.FirstOrDefaultAsync(o => o.OrganizationId == collegeId && o.Kind == "College", ct);
         var company = await db.Organizations.FirstOrDefaultAsync(o => o.OrganizationId == companyId && o.Kind == "Company", ct);

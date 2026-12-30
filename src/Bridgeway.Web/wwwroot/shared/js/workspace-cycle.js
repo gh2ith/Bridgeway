@@ -194,11 +194,22 @@
     const utc = value => new Date(/(?:Z|[+-]\d\d:\d\d)$/i.test(value) ? value : value + 'Z');
     const timestamp=value=>{const n=E('time',new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Amman'}).format(utc(value)));n.dateTime=utc(value).toISOString();return n;};
     const focusHeading=()=>{const heading=thread.querySelector('h2');heading?.focus({preventScroll:true});shell.scrollIntoView?.({block:'start',behavior:'instant'});};
-    function compose(){
+    if (role === 'student') {
+      window.BridgewayCycle.reportCourse = course => {
+        history.pushState(null, '', '#tab-tickets');
+        window.switchTab('tab-tickets');
+        compose(course);
+      };
+    }
+    function compose(course){
       const form=E('form',null,'support-compose-form');
       const subject=field('Subject *'),body=field('How can we help? *','','textarea'),category=select('Category',['General support','Attendance / punctuality','Training quality','Conduct','Administration'],'General support');
       subject.input.required=true;subject.input.maxLength=120;subject.input.placeholder='Give your request a short title';
       body.input.required=true;body.input.maxLength=3000;body.input.placeholder='Describe what happened and what you need help with.';
+      if (course) {
+        subject.input.value = ('Course issue: ' + course.title).slice(0, 120);
+        body.input.placeholder = 'Which lesson or video needs attention? Describe the problem.';
+      }
       const submit=E('button','Report an issue','cycle-button is-primary');submit.type='submit';
       const error = errorLine();
       const fields=A(E('div',null,'support-compose-fields'),subject.wrap,category.wrap,body.wrap,error,A(E('div',null,'support-compose-actions'),submit));
@@ -210,7 +221,7 @@
         subject.input.addEventListener('input',updatePreview);body.input.addEventListener('input',updatePreview);category.input.addEventListener('change',updatePreview);updatePreview();
         form.classList.add('has-ticket-preview');
       }
-      const d=dialog('Report an issue',form);d.classList.add('support-composer');subject.input.focus();
+      const d=dialog('Report an issue',form);d.classList.add('support-composer');(course ? body : subject).input.focus();
       if(preview)d.classList.add('support-preview-dialog');
       form.addEventListener('submit',ev=>{
         ev.preventDefault();if(form.dataset.committed==='true')return;
@@ -498,7 +509,7 @@
     if(!application||application.status!=='Accepted')return false;
     const s=student(application.student),listing=state.listings.find(item=>item.id===application.listing);
     if(!s||!listing||state.histories.some(history=>history.student===s.id&&history.status==='Active')){say('This student already has an active placement.');return false;}
-    if(model.links.some(link=>link.college===s.college&&link.company===application.company&&link.status!=='Active')){say('This partnership is paused. New placements can begin after Platform Admin or the college administrator resumes it.');return false;}
+    if(model.links.some(link=>link.college===s.college&&link.company===application.company&&link.status!=='Active')){say('This partnership is paused. New placements can begin after Platform Admin or the coordinator resumes it.');return false;}
     const previous=state.histories.find(history=>history.student===s.id);
     if(previous&&state.plans[s.id]){
       (state.archivedPlans||={})[previous.id]=structuredClone(state.plans[s.id]);
@@ -554,7 +565,7 @@
         const a=window.BridgewayJourney?.academic(s.id),body=E('div',null,'cycle-evaluation');
         body.append(E('h3',s.name));
         if(!a||a.placement!==h.id){
-          body.append(status('Not submitted'),E('p','The assigned academic supervisor adds a separate academic assessment after the company submits its final evaluation, then forwards it to the college administrator.','cycle-muted'));
+          body.append(status('Not submitted'),E('p','The assigned academic supervisor adds a separate academic assessment after the company submits its final evaluation, then forwards it to the coordinator.','cycle-muted'));
         }else{
           body.append(status(a.status),E('p',`${a.supervisor} · ${date(a.at)}`,'cycle-muted'));
           a.criteria.forEach(c=>body.append(A(E('div',null,'cycle-evaluation-row'),E('span',c.name),E('strong',c.result))));

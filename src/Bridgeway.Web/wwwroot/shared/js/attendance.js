@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const { E, A, B, field, select } = ui;
   const company = role === 'company';
   const student = role === 'student';
+  const supervisor = role === 'supervisor';
   const apiRoot = '/api/attendance';
   const actions = [['CheckIn', 'Check-in'], ['CheckOut', 'Check-out']];
   const statuses = ['Present', 'Absent', 'Excused'];
@@ -82,6 +83,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const codeError = alert();
   const closeError = alert();
   let placements = [];
+  let roster = [];
+  let selectedId = null;
+  const studentHeader = E('div', null, 'attendance-student-header');
+  const supervisorFilters = E('div', null, 'attendance-log-filters');
+  const rosterCount = E('span', '', 'attendance-roster-count');
+  rosterCount.setAttribute('role', 'status');
   let recordsByPlacement = new Map();
   let openCodes = [];
   let expiryTimer;
@@ -93,6 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
   heading.append(A(E('div'), E('h2', student ? 'Your attendance' : company ? 'Daily attendance' : 'Student attendance'),
     E('p', company ? 'Issue QR codes, scan students, and review attendance entries. Times use Amman time.'
       : student ? 'Check in and out with your host company. Times use Amman time.'
+      : supervisor ? ''
       : 'Read attendance records for students in your scope. Times use Amman time.', 'cycle-muted')), refreshButton);
   panel.append(heading, status, loadError);
 
@@ -112,8 +120,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!student) {
     dateFilter.input.max = today();
-    const toolbar = A(E('div', null, 'attendance-toolbar'), dateFilter.wrap, search.wrap, recordFilter.wrap);
-    panel.append(toolbar);
+    if (supervisor) {
+      refreshButton.prepend(icon('arrow-clockwise'));
+      search.input.placeholder = 'Name, student number or company';
+      const reset = B('Clear filters', () => {
+        dateFilter.input.value = '';
+        recordFilter.input.value = 'All';
+        drawStaff();
+      });
+      supervisorFilters.append(dateFilter.wrap, recordFilter.wrap, reset);
+      panel.append(studentHeader);
+    } else {
+      panel.append(A(E('div', null, 'attendance-toolbar'), dateFilter.wrap, search.wrap, recordFilter.wrap));
+    }
     search.input.addEventListener('input', drawStaff);
     recordFilter.input.addEventListener('change', () => {
       if (recordFilter.input.value === 'Correction requested') dateFilter.input.value = '';
@@ -126,6 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
   panel.append(view);
 
   function open() {
+    if (supervisor) selectedId = null;
     document.querySelectorAll('.bw-tab-panel').forEach(element => element.classList.toggle('is-active', element === panel));
     sidebar.querySelectorAll('[data-tab]').forEach(element => {
       element.classList.toggle('is-active', element === nav);
@@ -153,10 +173,33 @@ document.addEventListener('DOMContentLoaded', () => {
     status.textContent = 'Loading attendance…';
     const codesRefresh = company ? refreshCodes() : null;
     try {
-      const nextPlacements = await api.get('/api/placements');
+      let allPlacements;
+      if (supervisor) {
+        roster = [];
+        studentHeader.replaceChildren();
+        view.replaceChildren();
+        const [students, summaries] = await Promise.all([api.get(apiRoot + '/students'), api.get('/api/placements')]);
+        allPlacements = summaries;
+        const latest = new Map();
+        for (const item of summaries) {
+          const previous = latest.get(item.studentId);
+          if (!previous || item.status === 'Active' || (previous.status !== 'Active' && item.startDate > previous.startDate)) {
+            latest.set(item.studentId, item);
+          }
+        }
+        roster = students.map(person => ({ ...person, placement: latest.get(person.studentId) }));
+        if (!roster.some(person => person.studentId === selectedId)) selectedId = null;
+        if (!selectedId) {
+          showRoster();
+          return;
+        }
+      } else allPlacements = await api.get('/api/placements');
+      const requestedId = selectedId;
+      const nextPlacements = supervisor ? allPlacements.filter(p => p.studentId === requestedId) : allPlacements;
       // One placement that cannot be read (for example, a supervisor assignment that just ended) must not hide the others.
       const results = await Promise.allSettled(nextPlacements.map(placement =>
         api.get(`/api/placements/${placement.placementId}/attendance`)));
+      if (supervisor && selectedId !== requestedId) return;
       const failed = results.filter(result => result.status === 'rejected');
       placements = nextPlacements.filter((placement, index) => results[index].status === 'fulfilled');
       recordsByPlacement = new Map(placements.map(placement =>
@@ -166,7 +209,8 @@ document.addEventListener('DOMContentLoaded', () => {
         updateCompanyControls();
         drawCodes();
       }
-      if (student) drawStudent();
+      if (supervisor) showLog(roster.find(person => person.studentId === selectedId), nextPlacements.length);
+      else if (student) drawStudent();
       else drawStaff();
       if (failed.length) {
         const shown = placements.length ? ` The other ${placements.length === 1 ? 'placement is' : 'placements are'} shown.` : '';
@@ -177,6 +221,10 @@ document.addEventListener('DOMContentLoaded', () => {
       placements = [];
       recordsByPlacement.clear();
       view.replaceChildren();
+      if (supervisor && roster.length) {
+        loadFailed = false;
+        showRoster();
+      }
       if (company) {
         updateCompanyControls();
         drawCodes();
@@ -742,14 +790,90 @@ document.addEventListener('DOMContentLoaded', () => {
     return cell;
   }
 
+  function showRoster() {
+    selectedId = null;
+    placements = [];
+    recordsByPlacement.clear();
+    loadError.textContent = '';
+    heading.querySelector('p').textContent = 'Choose a student to review their attendance and correction requests.';
+    studentHeader.replaceChildren(A(E('h3'), E('span', 'Assigned students'), rosterCount), search.wrap);
+    drawRoster();
+  }
+
+  function initials(person) {
+    const letters = person.name.trim().split(/\s+/).slice(0, 2).map(word => word.charAt(0)).join('');
+    const avatar = E('span', letters.toUpperCase(), 'attendance-initials');
+    avatar.setAttribute('aria-hidden', 'true');
+    return avatar;
+  }
+
+  function drawRoster() {
+    const query = search.input.value.trim().toLowerCase();
+    const matches = roster.filter(person => [person.name, person.studentNumber, person.placement?.companyName]
+      .some(value => value?.toLowerCase().includes(query)));
+    rosterCount.textContent = query ? matches.length + ' of ' + roster.length : String(roster.length);
+    if (!matches.length) {
+      view.replaceChildren(E('p', roster.length ? 'No students match your search.' : 'No students are assigned to you.', 'attendance-empty'));
+      return;
+    }
+    const list = E('ul', null, 'attendance-roster');
+    for (const person of matches) {
+      const button = B('', () => {
+        selectedId = person.studentId;
+        dateFilter.input.value = '';
+        recordFilter.input.value = 'All';
+        refresh();
+      });
+      button.className = 'attendance-person';
+      button.dataset.studentId = person.studentId;
+      const placement = person.placement;
+      const state = E('span', placement?.status || 'No placement', 'attendance-placement-state');
+      if (placement) state.dataset.state = placement.status;
+      button.append(initials(person), A(E('span', null, 'attendance-name'), E('strong', person.name), E('small', person.studentNumber)),
+        E('span', placement?.companyName || '', 'attendance-host'), state,
+        A(E('span', null, 'attendance-open-log'), E('span', 'View log'), icon('chevron-right')));
+      list.append(A(E('li'), button));
+    }
+    const labels = A(E('div', null, 'attendance-columns'), E('span', 'Student'), E('span', 'Latest host'), E('span', 'Placement'));
+    labels.setAttribute('aria-hidden', 'true');
+    view.replaceChildren(A(E('div', null, 'attendance-directory'), labels, list));
+  }
+
+  function showLog(person, placementCount) {
+    const back = B('All students', () => {
+      showRoster();
+      view.querySelector(`[data-student-id="${person.studentId}"]`)?.focus();
+    });
+    back.prepend(icon('arrow-left'));
+    heading.querySelector('p').textContent = 'Attendance log across all placements. Times are shown in Amman time.';
+    const title = A(E('h3'), initials(person), A(E('span', null, 'attendance-name'), E('strong', person.name), E('small', person.studentNumber)));
+    title.tabIndex = -1;
+    studentHeader.replaceChildren(back, title);
+    title.focus();
+    if (!placementCount) {
+      view.replaceChildren(E('p', 'This student has no placements yet.', 'attendance-empty'));
+    } else if (placements.length) {
+      const records = Array.from(recordsByPlacement.values()).flat();
+      const totals = E('dl', null, 'attendance-totals');
+      totals.setAttribute('aria-label', 'All loaded records before filtering');
+      for (const label of ['All records', ...statuses]) {
+        const count = label === 'All records' ? records.length : records.filter(row => row.status === label).length;
+        totals.append(A(E('div'), E('dt', label), E('dd', String(count))));
+      }
+      studentHeader.append(totals, supervisorFilters);
+      drawStaff();
+    }
+  }
+
   function drawStaff() {
     if (loadFailed) return;
+    if (supervisor && !selectedId) return drawRoster();
     const date = dateFilter.input.value;
     const query = search.input.value.trim().toLowerCase();
     const filter = recordFilter.input.value;
     const rows = [];
     for (const placement of placements) {
-      if (!placement.studentName.toLowerCase().includes(query)) continue;
+      if (!supervisor && !placement.studentName.toLowerCase().includes(query)) continue;
       const history = recordsByPlacement.get(placement.placementId);
       if (!date) {
         history.forEach(record => rows.push({ placement, record }));
@@ -763,12 +887,16 @@ document.addEventListener('DOMContentLoaded', () => {
     matches.sort((a, b) => (b.record?.trainingDate || '').localeCompare(a.record?.trainingDate || ''));
     view.replaceChildren();
     if (!matches.length) {
-      view.append(E('p', 'No attendance entries match these filters.', 'attendance-empty'));
+      const message = supervisor && !date && filter === 'All' ? 'No attendance has been recorded yet.'
+        : supervisor && !date && filter === 'Not recorded' ? 'Choose a date to check for missing entries.'
+        : 'No attendance entries match these filters.';
+      view.append(E('p', message, 'attendance-empty'));
       return;
     }
 
     const columns = company
       ? ['Date', 'Student', 'Status', 'Check-in', 'Check-out', 'Actions']
+      : supervisor ? ['Date', 'Placement', 'Status', 'Check-in', 'Check-out', 'Details']
       : ['Date', 'Student', 'Company', 'Status', 'Check-in', 'Check-out', 'Details'];
     view.append(attendanceTable(columns, matches.map(({ placement, record }) => {
       const controls = E('div', null, 'attendance-actions');
@@ -777,8 +905,12 @@ document.addEventListener('DOMContentLoaded', () => {
         controls.append(B(record ? 'Correct entry' : 'Record attendance', () => correction(placement, record)));
       }
       if (!controls.childNodes.length) controls.textContent = 'No record';
-      const cells = [record?.trainingDate || date, record?.studentName || placement.studentName];
-      if (!company) cells.push(placement.companyName);
+      const cells = [record?.trainingDate || date];
+      if (supervisor) cells.push(A(E('div'), E('strong', placement.companyName), E('small', placement.roleTitle)));
+      else {
+        cells.push(record?.studentName || placement.studentName);
+        if (!company) cells.push(placement.companyName);
+      }
       return [...cells, statusCell(record), time(record?.checkInAt), time(record?.checkOutAt), controls];
     })));
   }

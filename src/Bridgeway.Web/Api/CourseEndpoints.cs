@@ -8,7 +8,20 @@ namespace Bridgeway.Web.Api;
 
 internal static class CourseEndpoints
 {
-    internal record Topic(string Title, string Description);
+    internal record Topic(string Title, string Description, string? Content = null, string? VideoUrl = null);
+
+    private static bool YouTube(string? value) =>
+        Uri.TryCreate(value, UriKind.Absolute, out var url) && url.Scheme == "https" && url.IsDefaultPort
+        && url.UserInfo.Length == 0 && url.Host is "www.youtube.com" or "youtube.com" or "youtu.be" or "m.youtube.com"
+        && System.Text.RegularExpressions.Regex.IsMatch(url.AbsoluteUri,
+            @"^https://(?:(?:www\.|m\.)?youtube\.com/(?:watch\?v=|shorts/|live/)|youtu\.be/)[A-Za-z0-9_-]{11}(?:[?&#].*)?$");
+
+    private static Topic[] Lessons(Course course)
+    {
+        var topics = JsonSerializer.Deserialize<Topic[]>(course.LessonsJson) ?? [];
+        return topics.Select(topic => string.IsNullOrWhiteSpace(topic.Content)
+            ? CourseLessons.Complete(course.Slug, topic) : topic).ToArray();
+    }
     internal record Edit(string Title, string Category, string Description, decimal? Price,
         string Status, Topic[] Topics, int Revision);
 
@@ -19,13 +32,18 @@ internal static class CourseEndpoints
         api.MapGet("/", async (BridgewayDbContext db, HttpContext http, CancellationToken ct) =>
         {
             var admin = http.User.IsInRole("PlatformAdmin");
+            var owned = new HashSet<Guid>();
+            if (!admin && http.User.IsInRole("Student") && ApiResults.Actor(http) is Guid actor)
+                owned = (await (from e in db.Enrollments join s in db.Students on e.StudentId equals s.StudentId
+                                where s.UserId == actor && e.Status == "Active" select e.CourseId).ToListAsync(ct)).ToHashSet();
             var courses = await db.Courses.AsNoTracking()
-                .Where(c => c.Kind == "Course" && (c.Status == "Published" || (admin && c.Status == "Draft")))
+                .Where(c => c.Kind == "Course" && (c.Status == "Published" || (admin && c.Status == "Draft") || (!admin && owned.Contains(c.CourseId))))
                 .OrderBy(c => c.CreatedAt).ThenBy(c => c.Slug).ToListAsync(ct);
             return Results.Ok(courses.Select(c => new {
                 id = c.CourseId, c.Slug, c.Title, c.Category, c.Description, c.Status,
                 price = c.Currency == "XXX" ? (decimal?)null : c.Price,
-                revision = c.ContentRevision, topics = JsonSerializer.Deserialize<Topic[]>(c.LessonsJson)
+                revision = c.ContentRevision, topics = Lessons(c).Select(t => admin || owned.Contains(c.CourseId) || (c.Currency == "JOD" && c.Price == 0)
+                    ? t : new Topic(t.Title, t.Description))
             }));
         });
         api.MapPost("/", (Edit body, BridgewayDbContext db, CancellationToken ct) =>
@@ -63,15 +81,17 @@ internal static class CourseEndpoints
             if (body.Price is decimal price && (price < 0 || price >= 1_000_000_000_000_000m || decimal.Round(price, 3) != price))
                 return Results.BadRequest(new { message = "Enter a non-negative JOD price with up to three decimal places." });
             if (body.Topics is not { Length: >= 1 and <= 100 } || body.Topics.Any(t =>
-                t is null || Invalid(t.Title, 160) || t.Description is null || t.Description.Length > 2000))
-                return Results.BadRequest(new { message = "Add 1–100 topics with a title for each." });
+                t is null || Invalid(t.Title, 160) || t.Description is null || t.Description.Length > 2000
+                || Invalid(t.Content, 20000) || (!string.IsNullOrWhiteSpace(t.VideoUrl) && (t.VideoUrl.Length > 500 || !YouTube(t.VideoUrl.Trim()))))
+                || !body.Topics.Any(t => !string.IsNullOrWhiteSpace(t.VideoUrl)))
+                return Results.BadRequest(new { message = "Add 1–100 lessons with a title and written content for each, and at least one valid YouTube video link per course." });
             course.Title = body.Title.Trim();
             course.Category = body.Category.Trim();
             course.Description = body.Description.Trim();
             course.Price = body.Price ?? 0;
             course.Currency = body.Price.HasValue ? "JOD" : "XXX"; // Unpriced outline, distinct from free.
             course.Status = body.Status;
-            course.LessonsJson = JsonSerializer.Serialize(body.Topics.Select(t => new Topic(t.Title.Trim(), t.Description.Trim())));
+            course.LessonsJson = JsonSerializer.Serialize(body.Topics.Select(t => new Topic(t.Title.Trim(), t.Description.Trim(), t.Content!.Trim(), t.VideoUrl?.Trim())));
         }
         course.UpdatedAt = DateTime.UtcNow;
         try { await db.SaveChangesAsync(ct); }

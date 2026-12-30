@@ -199,3 +199,22 @@ body:has(.course-dialog[open]) { overflow: hidden; }
 
 /* On very wide screens the page header is centred, so this tab's column is centred with it. */
 #page-student-dashboard .bw-dashboard-workspace:has(#tab-courses.is-active) { margin-inline: auto !important; }
+
+.course-menu { position:absolute; top:14px; inset-inline-end:14px; z-index:2; }
+.course-menu summary,.course-menu button {
+  background:var(--bw-surface); color:var(--bw-text); border:1px solid var(--bw-border); border-radius:10px;
+  display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer;
+  min-height:44px; min-width:44px; list-style:none;
+}
+.course-menu summary::-webkit-details-marker { display:none; }
+.course-menu button { position:absolute; inset-inline-end:0; top:50px; padding:10px 16px; white-space:nowrap; box-shadow:0 6px 24px #10234324; }
+.course-menu :is(summary,button):hover { color:var(--bw-primary); }
+.course-lesson { margin-top:12px; padding:0 14px; background:var(--bw-bg-alt); border-radius:10px; }
+.course-lesson summary { font-weight:600; padding:12px 0; cursor:pointer; color:var(--bw-primary); }
+.course-lesson p { white-space:pre-wrap; overflow-wrap:anywhere; padding-bottom:14px; }
+.course-lesson a { display:inline-block; padding:10px 0 16px; color:var(--bw-primary); font-weight:600; }
+#tab-courses :is(.course-menu,.course-lesson) :focus-visible { outline:2px solid var(--bw-primary); outline-offset:2px; }
+@container (max-width:560px) {
+  .course-steps li:has(.course-lesson) { padding-inline-start:0; }
+  .course-steps li:has(.course-lesson) > strong { padding-inline-start:44px; min-height:36px; }
+}

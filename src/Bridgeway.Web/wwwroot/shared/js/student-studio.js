@@ -24,8 +24,13 @@
     listingNotice.setAttribute('role', 'status');
     const listingRetry = B('Retry loading opportunities', loadListings);
     listingRetry.hidden = scene.hidden = true;
+    const matchPanel = E('section', null, 'match-panel');
+    matchPanel.id = 'matchPanel';
+    matchPanel.hidden = true;
+    matchPanel.setAttribute('aria-label', 'Your matches');
     opportunities.replaceChildren(
       A(E('div', null, 'opportunities-intro'), E('p', 'Compare internships available to your college. Applications must meet your college’s training requirements.')),
+      matchPanel,
       listingNotice, listingRetry, scene
     );
 
@@ -301,7 +306,26 @@
     });
     C.interviews?.load();
 
-    window.BridgewayTrainingJournal.mount(document.getElementById('tab-progress'), C);
+    async function unappliedOpportunities() {
+      const [available, submitted] = await Promise.all([
+        api.get(`/api/colleges/${encodeURIComponent(collegeId)}/listings`),
+        api.get(`${applicationsUrl}/mine`)
+      ]);
+      const applied = new Set(submitted.map(record => record.listingId));
+      const remaining = available.filter(item => !applied.has(item.listingId));
+      if (!remaining.length) return E('p', 'No new opportunities are available right now.', 'journal-muted');
+      const list = E('ul', null, 'journal-opportunities');
+      for (const item of remaining) {
+        const details = B('View opportunity', () => discovery.openRole(item));
+        details.setAttribute('aria-label', 'View opportunity: ' + item.title);
+        const description = A(E('div'), E('h3', item.title),
+          E('p', [item.companyName, item.city, item.workplaceMode].filter(Boolean).join(' · '), 'journal-muted'));
+        list.append(A(E('li'), description, details));
+      }
+      return list;
+    }
+
+    window.BridgewayTrainingJournal.mount(document.getElementById('tab-progress'), C, unappliedOpportunities);
     function syncNavigation() {
       tabs.querySelectorAll('[data-studio-tab]').forEach(button => {
         const current = document.getElementById(button.dataset.studioTab)?.classList.contains('is-active');

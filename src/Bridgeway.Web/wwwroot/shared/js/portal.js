@@ -86,8 +86,8 @@ window.BridgewayPartners = {
     {id:'company-1',type:'company',name:'Tech Corp Inc.',admin:'Tech Corp HR',email:'hr@techcorp.com',location:'Amman',phone:'',status:'Active',listings:2},
     {id:'company-2',type:'company',name:'Nexus Cloud Systems',admin:'Nexus HR',email:'talent@nexuscloud.jo',location:'Amman',phone:'',status:'Active',listings:1},
     {id:'company-3',type:'company',name:'Aspire Cloud Services',admin:'Aspire HR',email:'careers@aspirecloud.io',location:'Amman',phone:'',status:'Active',listings:1},
-    {id:'college-1',type:'college',name:'Al-Balqa Applied University',admin:'College Admin',email:'admin@bau.edu.jo',location:'Salt',phone:'',status:'Active',students:4,placements:2},
-    {id:'college-2',type:'college',name:'Jordan University',admin:'College Admin',email:'admin@uni.edu',location:'Amman',phone:'',status:'Active',students:1,placements:1}
+    {id:'college-1',type:'college',name:'Al-Balqa Applied University',admin:'Coordinator',email:'admin@bau.edu.jo',location:'Salt',phone:'',status:'Active',students:4,placements:2},
+    {id:'college-2',type:'college',name:'Jordan University',admin:'Coordinator',email:'admin@uni.edu',location:'Amman',phone:'',status:'Active',students:1,placements:1}
   ],
   links: [
     {id:'partnership-1',college:'college-1',company:'company-1',status:'Active'},

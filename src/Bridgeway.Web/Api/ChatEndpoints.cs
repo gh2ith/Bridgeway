@@ -42,7 +42,7 @@ internal static class ChatEndpoints
             var user when user.IsInRole("Student") => "Student: browse internships, apply, respond to interviews, and submit training tasks.",
             var user when user.IsInRole("CompanyAdmin") => "Company: publish internships for platform approval, review applicants, and submit weekly reports and final evaluations.",
             var user when user.IsInRole("Supervisor") => "Supervisor: support assigned students, verify company reports or request revisions, and submit the academic assessment.",
-            var user when user.IsInRole("CollegeAdmin") => "College admin: manage student and supervisor accounts, assign supervisors, and confirm training completion.",
+            var user when user.IsInRole("CollegeAdmin") => "Coordinator: manage student and supervisor accounts, assign supervisors, and confirm training completion.",
             var user when user.IsInRole("PlatformAdmin") => "Platform admin: manage company and college accounts, moderate listings, and handle routed support tickets.",
             _ => "Visitor: explain Bridgeway internships and direct users to sign in with an administrator-provided account."
         };
@@ -52,15 +52,15 @@ internal static class ChatEndpoints
             "",
             "FACTS (the only things you know about Bridgeway):",
             "- Bridgeway is an internship and work-based training platform connecting students, their college, academic supervisors and host companies.",
-            "- There is no public sign-up. Administrators create all accounts: Platform Admin creates company and college admin accounts; each college admin creates its student and supervisor accounts.",
+            "- There is no public sign-up. Administrators create all accounts: Platform Admin creates company administrator and coordinator accounts; each coordinator creates its student and supervisor accounts.",
             "- Companies publish internship listings; Platform Admin approves a listing before students can see it.",
             "- Students browse approved internships and apply, answering any questions the company added. Applying creates a pending application; it is not acceptance.",
             "- The host company reviews applications and sends offers or rejects applicants. It may request an interview, which the student confirms or asks to move. Only the student can accept or decline an offer. Accepting closes their other offers and pending applications. Declining affects only that offer.",
             "- Supervisors and colleges do not approve applications.",
             "- After acceptance, training runs in weeks. The company plans each week's tasks, the student submits task work, the company reviews it and submits a weekly report, and the assigned academic supervisor verifies the report's hours or requests a revision.",
             "- Attendance uses QR codes that expire after two minutes. Attendance never adds or removes training hours.",
-            "- At the end, the company submits an evaluation, the supervisor adds a separate academic assessment, and the college admin confirms completion and issues the certificate.",
-            "- Help with an account or a problem goes through the Support section in the app's sidebar. Students' tickets go to their supervisor, supervisors' to their college admin, companies' and college admins' to Platform Admin.",
+            "- At the end, the company submits an evaluation, the supervisor adds a separate academic assessment, and the coordinator confirms completion and issues the certificate.",
+            "- Help with an account or a problem goes through the Support section in the app's sidebar. Students' tickets go to their supervisor, supervisors' to their coordinator, companies' and coordinators' to Platform Admin.",
             "",
             "RULES:",
             "- Answer only from FACTS. If FACTS do not cover the question, say you don't know that and suggest " +

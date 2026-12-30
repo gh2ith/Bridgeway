@@ -16,7 +16,8 @@ public sealed record CheckoutStep(string State, Guid? OrderId = null, string? Pa
 public sealed record CourseOffer(Guid CourseId, int Revision, decimal Amount);
 
 /// <summary>What the Courses tab needs to offer payment. ClientId is PayPal's public identifier; the secret never leaves the server.</summary>
-public sealed record CheckoutSetup(string? ClientId, string Currency, IReadOnlyList<CourseOffer> Offers, IReadOnlyList<Guid> Enrolled);
+public sealed record CheckoutSetup(string? ClientId, string Currency, IReadOnlyList<CourseOffer> Offers, IReadOnlyList<Guid> Enrolled, PlusOffer Plus);
+public sealed record PlusOffer(Guid Id, decimal Price, int Days, int AlertThreshold, DateTime? ExpiresAt);
 
 /// <summary>
 /// One-time course purchases. The price always comes from the database, PayPal's answer is checked against the saved order,
@@ -35,11 +36,13 @@ public sealed class CourseCheckoutService(BridgewayDbContext db, PayPalClient pa
         var studentId = await StudentIdAsync(actorId, ct);
         if (studentId is null) return Outcome<CheckoutSetup>.Fail(AccountFailure.Forbidden, "Only students can buy courses.");
         var enrolled = await db.Enrollments.Where(e => e.StudentId == studentId && e.Status == "Active").Select(e => e.CourseId).ToListAsync(ct);
-        if (!options.Value.Enabled) return Outcome<CheckoutSetup>.Ok(new(null, Currency, [], enrolled));
+        var plus = new PlusOffer(StudentPlus.Id, StudentPlus.Price, StudentPlus.Days, StudentPlus.AlertThreshold, await StudentPlus.Expiry(db, actorId, ct));
+        if (!options.Value.Enabled) return Outcome<CheckoutSetup>.Ok(new(null, Currency, [], enrolled, plus));
         var priced = await db.Courses.Where(c => c.Kind == "Course" && c.Status == "Published" && c.Currency == "JOD")
             .Select(c => new { c.CourseId, c.ContentRevision, c.Price }).ToListAsync(ct);
         var offers = priced.Select(c => new CourseOffer(c.CourseId, c.ContentRevision, ToUsd(c.Price, options.Value.UsdPerJod))).Where(c => c.Amount > 0).ToList();
-        return Outcome<CheckoutSetup>.Ok(new(options.Value.ClientId, Currency, offers, enrolled));
+        offers.Add(new CourseOffer(plus.Id, 1, ToUsd(plus.Price, options.Value.UsdPerJod)));
+        return Outcome<CheckoutSetup>.Ok(new(options.Value.ClientId, Currency, offers, enrolled, plus));
     }
 
     /// <summary>The student sends the amount they were shown; a different current price stops the checkout.</summary>
@@ -47,7 +50,7 @@ public sealed class CourseCheckoutService(BridgewayDbContext db, PayPalClient pa
         LockedAsync(actorId, courseId, async studentId =>
         {
             if (await EnrolledAsync(studentId, courseId, ct)) return Ok("enrolled");
-            var course = await db.Courses.AsNoTracking().SingleOrDefaultAsync(c => c.CourseId == courseId && c.Kind == "Course" && c.Status == "Published", ct);
+            var course = courseId == StudentPlus.Id ? StudentPlus.Product : await db.Courses.AsNoTracking().SingleOrDefaultAsync(c => c.CourseId == courseId && c.Kind == "Course" && c.Status == "Published", ct);
             var total = course is null ? 0 : ToUsd(course.Price, options.Value.UsdPerJod);
 
             // Settle or reuse earlier attempts first, so a lost reply never leads to a second payment.
@@ -108,7 +111,7 @@ public sealed class CourseCheckoutService(BridgewayDbContext db, PayPalClient pa
             {
                 // Nothing has been charged yet, so these checks can still stop the payment.
                 if (await EnrolledAsync(studentId, courseId, always)) return Ok("enrolled");
-                if (!await db.Courses.AnyAsync(c => c.CourseId == courseId && c.Status == "Published", always))
+                if (courseId != StudentPlus.Id && !await db.Courses.AnyAsync(c => c.CourseId == courseId && c.Status == "Published", always))
                     return Fail(AccountFailure.Conflict, "This course is no longer available. You have not been charged.");
                 if (!Matches(order, known)) return Closed();
                 try { known = await paypal.CaptureAsync(orderId, order.ProviderPaymentId!, always); }
@@ -140,6 +143,11 @@ public sealed class CourseCheckoutService(BridgewayDbContext db, PayPalClient pa
         order.Status = "Paid";
         order.PaidAt = DateTime.UtcNow;
         order.ProviderPaymentId = result.CaptureId; // A later refund refers to the capture, not to the PayPal order.
+        if (item.CourseId == StudentPlus.Id)
+        {
+            await db.SaveChangesAsync(ct);
+            return Paid(order);
+        }
         if (await EnrolledAsync(studentId, item.CourseId, ct))
             logger.LogError("Purchase order {OrderId} was paid for a course the student already has; review it for a refund", order.OrderId);
         else
@@ -152,7 +160,7 @@ public sealed class CourseCheckoutService(BridgewayDbContext db, PayPalClient pa
     {
         order.Status = "Failed";
         await db.SaveChangesAsync(ct);
-        return Fail(AccountFailure.Conflict, "PayPal declined the payment. Try again with another way to pay.");
+        return Fail(AccountFailure.Conflict, "Payment declined. You were not charged. Try a different card or your PayPal account.");
     }
 
     /// <summary>One checkout step at a time per student and course, so two tabs cannot both take a payment.</summary>
@@ -182,12 +190,14 @@ public sealed class CourseCheckoutService(BridgewayDbContext db, PayPalClient pa
             .Select(s => (Guid?)s.StudentId).SingleOrDefaultAsync(ct);
 
     private Task<bool> EnrolledAsync(Guid studentId, Guid courseId, CancellationToken ct) =>
-        db.Enrollments.AnyAsync(e => e.StudentId == studentId && e.CourseId == courseId && e.Status == "Active", ct);
+        courseId == StudentPlus.Id
+            ? StudentPlus.Active(db).AnyAsync(o => db.Students.Any(s => s.StudentId == studentId && s.UserId == o.BuyerId), ct)
+            : db.Enrollments.AnyAsync(e => e.StudentId == studentId && e.CourseId == courseId && e.Status == "Active", ct);
 
     private static bool Matches(PurchaseOrder order, PayPalOrder result) =>
         result.CustomId == order.OrderId.ToString("D") && result.Currency == order.Currency && result.Amount == order.TotalAmount;
 
-    private static string Prefix(Guid courseId) => $"course:{courseId:N}:";
+    private static string Prefix(Guid courseId) => courseId == StudentPlus.Id ? StudentPlus.Prefix : $"course:{courseId:N}:";
     private static Item ItemOf(PurchaseOrder order) => JsonSerializer.Deserialize<Item[]>(order.ItemsJson)![0];
     private static Outcome<CheckoutStep> Ok(string state, Guid? orderId = null, string? payPalOrderId = null) => Outcome<CheckoutStep>.Ok(new(state, orderId, payPalOrderId));
     private static Outcome<CheckoutStep> Paid(PurchaseOrder order) => Outcome<CheckoutStep>.Ok(new("enrolled", order.OrderId, Amount: order.TotalAmount));

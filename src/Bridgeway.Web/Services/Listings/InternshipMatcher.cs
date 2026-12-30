@@ -45,7 +45,7 @@ internal static class InternshipMatcher
         return terms.Length is 0 or > 8000 ? null : terms.SelectMany(t => Fingerprint(id, t)).ToArray();
     }
 
-    internal static IReadOnlyList<ListingView> Rank(IReadOnlyList<ListingView> roles, string[] skills, Guid? fileId, byte[]? index)
+    internal static IReadOnlyList<ListingView> Rank(IReadOnlyList<ListingView> roles, string[] skills, Guid? fileId, byte[]? index, bool plus = false)
     {
         var evidence = skills.SelectMany(Terms).ToHashSet();
         var cv = new HashSet<string>();
@@ -69,13 +69,21 @@ internal static class InternshipMatcher
         double Coverage(HashSet<string> terms) =>
             terms.Where(evidence.Contains).Sum(t => weights[t]) / terms.Sum(t => weights[t]);
 
-        return documents.Select(d => {
+        var ranked = documents.Select(d => {
             if (d.requirements.Count + d.context.Count == 0) return d.role;
             // Explicit skills dominate. With no skill tags, use the full listing text.
             var fit = d.requirements.Count == 0 ? Coverage(d.context)
                 : d.context.Count == 0 ? Coverage(d.requirements)
                 : .85 * Coverage(d.requirements) + .15 * Coverage(d.context);
-            return d.role with { MatchPercent = (int)Math.Round(100 * fit, MidpointRounding.AwayFromZero) };
+            return d.role with {
+                MatchPercent = (int)Math.Round(100 * fit, MidpointRounding.AwayFromZero),
+                MissingSkills = plus ? d.role.Skills.Where(skill => Terms(skill).Any(term => !evidence.Contains(term))).ToArray() : null
+            };
         }).ToArray();
+        if (plus) return ranked;
+        var free = ranked.Where(r => r.MatchPercent.HasValue).OrderByDescending(r => r.MatchPercent)
+            .ThenBy(r => r.ListingId).Take(3).Select(r => r.ListingId).ToHashSet();
+        return ranked.Select(r => !r.MatchPercent.HasValue || free.Contains(r.ListingId) ? r
+            : r with { MatchPercent = null, MatchLocked = true }).ToArray();
     }
 }

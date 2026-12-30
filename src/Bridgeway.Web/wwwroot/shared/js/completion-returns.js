@@ -1,8 +1,8 @@
 /* Sending a completion review back one step: the academic supervisor returns the company evaluation to the company, and the
-   college administrator returns the academic assessment to the supervisor. Shared by the company, supervisor and college screens. */
+   coordinator returns the academic assessment to the supervisor. Shared by the company, supervisor and college screens. */
 (() => {
   'use strict';
-  const who = { Supervisor: 'the academic supervisor', College: 'the college administrator', Company: 'the company' };
+  const who = { Supervisor: 'the academic supervisor', College: 'the coordinator', Company: 'the company' };
   const day = value => new Date(value).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 
   function el(tag, text, cls) {

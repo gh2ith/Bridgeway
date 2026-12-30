@@ -116,3 +116,13 @@
     --student-wide-control:clamp(48px,1.46vw,56px);
   }
 }
+
+/* Active Student Plus membership, beside the student's name and in the account menu. */
+.studio-plus-badge { flex:none;padding:2px 8px;border-radius:6px;background:#1d52ce;color:#fff;font-size:12px;font-weight:600;line-height:1.5; }
+.studio-account-menu > .studio-plus-until { margin-top:-6px;color:var(--bw-text);font-weight:600; }
+:is(.studio-plus-badge,.studio-plus-until)[hidden] { display:none; }
+/* On phones the badge sits on the initials, so the page title keeps its width. */
+@media(max-width:600px) {
+  .studio-account-toggle { position:relative; }
+  .studio-plus-badge { position:absolute;left:4px;bottom:-5px;padding:0 6px;box-shadow:0 0 0 2px var(--bw-surface); }
+}

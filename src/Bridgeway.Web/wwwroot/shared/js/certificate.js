@@ -6,7 +6,7 @@
 (() => {
   'use strict';
   const W = 1600, H = 1000, NAVY = '#17365d', SILVER = '#9ab0cb', MUTED = '#4a6283';
-  const ROLE_LABEL = { Company: 'Host company', Supervisor: 'Academic supervisor', College: 'College administrator' };
+  const ROLE_LABEL = { Company: 'Host company', Supervisor: 'Academic supervisor', College: 'Coordinator' };
 
   function el(tag, text, cls) {
     const node = document.createElement(tag);
@@ -187,7 +187,7 @@
     } else {
       x.strokeStyle = '#8fa7c6';
       x.beginPath(); x.moveTo(250, 760); x.lineTo(1350, 760); x.stroke();
-      line(x, 'Completion approved by the college administrator', 800, 810, 21, '400', 1340, MUTED);
+      line(x, 'Completion approved by the coordinator', 800, 810, 21, '400', 1340, MUTED);
       line(x, footer, 800, 920, 17, '400', 1340, MUTED);
       ready = Promise.resolve();
     }

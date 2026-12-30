@@ -349,7 +349,7 @@
         ['All outcomes meet requirements', c.allOutcomesMet, 'The academic supervisor records the follow-up result.'],
         ['Signed', c.academicAssessmentSigned, 'The academic supervisor signs the academic assessment.']]],
       ['College', 'bi-patch-check', [
-        ['Completion confirmed and certificate issued', issued, 'The college administrator confirms completion and issues the certificate.']]]
+        ['Completion confirmed and certificate issued', issued, 'The coordinator confirms completion and issues the certificate.']]]
     ];
     const items = stages.flatMap(([, , list]) => list);
     const done = items.filter(([, complete]) => complete).length;

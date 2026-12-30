@@ -20,7 +20,7 @@ public abstract class BridgewayPageModel(string pageKey) : PageModel
         ["company-post-role"] = new("company-post-role", "Create an internship | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-company-post-role", "company"),
         ["company-profile"] = new("company-profile", "Company Profile Settings | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-company-profile", "company"),
         ["company-candidates"] = new("company-candidates", "Company Candidate Applications | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-company-candidates", "company"),
-        ["admin-dashboard"] = new("admin-dashboard", "College Admin Portal | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-admin-dashboard", "admin"),
+        ["admin-dashboard"] = new("admin-dashboard", "Coordinator Portal | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-admin-dashboard", "admin"),
         ["admin-register-student"] = new("admin-register-student", "Register New Student (Admin) | Bridgeway", "portal-layout company-workspace portal-unified platform-rework", "page-admin-register-student", "admin"),
         ["early-warning"] = new("early-warning", "Early warning | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-supervisor-dashboard", "supervisor"),
         ["supervisor-dashboard"] = new("supervisor-dashboard", "Academic Supervisor Portal | Bridgeway", "portal-layout dashboard-reference company-workspace portal-unified platform-rework", "page-supervisor-dashboard", "supervisor"),

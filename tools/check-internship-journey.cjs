@@ -34,7 +34,7 @@ test('assessment readiness and submission use the same assignment, evaluation an
 test('company → assigned supervisor → college admin gates completion and certificate',()=>{
   const h=fixture();assert.throws(()=>h.api.approve('one',true));assert.throws(()=>h.api.sendAcademic('one',criteria(),'Assessment'));
   h.as('supervisor:ahmad');h.api.sendAcademic('one',criteria(),'All academic requirements met');
-  assert.equal(h.api.academic('one').status,'Sent to college admin');assert.equal(h.state.evaluations.one.scores[0],4);
+  assert.equal(h.api.academic('one').status,'Sent to coordinator');assert.equal(h.state.evaluations.one.scores[0],4);
   assert.throws(()=>h.api.approve('one',true));h.as('admin:college-2');assert.throws(()=>h.api.approve('one',true));h.as('admin:college-1');assert.throws(()=>h.api.approve('one',false));
   const record=h.api.approve('one',true);assert.equal(record.hours,120);assert.equal(h.api.certificate('one').id,record.id);assert.equal(h.state.histories[0].status,'Completed');assert.throws(()=>h.api.approve('one',true));
 });

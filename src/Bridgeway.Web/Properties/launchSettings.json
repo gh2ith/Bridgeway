@@ -5,11 +5,11 @@
       "commandName": "Project",
       "dotnetRunMessages": true,
       "launchBrowser": true,
-      "applicationUrl": "http://localhost:8081",
+      "applicationUrl": "http://localhost:8082",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Clerk__Enabled": "true",
-        "Clerk__Origin": "http://localhost:8081"
+        "Clerk__Origin": "http://localhost:8082"
       }
     },
     "Bridgeway HTTPS": {

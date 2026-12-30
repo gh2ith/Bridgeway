@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     Student: ['Student', '/Student/Dashboard', '/Student/Profile'],
     Supervisor: ['Academic supervisor', '/Supervisor/Dashboard', '/Account/Settings'],
     CompanyAdmin: ['Company administrator', '/Company/Dashboard', '/Company/Profile'],
-    CollegeAdmin: ['College administrator', '/College/Dashboard', '/Account/Settings'],
+    CollegeAdmin: ['Coordinator', '/College/Dashboard', '/Account/Settings'],
     PlatformAdmin: ['Platform administrator', '/Platform/Dashboard', '/Account/Settings']
   };
   const [role, dashboard, profilePage] = workspaces[user.role];

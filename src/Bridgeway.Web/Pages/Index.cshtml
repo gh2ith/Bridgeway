@@ -6,11 +6,12 @@
     var contactEmail = "";
     var faq = new (string Q, string A)[]
     {
-        ("How do I get a Bridgeway account?", "There's no public sign up. Your college administrator creates student and supervisor accounts, and the platform admin creates company and college accounts. Once yours exists, sign in with the email your college has on file."),
+        ("How do I get a Bridgeway account?", "There's no public sign up. Your coordinator creates student and supervisor accounts, and the platform admin creates company and college accounts. Once yours exists, sign in with the email your college has on file."),
         ("Can I apply to more than one internship?", "Yes. You can compare multiple offers. Accepting one closes your other open applications and offers. Declining only affects that offer."),
         ("Does my academic supervisor approve my application?", "No. The company decides whether to send an offer. You choose whether to accept it. Your supervisor reviews your training once it starts."),
         ("Why can't I apply to some listings?", "Your college has one training program with required hours and weeks. If a company's schedule doesn't meet it, Bridgeway blocks the application and tells you which requirement isn't met."),
         ("Who writes the weekly reports?", "The host company. It reviews your tasks and submits each week. Your academic supervisor then verifies the hours or asks for a revision."),
+        ("Do I need Student Plus to apply?", "No. Applying is free, and you can see your top three match scores for free. Student Plus unlocks the remaining scores, skill gaps and match alerts. It doesn’t affect hiring decisions or change your college’s requirements."),
         ("When does the next training week open?", "As soon as the company submits the previous week's report. It doesn't wait for your supervisor to verify it."),
         ("Does attendance change my training hours?", "No. Attendance records your check ins and check outs. It never adds, removes or verifies training hours."),
         ("What do I need to finish my internship?", "Every agreed weekly report verified, your required hours met, all tasks completed, the company's evaluation, your supervisor's academic assessment and your college's confirmation."),
@@ -59,6 +60,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@@400;500;600&family=Funnel+Sans:wght@@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="~/page-assets/home/home.css" asp-append-version="true">
+  <link rel="stylesheet" href="/shared/css/student-plus.css" asp-append-version="true">
   <script type="application/ld+json">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(schema))</script>
 }
 
@@ -78,6 +80,7 @@
     <a href="#join">Colleges and companies</a>
     <a href="#questions">Questions</a>
   </nav>
+  <button class="plan-launch" type="button" aria-haspopup="dialog" aria-controls="plusPlans">Student Plus</button>
   <button class="icon" id="theme" type="button" aria-label="Switch between light and dark">
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg>
   </button>
@@ -150,7 +153,7 @@
           <div class="shot"><img src="~/page-assets/home/ui-supervisor.webp" width="715" height="610" alt="Supervisor screen: weekly reports, five weeks verified and week 6 in review" loading="lazy" decoding="async" asp-append-version="true"></div>
         </article>
         <article class="card card--white">
-          <div class="card__text"><h3>College admin</h3><p>Reviews both evaluations, approves completion and issues the certificate.</p></div>
+          <div class="card__text"><h3>Coordinator</h3><p>Reviews both evaluations, approves completion and issues the certificate.</p></div>
           <div class="shot review" aria-hidden="true">
             <ul>@foreach (var stage in new[] { "Company evaluation", "Academic assessment", "College approval", "Certificate issued" }) {<li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2563eb"/><path d="M7 12.4l3.4 3.4L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg>@stage</li>}</ul>
             <div class="cert"><span>Certificate of internship completion</span><b>Sarah Ahmad</b><span>120 verified hours</span><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#2563eb"/><path d="M14 25l7 7 14-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/></svg></div>
@@ -212,6 +215,7 @@
     <a class="btn" href="/Account/Login">Sign in to Bridgeway</a>
   </section>
 </main>
+<partial name="_PlusPitch" model="false" />
 <footer class="foot"><span>&copy; 2026 Bridgeway</span><a href="~/verify">Verify a certificate</a><span>A Masterpiece Project by Ghaith Amora at Orange Coding Academy</span></footer>
 
 @section Scripts {

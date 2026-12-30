@@ -2,8 +2,8 @@
 (() => {
   'use strict';
   const E=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
-  const labels={student:'student',supervisor:'supervisor',company:'company',college:'college administrator'};
-  const roles={student:'Student',supervisor:'Academic supervisor',company:'Company administrator',college:'College administrator'};
+  const labels={student:'student',supervisor:'supervisor',company:'company',college:'coordinator'};
+  const roles={student:'Student',supervisor:'Academic supervisor',company:'Company administrator',college:'Coordinator'};
   const field=(name,label,type='text',required=true,options)=>({name,label,type,required,options});
   function schema(type,editing=false){
     const person=['student','supervisor'].includes(type);

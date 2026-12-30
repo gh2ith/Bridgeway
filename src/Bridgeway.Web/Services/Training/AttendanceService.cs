@@ -17,6 +17,7 @@ public sealed record RequestCorrectionBody(string Reason);
 public sealed record IssuedCodeView(Guid SessionId, string Token, string Kind, string Action, DateOnly TrainingDate, DateTime IssuedAt, DateTime ExpiresAt);
 public sealed record OpenCodeView(Guid SessionId, string Kind, string Action, Guid? PlacementId, DateOnly TrainingDate, DateTime ExpiresAt);
 public sealed record CorrectionRequestView(Guid RequestId, string Reason, DateTime RequestedAt, DateTime? ResolvedAt);
+public sealed record AttendanceStudent(Guid StudentId, string Name, string StudentNumber);
 public sealed record AttendanceRecordView(Guid RecordId, Guid PlacementId, string StudentName, DateOnly TrainingDate, string Status, DateTime? CheckInAt, DateTime? CheckOutAt,
     string? CorrectionReason, DateTime? CorrectedAt, CorrectionRequestView? OpenRequest);
 
@@ -32,6 +33,21 @@ public sealed class AttendanceService(BridgewayDbContext db)
     private const string NotAllowed = "You do not have access to this.";
     public static readonly TimeSpan CodeLifetime = TimeSpan.FromSeconds(120);
     public static readonly string[] Statuses = ["Present", "Absent", "Excused"];
+
+    public async Task<Outcome<IReadOnlyList<AttendanceStudent>>> AssignedStudentsAsync(Guid actorId, CancellationToken ct)
+    {
+        if (await ActorAsync(actorId, ct) is not { Role: "Supervisor" })
+            return Outcome<IReadOnlyList<AttendanceStudent>>.Fail(AccountFailure.Forbidden, NotAllowed);
+
+        var students = await (from sv in db.Supervisors
+                              join a in db.AcademicAssignments on sv.SupervisorId equals a.SupervisorId
+                              join s in db.Students on a.StudentId equals s.StudentId
+                              join u in db.UserAccounts on s.UserId equals u.UserId
+                              where sv.UserId == actorId && a.EndedAt == null
+                              orderby u.FullName, s.StudentNumber
+                              select new AttendanceStudent(s.StudentId, u.FullName, s.StudentNumber)).ToListAsync(ct);
+        return Outcome<IReadOnlyList<AttendanceStudent>>.Ok(students);
+    }
 
     // ---- codes ----
 

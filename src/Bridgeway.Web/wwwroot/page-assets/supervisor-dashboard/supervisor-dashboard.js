@@ -377,7 +377,7 @@
         }
         if (!form.reportValidity()) return;
         if (!await R.confirmAction('Forward the academic assessment?',
-          'Your signed assessment of ' + row.studentName + ' goes to the college administrator for the completion review. Once forwarded you cannot change it unless the college sends it back. Your signature appears on the completion certificate.',
+          'Your signed assessment of ' + row.studentName + ' goes to the coordinator for the completion review. Once forwarded you cannot change it unless the college sends it back. Your signature appears on the completion certificate.',
           'Forward assessment')) return;
         if (pendingWrites.has(result.placementId)) return;
         pendingWrites.add(result.placementId);
